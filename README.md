@@ -1,4 +1,4 @@
-# Vite Boilerplate
+# Distrilux
 
 A scalable foundation for React single-page applications that consume external APIs. The repository enforces architectural boundaries while providing routing, server-state management, testing, CI, and production-ready static delivery.
 
@@ -62,7 +62,7 @@ All frontend environment values are public and embedded during `vite build`:
 
 | Variable        | Default                 | Purpose                        |
 | --------------- | ----------------------- | ------------------------------ |
-| `VITE_APP_NAME` | `Vite Boilerplate`      | Browser title and display name |
+| `VITE_APP_NAME` | `Distrilux`             | Browser title and display name |
 | `VITE_APP_URL`  | `http://localhost:5173` | Public application URL         |
 | `VITE_API_URL`  | `http://localhost:3001` | pta-api base URL (no path)     |
 
@@ -117,12 +117,12 @@ The production build is a static SPA. The included Nginx configuration:
 `/health.json` only confirms that frontend files are being served. Backend and external dependency health must be monitored by their own services.
 
 ```bash
-docker build -t vite-boilerplate .
-docker run --rm -p 3000:8080 vite-boilerplate
+docker build -t pta-web .
+docker run --rm -p 3000:8080 pta-web
 ```
 
 ## Repository setup
 
-Rename the GitHub repository to `vite-boilerplate` after converting or creating it. Then enable template-repository mode and configure branch rules, required CI checks, CodeQL, dependency review, and valid CODEOWNERS for the organization when owner names are known.
+Rename the GitHub repository to `pta-web` after converting or creating it. Then enable template-repository mode and configure branch rules, required CI checks, CodeQL, dependency review, and valid CODEOWNERS for the organization when owner names are known.
 
 See [docs/future-improvements.md](docs/future-improvements.md) for intentionally deferred repository and product decisions.
