@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for improving the Vite boilerplate. Keep changes reusable, focused, and independent of product-specific assumptions.
+Thank you for improving the Distrilux web frontend. Keep changes reusable, focused, and independent of product-specific assumptions.
 
 ## Requirements
 
@@ -28,8 +28,8 @@ denied.
 Clone the repository and install the locked dependencies:
 
 ```bash
-git clone https://github.com/gabrielrlc/vite-boilerplate.git
-cd vite-boilerplate
+git clone https://github.com/CITi-UFPE/Distrilux-squad-GM.git
+cd Distrilux-squad-GM/pta-web
 pnpm install --frozen-lockfile
 cp .env.example .env.local
 ```
