@@ -1,4 +1,4 @@
-# Guia do Vite Boilerplate
+# Guia do Frontend Web (Distrilux)
 
 Este documento explica a arquitetura, as ferramentas, as convenções, a infraestrutura e os pontos de extensão incluídos no boilerplate React + Vite.
 
@@ -104,7 +104,7 @@ A chave inclui todos os parâmetros que mudam a resposta. Estado remoto não dev
 ## 7. Variáveis de ambiente
 
 ```env
-VITE_APP_NAME=Vite Boilerplate
+VITE_APP_NAME=Distrilux
 VITE_APP_URL=http://localhost:5173
 VITE_API_URL=http://localhost:3001
 ```

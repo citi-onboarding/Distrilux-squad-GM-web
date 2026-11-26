@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for improving the Vite boilerplate. Keep changes reusable, focused, and independent of product-specific assumptions.
+Thank you for improving the Distrilux web frontend. Keep changes reusable, focused, and independent of product-specific assumptions.
 
 ## Requirements
 
