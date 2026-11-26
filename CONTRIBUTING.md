@@ -40,8 +40,6 @@ Start development with:
 pnpm dev
 ```
 
-Do not run `pnpm init:project` when contributing to the boilerplate itself. That command is intended for repositories created from this template.
-
 ## Agent skills
 
 The development flow is available as agent skills, which run the same steps and
