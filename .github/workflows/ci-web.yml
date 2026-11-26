@@ -1,7 +1,13 @@
 name: CI — PTA Web
 
 on:
+  push:
+    branches: [develop]
+    paths:
+      - "pta-web/**"
+      - ".github/workflows/ci-web.yml"
   pull_request:
+    branches: [develop]
     paths:
       - "pta-web/**"
       - ".github/workflows/ci-web.yml"
@@ -30,22 +36,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Check out repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Enable Corepack
-        run: corepack enable
-      - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: corepack enable
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: 22
+          node-version: 22.23.2
           cache: pnpm
           cache-dependency-path: pta-web/pnpm-lock.yaml
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Check formatting
-        run: pnpm format:check
-      # typecheck, lint, unit tests, OpenSpec validation, and skills check.
-      - name: Verify
-        run: pnpm verify
-      - name: Build
-        run: pnpm build
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      # typecheck, lint, unit tests, architecture, OpenSpec, skills.
+      - run: pnpm verify
+      - run: pnpm build
