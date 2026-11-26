@@ -15,7 +15,7 @@ A scalable foundation for React single-page applications that consume external A
 - Vitest, Testing Library, MSW, V8 coverage, Playwright, and axe
 - Prettier, Husky, lint-staged, and a basic GitHub Actions check
 - Static Docker delivery through an unprivileged Nginx image
-- Project initializer, feature generator, and removable example
+- Feature generator for scaffolding new domain modules
 
 ## Requirements
 
@@ -23,24 +23,15 @@ A scalable foundation for React single-page applications that consume external A
 - pnpm 12 or later (enable it with `corepack enable`)
 - Docker for container validation
 
-## Start a project
-
-After creating a repository from this template:
+## Local setup
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm init:project --name "Operations Console"
-pnpm dev
-```
-
-The initializer changes package and application names, creates `.env.local`, removes the example feature, and refuses to run twice. Development is available at [http://localhost:5173](http://localhost:5173).
-
-To work on the boilerplate itself, skip `init:project` and copy the environment file manually:
-
-```bash
 cp .env.example .env.local
 pnpm dev
 ```
+
+Development is available at [http://localhost:5173](http://localhost:5173).
 
 ## Architecture
 
@@ -84,18 +75,16 @@ The core does not implement login, token storage, refresh, redirects, or toast n
 
 ## Commands
 
-| Command                           | Purpose                                                          |
-| --------------------------------- | ---------------------------------------------------------------- |
-| `pnpm dev`                        | Start Vite on port 5173                                          |
-| `pnpm build`                      | Type-check and create `dist`                                     |
-| `pnpm preview`                    | Preview `dist` on port 4173                                      |
-| `pnpm verify`                     | Type-check, lint, and test                                       |
-| `pnpm test:coverage`              | Run coverage gates                                               |
-| `pnpm test:e2e`                   | Run Chromium and axe against the production build                |
-| `pnpm gen:feature <name>`         | Generate a feature with API, query options, component, and tests |
-| `pnpm remove:example`             | Safely remove the marked example feature                         |
-| `pnpm init:project --name "Name"` | Customize a repository created from this template                |
-| `pnpm skills:sync`                | Regenerate the Claude Code mirror of the CITi agent skills       |
+| Command                   | Purpose                                                          |
+| ------------------------- | ---------------------------------------------------------------- |
+| `pnpm dev`                | Start Vite on port 5173                                          |
+| `pnpm build`              | Type-check and create `dist`                                     |
+| `pnpm preview`            | Preview `dist` on port 4173                                      |
+| `pnpm verify`             | Type-check, lint, and test                                       |
+| `pnpm test:coverage`      | Run coverage gates                                               |
+| `pnpm test:e2e`           | Run Chromium and axe against the production build                |
+| `pnpm gen:feature <name>` | Generate a feature with API, query options, component, and tests |
+| `pnpm skills:sync`        | Regenerate the Claude Code mirror of the CITi agent skills       |
 
 ## Agent skills
 
@@ -117,12 +106,8 @@ The production build is a static SPA. The included Nginx configuration:
 `/health.json` only confirms that frontend files are being served. Backend and external dependency health must be monitored by their own services.
 
 ```bash
-docker build -t vite-boilerplate .
-docker run --rm -p 3000:8080 vite-boilerplate
+docker build -t pta-web .
+docker run --rm -p 3000:8080 pta-web
 ```
-
-## Repository setup
-
-Rename the GitHub repository to `vite-boilerplate` after converting or creating it. Then enable template-repository mode and configure branch rules, required CI checks, CodeQL, dependency review, and valid CODEOWNERS for the organization when owner names are known.
 
 See [docs/future-improvements.md](docs/future-improvements.md) for intentionally deferred repository and product decisions.
