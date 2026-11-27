@@ -1,0 +1,50 @@
+name: CI — PTA Web
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "pta-web/**"
+      - ".github/workflows/ci-web.yml"
+  pull_request:
+    branches: [develop]
+    paths:
+      - "pta-web/**"
+      - ".github/workflows/ci-web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-web-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: pta-web
+
+env:
+  VITE_APP_NAME: PTA Web
+  VITE_APP_URL: http://localhost:5173
+  VITE_API_URL: http://localhost:3001
+  OPENSPEC_TELEMETRY: 0
+
+jobs:
+  quality:
+    name: Format, verify, and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: corepack enable
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.23.2
+          cache: pnpm
+          cache-dependency-path: pta-web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      # typecheck, lint, unit tests, architecture, OpenSpec, skills.
+      - run: pnpm verify
+      - run: pnpm build

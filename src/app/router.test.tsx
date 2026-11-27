@@ -12,7 +12,7 @@ describe("application router", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: /start with enforced architecture/i,
+        name: /distrilux/i,
       }),
     ).toBeInTheDocument();
   });

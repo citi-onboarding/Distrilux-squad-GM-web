@@ -1,4 +1,4 @@
-# Guia do Vite Boilerplate
+# Guia do Frontend Web (Distrilux)
 
 Este documento explica a arquitetura, as ferramentas, as convenções, a infraestrutura e os pontos de extensão incluídos no boilerplate React + Vite.
 
@@ -52,17 +52,13 @@ src/
 
 A dependência sempre aponta de `app` para `features` e de `features` para `shared`. Features não importam outras features. Se duas features precisam do mesmo código realmente genérico, ele é promovido para `shared`.
 
-## 4. Inicialização e comandos
-
-Ao criar um projeto a partir do template:
+## 4. Setup local e comandos
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm init:project --name "Painel Operacional"
+cp .env.example .env.local
 pnpm dev
 ```
-
-O inicializador altera o nome da aplicação e do pacote, copia `.env.example` para `.env.local`, remove a feature demonstrativa e cria um marcador que impede uma segunda execução.
 
 Comandos principais:
 
@@ -108,7 +104,7 @@ A chave inclui todos os parâmetros que mudam a resposta. Estado remoto não dev
 ## 7. Variáveis de ambiente
 
 ```env
-VITE_APP_NAME=Vite Boilerplate
+VITE_APP_NAME=Distrilux
 VITE_APP_URL=http://localhost:5173
 VITE_API_URL=http://localhost:3001
 ```
@@ -163,8 +159,8 @@ O comando exige kebab-case, recusa sobrescrita e cria schema/tipo, fetcher, quer
 `pnpm build` executa typecheck e produz `dist`. O Docker usa Node apenas para construir e Nginx sem privilégios para servir os arquivos na porta interna `8080`.
 
 ```bash
-docker build -t vite-boilerplate .
-docker run --rm -p 3000:8080 vite-boilerplate
+docker build -t pta-web .
+docker run --rm -p 3000:8080 pta-web
 ```
 
 Assets com hash recebem cache imutável. `/health.json` não recebe cache e confirma somente que os arquivos do frontend estão disponíveis; não mede API, banco ou outras dependências.
@@ -181,4 +177,4 @@ Autenticação, autorização, telemetria, formulários, store de estado local, 
 
 ## 14. Configuração do repositório
 
-Depois da conversão, renomeie o repositório remoto para `vite-boilerplate`. Em uma organização, habilite template repository, rulesets de `main`, CI obrigatório, CodeQL, dependency review e CODEOWNERS somente quando os owners válidos forem conhecidos.
+Em uma organização, habilite rulesets de `main`, CI obrigatório, CodeQL, dependency review e CODEOWNERS somente quando os owners válidos forem conhecidos.

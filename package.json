@@ -1,5 +1,5 @@
 {
-  "name": "vite-boilerplate",
+  "name": "pta-web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -29,10 +29,8 @@
     "skills:check": "node scripts/check-agent-skills.mjs",
     "skills:sync": "node scripts/check-agent-skills.mjs --sync",
     "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm spec:validate && pnpm skills:check",
-    "init:project": "node scripts/initialize-project.mjs",
     "gen:feature": "node scripts/generate-feature.mjs",
-    "remove:example": "node scripts/remove-example.mjs",
-    "prepare": "husky && node scripts/check-agent-skills.mjs --sync"
+    "prepare": "node scripts/check-agent-skills.mjs --sync"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.107.1",
@@ -63,7 +61,6 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^16.5.0",
-    "husky": "^9.1.7",
     "jsdom": "^29.1.1",
     "lint-staged": "^16.4.0",
     "msw": "^2.15.0",
