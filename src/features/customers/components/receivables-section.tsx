@@ -21,16 +21,16 @@ const receivableStatusMeta: Record<
   ReceivableStatus,
   { label: string; tone: BadgeTone }
 > = {
-  OPEN: { label: "Open", tone: "warning" },
-  OVERDUE: { label: "Overdue", tone: "danger" },
-  PAID: { label: "Paid", tone: "success" },
+  OPEN: { label: "Em aberto", tone: "warning" },
+  OVERDUE: { label: "Vencido", tone: "danger" },
+  PAID: { label: "Pago", tone: "success" },
 };
 
 const receivableFilterOptions = [
-  { value: "ALL", label: "All statuses" },
-  { value: "OPEN", label: "Open" },
-  { value: "OVERDUE", label: "Overdue" },
-  { value: "PAID", label: "Paid" },
+  { value: "ALL", label: "Todas as situações" },
+  { value: "OPEN", label: "Em aberto" },
+  { value: "OVERDUE", label: "Vencido" },
+  { value: "PAID", label: "Pago" },
 ] as const;
 
 function isReceivableStatusFilter(
@@ -57,14 +57,14 @@ export function ReceivablesSection({ receivables }: ReceivablesSectionProps) {
 
   const receivableCountLabel =
     filteredReceivables.length === 1
-      ? "1 receivable"
-      : `${filteredReceivables.length} receivables`;
+      ? "1 título"
+      : `${filteredReceivables.length} títulos`;
 
   return (
-    <Card title="Receivables">
+    <Card title="Títulos">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <SelectField
-          label="Status"
+          label="Situação"
           value={statusFilter}
           onChange={(value) => {
             if (isReceivableStatusFilter(value)) {
@@ -74,11 +74,11 @@ export function ReceivablesSection({ receivables }: ReceivablesSectionProps) {
           options={receivableFilterOptions}
         />
         <TextField
-          label="Document number"
+          label="Número do título"
           value={documentQuery}
           onChange={setDocumentQuery}
-          placeholder="e.g. NF-2026-0841"
-          helperText="Filter by part of the document number, case-insensitive."
+          placeholder="Ex.: NF-2026-0841"
+          helperText="Filtre por parte do número do título, sem diferenciar maiúsculas de minúsculas."
         />
       </div>
 
@@ -88,37 +88,37 @@ export function ReceivablesSection({ receivables }: ReceivablesSectionProps) {
 
       {filteredReceivables.length === 0 ? (
         <p className="border-border bg-surface-muted text-ink-muted mt-4 rounded-md border p-4 text-base">
-          No receivables match the selected filters.
+          Nenhum título encontrado para os filtros selecionados.
         </p>
       ) : (
         <div className="border-border mt-4 overflow-x-auto rounded-md border">
           <table className="w-full border-collapse text-left">
-            <caption className="sr-only">Customer receivables</caption>
+            <caption className="sr-only">Títulos do cliente</caption>
             <thead className="bg-surface-muted">
               <tr>
                 <th
                   scope="col"
                   className="text-ink-muted px-4 py-3 text-sm font-medium"
                 >
-                  Document number
+                  Número do título
                 </th>
                 <th
                   scope="col"
                   className="text-ink-muted px-4 py-3 text-sm font-medium"
                 >
-                  Due date
+                  Vencimento
                 </th>
                 <th
                   scope="col"
                   className="text-ink-muted px-4 py-3 text-right text-sm font-medium"
                 >
-                  Amount
+                  Valor
                 </th>
                 <th
                   scope="col"
                   className="text-ink-muted px-4 py-3 text-sm font-medium"
                 >
-                  Status
+                  Situação
                 </th>
               </tr>
             </thead>

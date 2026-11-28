@@ -10,14 +10,14 @@ function createCustomer(
 ): CustomerProfileData {
   return {
     code: "C-10482",
-    tradeName: "Boa Vista Market",
-    legalName: "Boa Vista Food Trade Ltd.",
+    tradeName: "Mercado Boa Vista",
+    legalName: "Boa Vista Comércio de Alimentos Ltda.",
     cnpj: "12345678000195",
     status: "ACTIVE",
-    segment: "Regional Supermarket",
+    segment: "Supermercado regional",
     salesRep: "Carla Mendes",
-    email: "purchasing@boavistamarket.example",
-    phone: "+55 81 3000-1420",
+    email: "compras@mercadoboavista.example",
+    phone: "(81) 3000-1420",
     cityState: "Recife / PE",
     creditLimit: 50000,
     creditUsed: 32750.5,
@@ -66,23 +66,23 @@ describe("CustomerProfile", () => {
     render(<CustomerProfile customer={createCustomer()} />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Boa Vista Market" }),
+      screen.getByRole("heading", { level: 1, name: "Mercado Boa Vista" }),
     ).toBeInTheDocument();
-    expect(getDefinitionValue("Legal name")).toHaveTextContent(
-      "Boa Vista Food Trade Ltd.",
+    expect(getDefinitionValue("Razão social")).toHaveTextContent(
+      "Boa Vista Comércio de Alimentos Ltda.",
     );
-    expect(getDefinitionValue("Customer code")).toHaveTextContent("C-10482");
-    expect(getDefinitionValue("Tax ID (CNPJ)")).toHaveTextContent(
-      "12.345.678/0001-95",
+    expect(getDefinitionValue("Código do cliente")).toHaveTextContent(
+      "C-10482",
     );
+    expect(getDefinitionValue("CNPJ")).toHaveTextContent("12.345.678/0001-95");
   });
 
   it.each([
-    ["ACTIVE", "Active"],
-    ["BLOCKED", "Blocked"],
-    ["INACTIVE", "Inactive"],
+    ["ACTIVE", "Ativo"],
+    ["BLOCKED", "Bloqueado"],
+    ["INACTIVE", "Inativo"],
   ] as const)(
-    "displays the customer status %s as the English label %s",
+    "displays the customer status %s as the Portuguese label %s",
     (status, expectedLabel) => {
       render(<CustomerProfile customer={createCustomer({ status })} />);
 
@@ -93,74 +93,78 @@ describe("CustomerProfile", () => {
   it("displays credit limit, used, and available formatted as Brazilian reais", () => {
     render(<CustomerProfile customer={createCustomer()} />);
 
-    expect(getDefinitionValue("Credit limit")).toHaveTextContent("R$50,000.00");
-    expect(getDefinitionValue("Credit used")).toHaveTextContent("R$32,750.50");
-    expect(getDefinitionValue("Credit available")).toHaveTextContent(
-      "R$17,249.50",
+    expect(getDefinitionValue("Limite de crédito")).toHaveTextContent(
+      "R$ 50.000,00",
+    );
+    expect(getDefinitionValue("Crédito utilizado")).toHaveTextContent(
+      "R$ 32.750,50",
+    );
+    expect(getDefinitionValue("Crédito disponível")).toHaveTextContent(
+      "R$ 17.249,50",
     );
   });
 
   it("displays the last ERP synchronization timestamp in Brasilia time", () => {
     render(<CustomerProfile customer={createCustomer()} />);
 
-    expect(getDefinitionValue("Last ERP sync")).toHaveTextContent(
-      "Nov 27, 2026, 21:40",
+    expect(getDefinitionValue("Última sincronização")).toHaveTextContent(
+      "27/11/2026 21:40",
     );
   });
 
   it("presents contact and identification values under visible labels", () => {
     render(<CustomerProfile customer={createCustomer()} />);
 
-    expect(getDefinitionValue("Segment")).toHaveTextContent(
-      "Regional Supermarket",
+    expect(getDefinitionValue("Segmento")).toHaveTextContent(
+      "Supermercado regional",
     );
-    expect(getDefinitionValue("Sales representative")).toHaveTextContent(
+    expect(getDefinitionValue("Vendedor responsável")).toHaveTextContent(
       "Carla Mendes",
     );
-    expect(getDefinitionValue("Email")).toHaveTextContent(
-      "purchasing@boavistamarket.example",
+    expect(getDefinitionValue("E-mail")).toHaveTextContent(
+      "compras@mercadoboavista.example",
     );
-    expect(getDefinitionValue("Phone")).toHaveTextContent("+55 81 3000-1420");
-    expect(getDefinitionValue("City / State")).toHaveTextContent("Recife / PE");
+    expect(getDefinitionValue("Telefone")).toHaveTextContent("(81) 3000-1420");
+    expect(getDefinitionValue("Cidade / UF")).toHaveTextContent("Recife / PE");
   });
 
   it("lists all receivables with due dates, amounts, statuses, and announces the count", () => {
     render(<CustomerProfile customer={createCustomer()} />);
 
-    expect(screen.getByRole("status")).toHaveTextContent("3 receivables");
+    expect(screen.getByRole("status")).toHaveTextContent("3 títulos");
 
-    const table = screen.getByRole("table", { name: "Customer receivables" });
+    const table = screen.getByRole("table", { name: "Títulos do cliente" });
     const rows = within(table).getAllByRole("row");
 
     // 1 header row + 3 data rows
     expect(rows).toHaveLength(4);
     expect(within(rows[1]).getByText("NF-2026-0841")).toBeInTheDocument();
-    expect(within(rows[1]).getByText("Nov 15, 2026")).toBeInTheDocument();
-    expect(within(rows[1]).getByText("R$12,450.00")).toBeInTheDocument();
-    expect(within(rows[1]).getByText("Overdue")).toBeInTheDocument();
+    expect(within(rows[1]).getByText("15/11/2026")).toBeInTheDocument();
+    expect(within(rows[1]).getByText("R$ 12.450,00")).toBeInTheDocument();
+    expect(within(rows[1]).getByText("Vencido")).toBeInTheDocument();
 
     expect(within(rows[2]).getByText("NF-2026-0912")).toBeInTheDocument();
-    expect(within(rows[2]).getByText("Dec 10, 2026")).toBeInTheDocument();
-    expect(within(rows[2]).getByText("R$20,300.50")).toBeInTheDocument();
-    expect(within(rows[2]).getByText("Open")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("10/12/2026")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("R$ 20.300,50")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("Em aberto")).toBeInTheDocument();
 
     expect(within(rows[3]).getByText("NF-2026-0703")).toBeInTheDocument();
-    expect(within(rows[3]).getByText("Oct 20, 2026")).toBeInTheDocument();
-    expect(within(rows[3]).getByText("R$8,900.00")).toBeInTheDocument();
-    expect(within(rows[3]).getByText("Paid")).toBeInTheDocument();
+    expect(within(rows[3]).getByText("20/10/2026")).toBeInTheDocument();
+    expect(within(rows[3]).getByText("R$ 8.900,00")).toBeInTheDocument();
+    expect(within(rows[3]).getByText("Pago")).toBeInTheDocument();
   });
 
   it("exposes accessible labels and helper text on the receivables filters", () => {
     render(<CustomerProfile customer={createCustomer()} />);
 
-    const statusFilter = screen.getByRole("combobox", { name: "Status" });
+    const statusFilter = screen.getByRole("combobox", { name: "Situação" });
     const documentFilter = screen.getByRole("textbox", {
-      name: "Document number",
+      name: "Número do título",
     });
 
     expect(statusFilter).toBeInTheDocument();
     expect(documentFilter).toHaveAccessibleDescription(
-      "Filter by part of the document number, case-insensitive.",
+      "Filtre por parte do número do título, sem diferenciar maiúsculas de minúsculas.",
     );
   });
 
@@ -169,11 +173,11 @@ describe("CustomerProfile", () => {
     render(<CustomerProfile customer={createCustomer()} />);
 
     await user.selectOptions(
-      screen.getByRole("combobox", { name: "Status" }),
+      screen.getByRole("combobox", { name: "Situação" }),
       "OVERDUE",
     );
 
-    expect(screen.getByRole("status")).toHaveTextContent("1 receivable");
+    expect(screen.getByRole("status")).toHaveTextContent("1 título");
     expect(screen.getByText("NF-2026-0841")).toBeInTheDocument();
     expect(screen.queryByText("NF-2026-0912")).not.toBeInTheDocument();
     expect(screen.queryByText("NF-2026-0703")).not.toBeInTheDocument();
@@ -184,23 +188,25 @@ describe("CustomerProfile", () => {
     render(<CustomerProfile customer={createCustomer()} />);
 
     const documentFilter = screen.getByRole("textbox", {
-      name: "Document number",
+      name: "Número do título",
     });
 
     await user.type(documentFilter, "nf-2026-0912");
 
-    expect(screen.getByRole("status")).toHaveTextContent("1 receivable");
+    expect(screen.getByRole("status")).toHaveTextContent("1 título");
     expect(screen.getByText("NF-2026-0912")).toBeInTheDocument();
     expect(screen.queryByText("NF-2026-0841")).not.toBeInTheDocument();
 
     await user.selectOptions(
-      screen.getByRole("combobox", { name: "Status" }),
+      screen.getByRole("combobox", { name: "Situação" }),
       "OVERDUE",
     );
 
-    expect(screen.getByRole("status")).toHaveTextContent("0 receivables");
+    expect(screen.getByRole("status")).toHaveTextContent("0 títulos");
     expect(
-      screen.getByText("No receivables match the selected filters."),
+      screen.getByText(
+        "Nenhum título encontrado para os filtros selecionados.",
+      ),
     ).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });

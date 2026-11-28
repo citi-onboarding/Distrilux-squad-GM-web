@@ -10,7 +10,7 @@ There is no customer endpoint in `pta-api` yet, and the visual prototype of the 
 
 - Extend Tailwind CSS 4's `@theme` in `globals.css` with the semantic design tokens from `DESIGN.md`, keeping standard Tailwind CSS usage consistent with `pta-mobile`.
 - Ship the smallest set of accessible primitives the customer profile needs, in `src/shared/ui`.
-- Rebuild the customer profile with them in English and prove AA contrast, labels, and focus with automated tests.
+- Rebuild the customer profile with them in Brazilian Portuguese (`pt-BR`) and prove AA contrast, labels, and focus with automated tests.
 
 **Non-Goals:**
 
@@ -45,13 +45,13 @@ A Vitest test parses the `--color-*` declarations in `globals.css` and computes 
 
 Filtering by status and by document-number substring (case-insensitive) runs over the in-memory list, in a pure function owned by the feature. The result count is rendered in a polite live region (`role="status"`) so screen-reader users hear the effect of a filter.
 
-### Formatting uses English locale with fixed time zones
+### Formatting uses Brazilian conventions with fixed time zones
 
-Money uses `Intl.NumberFormat("en-US", { style: "currency", currency: "BRL" })`. The CNPJ is formatted from its 14 digits as `00.000.000/0000-00`. The last synchronization is an absolute timestamp parsed with `parseAbsolute` and shown in `America/Sao_Paulo` (`en-US`, 24-hour clock), so every user sees the same Brasília time regardless of the browser's time zone. Due dates are wall-clock values parsed with `parseWallClock` and formatted in UTC (`en-US`) so the calendar day never shifts.
+Money uses `Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })` with non-breaking space normalized to a standard space (`R$ 50.000,00`). The CNPJ is formatted from its 14 digits as `00.000.000/0000-00`. The last synchronization is an absolute timestamp parsed with `parseAbsolute` and formatted as `DD/MM/AAAA HH:mm` in `America/Sao_Paulo`, so every user sees the same Brasília time regardless of the browser's time zone. Due dates are wall-clock values parsed with `parseWallClock` and formatted as `DD/MM/AAAA` in UTC so the calendar day never shifts.
 
-### UI copy is always in English
+### UI copy is always in Brazilian Portuguese (`pt-BR`)
 
-All on-screen text, labels, statuses, helper texts, and empty states are in English, matching `AGENTS.md` and the document `<html lang="en">` attribute (WCAG 3.1.1).
+Because the portal's users are Brazilian sales, finance, and management staff, all on-screen text, labels, statuses, helper texts, and empty states are in Brazilian Portuguese (`pt-BR`), and `index.html` sets `<html lang="pt-BR">` (WCAG 3.1.1). Repository code, identifiers, comments, docs, and test names remain in English (`AGENTS.md`).
 
 ### Barlow is self-hosted
 

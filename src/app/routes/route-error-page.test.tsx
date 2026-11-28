@@ -29,7 +29,7 @@ describe("RouteErrorPage", () => {
     render(<RouterProvider router={router} />);
 
     expect(
-      await screen.findByRole("heading", { name: "Something went wrong" }),
+      await screen.findByRole("heading", { name: "Algo deu errado" }),
     ).toBeInTheDocument();
     expect(screen.getByText("503 Unavailable")).toBeInTheDocument();
     consoleError.mockRestore();

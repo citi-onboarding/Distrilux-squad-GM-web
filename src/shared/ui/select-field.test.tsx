@@ -6,10 +6,10 @@ import { SelectField } from "./select-field";
 
 describe("SelectField", () => {
   const statusOptions = [
-    { value: "ALL", label: "All statuses" },
-    { value: "OPEN", label: "Open" },
-    { value: "OVERDUE", label: "Overdue" },
-    { value: "PAID", label: "Paid" },
+    { value: "ALL", label: "Todas as situações" },
+    { value: "OPEN", label: "Em aberto" },
+    { value: "OVERDUE", label: "Vencido" },
+    { value: "PAID", label: "Pago" },
   ] as const;
 
   it("exposes the visible label and helper text accessibly and forwards selection", async () => {
@@ -18,18 +18,18 @@ describe("SelectField", () => {
 
     render(
       <SelectField
-        label="Status"
+        label="Situação"
         value="ALL"
         onChange={handleChange}
         options={statusOptions}
-        helperText="Filter receivables by payment status."
+        helperText="Filtre os títulos pela situação de pagamento."
       />,
     );
 
-    const select = screen.getByRole("combobox", { name: "Status" });
+    const select = screen.getByRole("combobox", { name: "Situação" });
 
     expect(select).toHaveAccessibleDescription(
-      "Filter receivables by payment status.",
+      "Filtre os títulos pela situação de pagamento.",
     );
 
     await user.selectOptions(select, "OVERDUE");
@@ -40,22 +40,26 @@ describe("SelectField", () => {
   it("exposes error state with aria-invalid and accessible description", () => {
     render(
       <SelectField
-        label="Status"
+        label="Situação"
         value=""
         onChange={() => undefined}
         options={statusOptions}
         required
-        error="Select a receivable status."
+        error="Selecione a situação do título."
       />,
     );
 
-    const select = screen.getByRole("combobox", { name: "Status (required)" });
+    const select = screen.getByRole("combobox", {
+      name: "Situação (obrigatório)",
+    });
 
     expect(select).toBeRequired();
     expect(select).toHaveAttribute("aria-invalid", "true");
-    expect(select).toHaveAccessibleDescription("Select a receivable status.");
+    expect(select).toHaveAccessibleDescription(
+      "Selecione a situação do título.",
+    );
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Select a receivable status.",
+      "Selecione a situação do título.",
     );
   });
 });

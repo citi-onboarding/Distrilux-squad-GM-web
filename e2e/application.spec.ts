@@ -26,7 +26,7 @@ test("serves the not-found route through the SPA fallback", async ({
   await page.goto("/missing-route");
 
   await expect(
-    page.getByRole("heading", { name: "Page not found" }),
+    page.getByRole("heading", { name: "Página não encontrada" }),
   ).toBeVisible();
 });
 

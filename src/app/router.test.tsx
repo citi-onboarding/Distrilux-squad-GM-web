@@ -25,7 +25,7 @@ describe("application router", () => {
     render(<RouterProvider router={router} />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Boa Vista Market" }),
+      screen.getByRole("heading", { level: 1, name: "Mercado Boa Vista" }),
     ).toBeInTheDocument();
   });
 
@@ -37,7 +37,7 @@ describe("application router", () => {
     render(<RouterProvider router={router} />);
 
     expect(
-      screen.getByRole("heading", { name: "Page not found" }),
+      screen.getByRole("heading", { name: "Página não encontrada" }),
     ).toBeInTheDocument();
   });
 });

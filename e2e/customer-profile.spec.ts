@@ -9,11 +9,11 @@ test("renders the customer profile without automatically detectable WCAG 2.1 A/A
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Boa Vista Market",
+      name: "Mercado Boa Vista",
     }),
   ).toBeVisible();
 
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
 
   const accessibility = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -27,7 +27,7 @@ test("shows a visible 2px focus indicator when navigating to a filter field with
 }) => {
   await page.goto("/prototype/customer-profile");
 
-  const statusSelect = page.getByRole("combobox", { name: "Status" });
+  const statusSelect = page.getByRole("combobox", { name: "Situação" });
   await expect(statusSelect).toBeVisible();
 
   for (let press = 0; press < 10; press += 1) {

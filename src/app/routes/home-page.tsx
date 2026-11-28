@@ -8,13 +8,13 @@ export function HomePage() {
           Distrilux
         </h1>
         <p className="text-ink-muted mt-4 text-base">
-          Order portal styled with the DistriLux design system.
+          Portal de pedidos no padrão do design system da DistriLux.
         </p>
         <Link
           className="bg-brand-dark text-ink-inverse mt-6 inline-flex min-h-10 items-center rounded-md px-4 text-base font-medium"
           to="/prototype/customer-profile"
         >
-          View customer profile prototype
+          Ver protótipo da ficha do cliente
         </Link>
       </div>
     </main>

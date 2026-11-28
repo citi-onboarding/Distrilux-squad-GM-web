@@ -38,7 +38,7 @@ export function FormField({
     <div className="flex flex-col">
       <label htmlFor={fieldId} className="text-ink-muted text-sm font-medium">
         {label}
-        {required ? " (required)" : ""}
+        {required ? " (obrigatório)" : ""}
       </label>
       {children({
         id: fieldId,

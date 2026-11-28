@@ -2,22 +2,22 @@ import { parseAbsolute, parseWallClock } from "@/shared/lib/datetime";
 
 import type { Receivable, ReceivableStatus } from "../types/customer";
 
-const brlFormatter = new Intl.NumberFormat("en-US", {
+const brlFormatter = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
 });
 
-const dueDateFormatter = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "short",
+const dueDateFormatter = new Intl.DateTimeFormat("pt-BR", {
   day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
   timeZone: "UTC",
 });
 
-const syncTimestampFormatter = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "short",
+const syncTimestampFormatter = new Intl.DateTimeFormat("pt-BR", {
   day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
   hour: "2-digit",
   minute: "2-digit",
   hour12: false,
@@ -35,7 +35,7 @@ export function formatCnpj(raw: string): string {
 }
 
 export function formatBrl(amount: number): string {
-  return brlFormatter.format(amount);
+  return brlFormatter.format(amount).replace(/\u00a0/g, " ");
 }
 
 export function formatDueDate(wallClockIso: string): string {
@@ -43,7 +43,9 @@ export function formatDueDate(wallClockIso: string): string {
 }
 
 export function formatSyncTimestamp(absoluteIso: string): string {
-  return syncTimestampFormatter.format(parseAbsolute(absoluteIso));
+  return syncTimestampFormatter
+    .format(parseAbsolute(absoluteIso))
+    .replace(", ", " ");
 }
 
 export type ReceivableFilter = {

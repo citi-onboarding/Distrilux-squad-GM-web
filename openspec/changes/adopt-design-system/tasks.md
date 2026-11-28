@@ -34,3 +34,10 @@
 - [x] 5.2 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e` (note: local `test:e2e` blocked by missing host `libnspr4.so`; documented in change summary)
 - [x] 5.3 Write `docs/changes/adopt-design-system.md` from the template with the real validation output, update the index, and mark ADR 0001's links
 - [x] 5.4 Run `openspec validate adopt-design-system --strict`
+
+## 6. Align Screen Copy to Brazilian Portuguese
+
+- [x] 6.1 Update `/DESIGN.md`, `AGENTS.md`, and OpenSpec artifacts (`proposal.md`, `specs/customers/spec.md`, `design.md`) to specify Brazilian Portuguese (`pt-BR`) on-screen copy, Brazilian formats, and `<html lang="pt-BR">`
+- [x] 6.2 Red: update component, router, route-error, and E2E tests for Brazilian Portuguese on-screen copy and `<html lang="pt-BR">`, and confirm they fail
+- [x] 6.3 Green: update `index.html`, `FormField`, `CustomerProfile`, `ReceivablesSection`, formatters, fixture, and existing route pages to Brazilian Portuguese, and confirm all tests pass
+- [x] 6.4 Consolidation: run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:datetime-timezones`, and update `docs/changes/adopt-design-system.md`

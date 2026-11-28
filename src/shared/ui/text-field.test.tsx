@@ -11,17 +11,17 @@ describe("TextField", () => {
 
     render(
       <TextField
-        label="Document number"
+        label="Número do título"
         value=""
         onChange={handleChange}
-        helperText="Filter by part of the document number, case-insensitive."
+        helperText="Filtre por parte do número do título, sem diferenciar maiúsculas de minúsculas."
       />,
     );
 
-    const input = screen.getByRole("textbox", { name: "Document number" });
+    const input = screen.getByRole("textbox", { name: "Número do título" });
 
     expect(input).toHaveAccessibleDescription(
-      "Filter by part of the document number, case-insensitive.",
+      "Filtre por parte do número do título, sem diferenciar maiúsculas de minúsculas.",
     );
 
     await user.type(input, "NF-0912");
@@ -32,21 +32,23 @@ describe("TextField", () => {
   it("marks required fields in the label and exposes validation errors accessibly", () => {
     render(
       <TextField
-        label="Email"
-        value="invalid"
+        label="E-mail"
+        value="invalido"
         onChange={() => undefined}
         required
-        error="Enter a valid email address."
+        error="Informe um e-mail válido."
       />,
     );
 
-    const input = screen.getByRole("textbox", { name: "Email (required)" });
+    const input = screen.getByRole("textbox", {
+      name: "E-mail (obrigatório)",
+    });
 
     expect(input).toBeRequired();
     expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input).toHaveAccessibleDescription("Enter a valid email address.");
+    expect(input).toHaveAccessibleDescription("Informe um e-mail válido.");
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Enter a valid email address.",
+      "Informe um e-mail válido.",
     );
   });
 });

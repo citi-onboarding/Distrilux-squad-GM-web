@@ -8,10 +8,10 @@ The portal and the app have no shared visual language yet: `pta-web` still rende
 - Describe the standard in `DESIGN.md` at the repository root: colors, typography, spacing, radii, focus, components, content formats, and what the app reuses.
 - Extend Tailwind CSS 4's `@theme` in `pta-web` with the DistriLux semantic design tokens (light theme only), keeping standard Tailwind utilities intact and removing the boilerplate dark-mode `:root` override so existing and new pages share the AA-verified light palette.
 - Add accessible, domain-independent UI primitives to `pta-web` (card, badge, labelled description list, labelled text and select fields).
-- Rebuild the prototype customer profile screen with the design system and English UI copy, fed by fictional data until the customer API exists.
+- Rebuild the prototype customer profile screen ("ficha do cliente") with the design system and Brazilian Portuguese (`pt-BR`) on-screen copy, fed by fictional data until the customer API exists, and align the document language (`<html lang="pt-BR">`) and existing route pages to Brazilian Portuguese.
 - Make WCAG 2.1 AA contrast and labelled fields verifiable: an automated contrast check over the token pairs and an automated accessibility scan of the rebuilt screen.
 
-In scope: `pta-web` theme, shared UI primitives, the customer profile prototype screen, its route, updating the existing boilerplate pages to the semantic tokens, and the documentation above.
+In scope: `pta-web` theme, shared UI primitives, the customer profile prototype screen, its route, updating `index.html` and the existing route pages to the semantic tokens and Brazilian Portuguese on-screen copy, and the documentation above.
 
 Out of scope: fetching customers from `pta-api` (no customer endpoint exists yet), editing customer data (the ERP is the system of record), dark mode, any change to `pta-mobile` code (its alignment with `DESIGN.md` is a separate mobile change), and redesigning screens other than the customer profile.
 
@@ -28,9 +28,9 @@ None.
 
 ## Impact
 
-- **Business:** the sales, finance, and management users get a consistent, readable portal; the customer profile is the first screen in the new standard and the reference for the next ones. The app gets the same foundations once the mobile change lands.
+- **Business:** the sales, finance, and management users get a consistent, readable portal in Brazilian Portuguese; the customer profile is the first screen in the new standard and the reference for the next ones. The app gets the same foundations once the mobile change lands.
 - **Security and privacy:** no secret, endpoint, or credential is added. The prototype uses fictional customer data only; no real customer or personal data is committed.
 - **API contract:** none. No request is made to `pta-api` in this change; the screen's data shape anticipates, but does not define, the future customer endpoint.
-- **Code:** `src/shared/styles/globals.css`, new `src/shared/ui/*`, new `src/features/customers/*`, `src/app/router.tsx`, and the existing route pages.
+- **Code:** `index.html`, `src/shared/styles/globals.css`, new `src/shared/ui/*`, new `src/features/customers/*`, `src/app/router.tsx`, and the existing route pages.
 - **Dependencies:** adds `@fontsource/barlow` to self-host the Barlow typeface already used by the app, with no request to a third-party font CDN.
 - **Documentation:** new `DESIGN.md`, ADR 0001, `AGENTS.md` convention, and the change summary.
