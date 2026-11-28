@@ -28,8 +28,9 @@ to date as the change evolves.
 
 ## Index
 
-| Change ID | Title | Status | Related ADRs |
-| --------- | ----- | ------ | ------------ |
+| Change ID                                     | Title                                                                    | Status      | Related ADRs                             |
+| --------------------------------------------- | ------------------------------------------------------------------------ | ----------- | ---------------------------------------- |
+| [adopt-design-system](adopt-design-system.md) | Adopt DistriLux design system and rebuild the customer profile prototype | in-progress | [ADR-0001](../adr/0001-design-system.md) |
 
 <!--
 Add one row per change doc.
