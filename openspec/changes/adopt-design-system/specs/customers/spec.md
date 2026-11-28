@@ -1,0 +1,111 @@
+## Purpose
+
+Lets sales, finance, and management users consult a customer's profile — who the customer is, its standing, its credit, how fresh the data is, and which receivables are pending — in one screen.
+
+## ADDED Requirements
+
+### Requirement: Customer identification
+
+The customer profile SHALL identify the customer by its trade name as the page's main heading and SHALL show its legal name, its customer code, and its CNPJ formatted as `00.000.000/0000-00`.
+
+#### Scenario: Profile identifies the customer
+
+- **WHEN** the user opens the profile of a customer whose trade name is "Boa Vista Market", legal name is "Boa Vista Food Trade Ltd.", code is "C-10482", and CNPJ is "12345678000195"
+- **THEN** the page's main heading reads "Boa Vista Market"
+- **AND** the legal name "Boa Vista Food Trade Ltd." is shown
+- **AND** the code "C-10482" is shown
+- **AND** the CNPJ is shown as "12.345.678/0001-95"
+
+### Requirement: Customer status in text
+
+The customer profile SHALL show the customer's status as an English text label — "Active", "Blocked", or "Inactive" — so the status is never conveyed by color alone.
+
+#### Scenario: Blocked customer
+
+- **WHEN** the user opens the profile of a blocked customer
+- **THEN** the status label reads "Blocked"
+
+#### Scenario: Active customer
+
+- **WHEN** the user opens the profile of an active customer
+- **THEN** the status label reads "Active"
+
+### Requirement: Credit summary
+
+The customer profile SHALL show the customer's credit limit, credit used, and credit available, each formatted in Brazilian reais using `en-US` currency formatting.
+
+#### Scenario: Credit values in reais
+
+- **WHEN** the user opens the profile of a customer with a credit limit of 50000, credit used of 32750.5, and credit available of 17249.5
+- **THEN** the credit limit reads "R$50,000.00"
+- **AND** the credit used reads "R$32,750.50"
+- **AND** the credit available reads "R$17,249.50"
+
+### Requirement: Last synchronization time
+
+The customer profile SHALL show when the customer's data was last synchronized with the ERP, in Brasília time (`America/Sao_Paulo`), formatted as `MMM DD, YYYY, HH:mm`.
+
+#### Scenario: Synchronization time shown in Brasília time
+
+- **WHEN** the user opens the profile of a customer last synchronized at `2026-11-28T00:40:00Z`
+- **THEN** the last synchronization reads "Nov 27, 2026, 21:40"
+
+### Requirement: Receivables list
+
+The customer profile SHALL list the customer's receivables with document number, due date (`MMM DD, YYYY`), amount in reais, and status in English text ("Open", "Overdue", or "Paid"), and SHALL announce how many receivables are listed.
+
+#### Scenario: All receivables listed
+
+- **WHEN** the user opens the profile of a customer with three receivables
+- **THEN** the three receivables are listed with document number, due date, amount, and status
+- **AND** the screen announces "3 receivables"
+
+### Requirement: Receivables filters
+
+The customer profile SHALL let the user narrow the receivables list by status and by part of the document number, SHALL apply both filters together, and SHALL tell the user when no receivable matches.
+
+#### Scenario: Filter by status
+
+- **WHEN** the user selects the status "Overdue"
+- **THEN** only overdue receivables are listed
+- **AND** the screen announces how many receivables are listed
+
+#### Scenario: Filter by document number
+
+- **WHEN** the user types part of a document number, in any letter case
+- **THEN** only receivables whose document number contains that text are listed
+
+#### Scenario: No receivable matches
+
+- **WHEN** the selected filters match no receivable
+- **THEN** the message "No receivables match the selected filters." is shown instead of the list
+
+### Requirement: Labelled fields
+
+Every data value and every input on the customer profile SHALL have a visible English text label that is programmatically associated with it, and an input's helper text SHALL be exposed as its accessible description.
+
+#### Scenario: Data values are labelled
+
+- **WHEN** the user opens the customer profile
+- **THEN** each identification, credit, contact, and synchronization value is presented under its own visible label
+
+#### Scenario: Filters are labelled
+
+- **WHEN** the user opens the customer profile
+- **THEN** the status filter's accessible name is "Status"
+- **AND** the document filter's accessible name is "Document number"
+- **AND** the document filter's accessible description is its visible helper text
+
+### Requirement: Accessible profile page
+
+The customer profile SHALL have no automatically detectable WCAG 2.1 level A or AA violation, and SHALL present all UI copy in English matching the document language (`en`).
+
+#### Scenario: Automated accessibility scan
+
+- **WHEN** an automated WCAG 2.1 A and AA scan runs against the rendered customer profile
+- **THEN** it reports no violation
+
+#### Scenario: Content language
+
+- **WHEN** the customer profile is rendered
+- **THEN** the document language is English (`en`) matching all interface copy

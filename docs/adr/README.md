@@ -21,8 +21,10 @@ Skip it for routine implementation details, formatting choices, or a local and r
 
 ## Index
 
-| Number | Title | Status | Superseded by |
-| ------ | ----- | ------ | ------------- |
+| Number                        | Title                                                                                                     | Status   | Superseded by |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------- | -------- | ------------- |
+| [0001](0001-design-system.md) | Adopt an in-repository, token-based design system on Tailwind CSS, shared with the app at the token level | Proposed | —             |
+| [0001](0001-design-system.md) | Adopt an in-repository, token-based design system on Tailwind CSS, shared with the app at the token level | Proposed | —             |
 
 <!--
 Add one row per ADR, newest first.
