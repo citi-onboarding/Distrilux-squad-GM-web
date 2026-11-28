@@ -14,14 +14,19 @@ export function RouteErrorPage() {
   }, [error]);
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-6 py-20">
-      <h1 className="text-4xl font-semibold text-zinc-950 dark:text-zinc-50">
-        Something went wrong
-      </h1>
-      <p className="mt-4 text-zinc-600 dark:text-zinc-400">{message}</p>
-      <Link className="mt-8 font-medium text-blue-600" to="/">
-        Return home
-      </Link>
+    <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-4 py-16 sm:px-8">
+      <div className="border-border bg-surface rounded-lg border p-6">
+        <h1 className="text-ink text-2xl font-semibold">
+          Something went wrong
+        </h1>
+        <p className="text-ink-muted mt-4 text-base">{message}</p>
+        <Link
+          className="text-brand-dark mt-6 inline-block text-base font-medium underline"
+          to="/"
+        >
+          Return home
+        </Link>
+      </div>
     </main>
   );
 }

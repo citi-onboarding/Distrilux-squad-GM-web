@@ -1,0 +1,207 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+
+import { CustomerProfile } from "../components/customer-profile";
+import type { CustomerProfileData } from "../types/customer";
+
+function createCustomer(
+  overrides: Partial<CustomerProfileData> = {},
+): CustomerProfileData {
+  return {
+    code: "C-10482",
+    tradeName: "Boa Vista Market",
+    legalName: "Boa Vista Food Trade Ltd.",
+    cnpj: "12345678000195",
+    status: "ACTIVE",
+    segment: "Regional Supermarket",
+    salesRep: "Carla Mendes",
+    email: "purchasing@boavistamarket.example",
+    phone: "+55 81 3000-1420",
+    cityState: "Recife / PE",
+    creditLimit: 50000,
+    creditUsed: 32750.5,
+    creditAvailable: 17249.5,
+    lastSyncedAt: "2026-11-28T00:40:00Z",
+    receivables: [
+      {
+        id: "rec-1",
+        documentNumber: "NF-2026-0841",
+        dueDate: "2026-11-15T00:00:00",
+        amount: 12450,
+        status: "OVERDUE",
+      },
+      {
+        id: "rec-2",
+        documentNumber: "NF-2026-0912",
+        dueDate: "2026-12-10T00:00:00",
+        amount: 20300.5,
+        status: "OPEN",
+      },
+      {
+        id: "rec-3",
+        documentNumber: "NF-2026-0703",
+        dueDate: "2026-10-20T00:00:00",
+        amount: 8900,
+        status: "PAID",
+      },
+    ],
+    ...overrides,
+  };
+}
+
+function getDefinitionValue(label: string): HTMLElement {
+  const term = screen.getByText(label, { selector: "dt" });
+  const description = term.nextElementSibling;
+
+  if (!(description instanceof HTMLElement) || description.tagName !== "DD") {
+    throw new Error(`Expected <dd> immediately after <dt>${label}</dt>.`);
+  }
+
+  return description;
+}
+
+describe("CustomerProfile", () => {
+  it("identifies the customer with trade name heading, legal name, code, and formatted CNPJ", () => {
+    render(<CustomerProfile customer={createCustomer()} />);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Boa Vista Market" }),
+    ).toBeInTheDocument();
+    expect(getDefinitionValue("Legal name")).toHaveTextContent(
+      "Boa Vista Food Trade Ltd.",
+    );
+    expect(getDefinitionValue("Customer code")).toHaveTextContent("C-10482");
+    expect(getDefinitionValue("Tax ID (CNPJ)")).toHaveTextContent(
+      "12.345.678/0001-95",
+    );
+  });
+
+  it.each([
+    ["ACTIVE", "Active"],
+    ["BLOCKED", "Blocked"],
+    ["INACTIVE", "Inactive"],
+  ] as const)(
+    "displays the customer status %s as the English label %s",
+    (status, expectedLabel) => {
+      render(<CustomerProfile customer={createCustomer({ status })} />);
+
+      expect(screen.getByText(expectedLabel)).toBeInTheDocument();
+    },
+  );
+
+  it("displays credit limit, used, and available formatted as Brazilian reais", () => {
+    render(<CustomerProfile customer={createCustomer()} />);
+
+    expect(getDefinitionValue("Credit limit")).toHaveTextContent("R$50,000.00");
+    expect(getDefinitionValue("Credit used")).toHaveTextContent("R$32,750.50");
+    expect(getDefinitionValue("Credit available")).toHaveTextContent(
+      "R$17,249.50",
+    );
+  });
+
+  it("displays the last ERP synchronization timestamp in Brasilia time", () => {
+    render(<CustomerProfile customer={createCustomer()} />);
+
+    expect(getDefinitionValue("Last ERP sync")).toHaveTextContent(
+      "Nov 27, 2026, 21:40",
+    );
+  });
+
+  it("presents contact and identification values under visible labels", () => {
+    render(<CustomerProfile customer={createCustomer()} />);
+
+    expect(getDefinitionValue("Segment")).toHaveTextContent(
+      "Regional Supermarket",
+    );
+    expect(getDefinitionValue("Sales representative")).toHaveTextContent(
+      "Carla Mendes",
+    );
+    expect(getDefinitionValue("Email")).toHaveTextContent(
+      "purchasing@boavistamarket.example",
+    );
+    expect(getDefinitionValue("Phone")).toHaveTextContent("+55 81 3000-1420");
+    expect(getDefinitionValue("City / State")).toHaveTextContent("Recife / PE");
+  });
+
+  it("lists all receivables with due dates, amounts, statuses, and announces the count", () => {
+    render(<CustomerProfile customer={createCustomer()} />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("3 receivables");
+
+    const table = screen.getByRole("table", { name: "Customer receivables" });
+    const rows = within(table).getAllByRole("row");
+
+    // 1 header row + 3 data rows
+    expect(rows).toHaveLength(4);
+    expect(within(rows[1]).getByText("NF-2026-0841")).toBeInTheDocument();
+    expect(within(rows[1]).getByText("Nov 15, 2026")).toBeInTheDocument();
+    expect(within(rows[1]).getByText("R$12,450.00")).toBeInTheDocument();
+    expect(within(rows[1]).getByText("Overdue")).toBeInTheDocument();
+
+    expect(within(rows[2]).getByText("NF-2026-0912")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("Dec 10, 2026")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("R$20,300.50")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("Open")).toBeInTheDocument();
+
+    expect(within(rows[3]).getByText("NF-2026-0703")).toBeInTheDocument();
+    expect(within(rows[3]).getByText("Oct 20, 2026")).toBeInTheDocument();
+    expect(within(rows[3]).getByText("R$8,900.00")).toBeInTheDocument();
+    expect(within(rows[3]).getByText("Paid")).toBeInTheDocument();
+  });
+
+  it("exposes accessible labels and helper text on the receivables filters", () => {
+    render(<CustomerProfile customer={createCustomer()} />);
+
+    const statusFilter = screen.getByRole("combobox", { name: "Status" });
+    const documentFilter = screen.getByRole("textbox", {
+      name: "Document number",
+    });
+
+    expect(statusFilter).toBeInTheDocument();
+    expect(documentFilter).toHaveAccessibleDescription(
+      "Filter by part of the document number, case-insensitive.",
+    );
+  });
+
+  it("filters receivables by status and announces the matching count", async () => {
+    const user = userEvent.setup();
+    render(<CustomerProfile customer={createCustomer()} />);
+
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Status" }),
+      "OVERDUE",
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent("1 receivable");
+    expect(screen.getByText("NF-2026-0841")).toBeInTheDocument();
+    expect(screen.queryByText("NF-2026-0912")).not.toBeInTheDocument();
+    expect(screen.queryByText("NF-2026-0703")).not.toBeInTheDocument();
+  });
+
+  it("filters receivables by document number case-insensitively and combines both filters", async () => {
+    const user = userEvent.setup();
+    render(<CustomerProfile customer={createCustomer()} />);
+
+    const documentFilter = screen.getByRole("textbox", {
+      name: "Document number",
+    });
+
+    await user.type(documentFilter, "nf-2026-0912");
+
+    expect(screen.getByRole("status")).toHaveTextContent("1 receivable");
+    expect(screen.getByText("NF-2026-0912")).toBeInTheDocument();
+    expect(screen.queryByText("NF-2026-0841")).not.toBeInTheDocument();
+
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Status" }),
+      "OVERDUE",
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent("0 receivables");
+    expect(
+      screen.getByText("No receivables match the selected filters."),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+});

@@ -1,0 +1,55 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+test("renders the customer profile without automatically detectable WCAG 2.1 A/AA violations", async ({
+  page,
+}) => {
+  await page.goto("/prototype/customer-profile");
+
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Boa Vista Market",
+    }),
+  ).toBeVisible();
+
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+
+  const accessibility = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+
+  expect(accessibility.violations).toEqual([]);
+});
+
+test("shows a visible 2px focus indicator when navigating to a filter field with Tab", async ({
+  page,
+}) => {
+  await page.goto("/prototype/customer-profile");
+
+  const statusSelect = page.getByRole("combobox", { name: "Status" });
+  await expect(statusSelect).toBeVisible();
+
+  for (let press = 0; press < 10; press += 1) {
+    await page.keyboard.press("Tab");
+    const isFocused = await statusSelect.evaluate(
+      (element) => document.activeElement === element,
+    );
+    if (isFocused) {
+      break;
+    }
+  }
+
+  await expect(statusSelect).toBeFocused();
+
+  const focusStyle = await statusSelect.evaluate((element) => {
+    const styles = window.getComputedStyle(element);
+    return {
+      outlineStyle: styles.outlineStyle,
+      outlineWidth: Number.parseFloat(styles.outlineWidth),
+    };
+  });
+
+  expect(focusStyle.outlineStyle).toBe("solid");
+  expect(focusStyle.outlineWidth).toBeGreaterThanOrEqual(2);
+});

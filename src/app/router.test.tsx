@@ -17,6 +17,18 @@ describe("application router", () => {
     ).toBeInTheDocument();
   });
 
+  it("renders the customer profile prototype route", () => {
+    const router = createMemoryRouter(routes, {
+      initialEntries: ["/prototype/customer-profile"],
+    });
+
+    render(<RouterProvider router={router} />);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Boa Vista Market" }),
+    ).toBeInTheDocument();
+  });
+
   it("renders the not-found route", () => {
     const router = createMemoryRouter(routes, {
       initialEntries: ["/missing-route"],
