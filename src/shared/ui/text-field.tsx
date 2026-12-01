@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { FormField } from "./form-field";
 
 export type TextFieldProps = {
@@ -6,11 +8,14 @@ export type TextFieldProps = {
   onChange: (value: string) => void;
   id?: string;
   name?: string;
-  type?: "text" | "search" | "email";
+  type?: "text" | "search" | "email" | "password" | "number";
   placeholder?: string;
   helperText?: string;
   error?: string;
   required?: boolean;
+  disabled?: boolean;
+  autoComplete?: string;
+  leadingIcon?: ReactNode;
 };
 
 export function TextField({
@@ -24,6 +29,9 @@ export function TextField({
   helperText,
   error,
   required = false,
+  disabled = false,
+  autoComplete,
+  leadingIcon,
 }: TextFieldProps) {
   return (
     <FormField
@@ -34,18 +42,36 @@ export function TextField({
       required={required}
     >
       {({ id: inputId, describedBy, invalid }) => (
-        <input
-          id={inputId}
-          name={name}
-          type={type}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          placeholder={placeholder}
-          required={required}
-          aria-invalid={invalid}
-          aria-describedby={describedBy}
-          className="border-border-strong bg-surface text-ink placeholder:text-ink-muted mt-2 min-h-10 w-full rounded-md border px-3 py-2 text-base"
-        />
+        <div className="relative mt-1.5">
+          {leadingIcon ? (
+            <span
+              aria-hidden="true"
+              className="text-ink-muted pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+            >
+              {leadingIcon}
+            </span>
+          ) : null}
+          <input
+            id={inputId}
+            name={name}
+            type={type}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            placeholder={placeholder}
+            required={required}
+            disabled={disabled}
+            autoComplete={autoComplete}
+            aria-invalid={invalid}
+            aria-describedby={describedBy}
+            className={`ds-input text-ink placeholder:text-ink-subtle min-h-10 w-full rounded-md border py-2 text-sm transition-[border-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-45 ${
+              leadingIcon ? "pr-3 pl-10" : "px-3"
+            } ${
+              error
+                ? "border-danger-dot bg-danger-input"
+                : "border-border-strong bg-surface-input"
+            }`}
+          />
+        </div>
       )}
     </FormField>
   );

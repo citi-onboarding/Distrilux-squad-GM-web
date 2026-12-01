@@ -1,26 +1,26 @@
 ## Why
 
-The portal and the app have no shared visual language yet: `pta-web` still renders boilerplate pages with ad hoc Tailwind palette classes and an automatic dark mode, and nothing guarantees readable contrast or labelled fields. Every screen built from now on (customer lookup, orders, receivables) would invent its own colors, type, and spacing, so the design system has to be chosen and proven on a real screen before feature work multiplies the cost of changing it.
+The initial light-theme draft of the design system diverged from the approved DistriLux navigable web portal prototype (`Portal web · navegável`), which defines a dark navy (`#081428`) and electric gold (`#F2B705`) identity, `Barlow` + `Barlow Semi Condensed` typography, atmospheric layered surfaces, and a rich catalog of operational UI components. Adapting 100% of the design system now ensures every upcoming screen in both `pta-web` and `pta-mobile` builds on the exact visual language, tokens, and accessible primitives of the portal reference.
 
 ## What Changes
 
-- Choose the design system for the portal and the app and record the decision in an ADR (`docs/adr/0001-design-system.md`).
-- Describe the standard in `DESIGN.md` at the repository root: colors, typography, spacing, radii, focus, components, content formats, and what the app reuses.
-- Extend Tailwind CSS 4's `@theme` in `pta-web` with the DistriLux semantic design tokens (light theme only), keeping standard Tailwind utilities intact and removing the boilerplate dark-mode `:root` override so existing and new pages share the AA-verified light palette.
-- Add accessible, domain-independent UI primitives to `pta-web` (card, badge, labelled description list, labelled text and select fields).
-- Rebuild the prototype customer profile screen ("ficha do cliente") with the design system and Brazilian Portuguese (`pt-BR`) on-screen copy, fed by fictional data until the customer API exists, and align the document language (`<html lang="pt-BR">`) and existing route pages to Brazilian Portuguese.
-- Make WCAG 2.1 AA contrast and labelled fields verifiable: an automated contrast check over the token pairs and an automated accessibility scan of the rebuilt screen.
+- **BREAKING** Replace the light palette (`#F5F5F5` / `#4684C0`) with the complete dark navy (`#081428`, `#050C18`, `#0B1C35`, `#0A1A31`, `#0E213D`, `#12294A`) and electric gold (`#F2B705`) design token system from the portal reference across `/DESIGN.md`, `pta-web`, and `pta-mobile`.
+- Update ADR 0001 (`docs/adr/0001-design-system.md`) and `/DESIGN.md` to specify the full palette, 55 WCAG 2.1 AA contrast guarantees, `Barlow` + `Barlow Semi Condensed` typography scale, expanded radius scale (`4 / 6 / 10 / 12 / 14 / 9999 px`), surface recipes, focus/motion rules, and complete component catalog.
+- Self-host `@fontsource/barlow` (400, 500, 600, 700) and `@fontsource/barlow-semi-condensed` (500, 600, 700) in `pta-web` with no external font CDN requests.
+- Implement the full set of accessible, domain-independent UI primitives from the portal reference in `pta-web/src/shared/ui`: `BrandMark`, `AppShell`, `PageHeader`, `Button`, `Card`, `KpiCard`, `Badge`, `Banner`, `DescriptionList`, `FormField`, `TextField`, `SelectField`, `TextareaField`, `ProgressBar`, `Tabs`, `SegmentedControl`, `Spinner`, `SyncStatus`, `Timeline`, `Dialog`, and `Toast`.
+- Rebuild `HomePage`, `CustomerProfile` (`/prototype/customer-profile`), `NotFoundPage`, `RouteErrorPage`, and add a `/prototype/design-system` showcase route in `pta-web` using the new portal shell, dark navy + gold surfaces, credit progress meter, KPI cards, and Brazilian Portuguese (`pt-BR`) copy.
+- Align `pta-mobile` (`src/styles/tokens.json`, `app.json`, `AppProviders`, `index.tsx`, and shared components `Button`, `Badge`, `Card`, `Banner`, `ProgressBar`) to the exact same dark navy + electric gold tokens and typography weights.
 
-In scope: `pta-web` theme, shared UI primitives, the customer profile prototype screen, its route, updating `index.html` and the existing route pages to the semantic tokens and Brazilian Portuguese on-screen copy, and the documentation above.
+In scope: `/DESIGN.md`, ADR 0001, `pta-web` theme, self-hosted fonts, complete shared UI primitive catalog, adapted routes (`/` , `/prototype/customer-profile`, `/prototype/design-system`, error and 404 routes), automated contrast/component/route/E2E tests, and `pta-mobile` token/theme/shared-component alignment.
 
-Out of scope: fetching customers from `pta-api` (no customer endpoint exists yet), editing customer data (the ERP is the system of record), dark mode, any change to `pta-mobile` code (its alignment with `DESIGN.md` is a separate mobile change), and redesigning screens other than the customer profile.
+Out of scope: fetching real customer or ERP data from `pta-api`, implementing authentication or backend-driven portal modules (orders, finance queue, document triage, churn model), and editing customer data.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `customers`: viewing a customer's profile — identification, status, credit, contact data, last ERP synchronization, and the customer's receivables with filters.
-- `design-system`: the visual and accessibility guarantees every screen inherits — minimum contrast of the color tokens and a visible keyboard focus indicator.
+- `customers`: viewing a customer's profile — identification, status, credit summary and utilization, contact data, last ERP synchronization, and the customer's receivables with filters.
+- `design-system`: the dark-first visual and accessibility guarantees every screen inherits — WCAG 2.1 AA text and non-text contrast across all documented token pairs, visible keyboard focus, accessible labelled controls, keyboard-accessible overlays/tabs, live status announcements, and reduced-motion support.
 
 ### Modified Capabilities
 
@@ -28,9 +28,9 @@ None.
 
 ## Impact
 
-- **Business:** the sales, finance, and management users get a consistent, readable portal in Brazilian Portuguese; the customer profile is the first screen in the new standard and the reference for the next ones. The app gets the same foundations once the mobile change lands.
-- **Security and privacy:** no secret, endpoint, or credential is added. The prototype uses fictional customer data only; no real customer or personal data is committed.
-- **API contract:** none. No request is made to `pta-api` in this change; the screen's data shape anticipates, but does not define, the future customer endpoint.
-- **Code:** `index.html`, `src/shared/styles/globals.css`, new `src/shared/ui/*`, new `src/features/customers/*`, `src/app/router.tsx`, and the existing route pages.
-- **Dependencies:** adds `@fontsource/barlow` to self-host the Barlow typeface already used by the app, with no request to a third-party font CDN.
-- **Documentation:** new `DESIGN.md`, ADR 0001, `AGENTS.md` convention, and the change summary.
+- **Business:** Sales, finance, management, and admin teams get a cohesive, high-contrast dark navy and electric gold interface across web and mobile that faithfully matches the approved DistriLux portal prototype.
+- **Security and privacy:** No secret, endpoint, or credential is added. Prototype screens use fictional customer data only; fonts are self-hosted with no third-party font CDN requests.
+- **API contract:** None. No request is made to `pta-api` in this change.
+- **Code:** `/DESIGN.md`, `pta-web/docs/adr/0001-design-system.md`, `pta-web/src/shared/styles/globals.css`, `pta-web/src/shared/ui/*`, `pta-web/src/features/customers/*`, `pta-web/src/app/*`, `pta-web/e2e/*`, and `pta-mobile/src/styles/tokens.json`, `pta-mobile/app.json`, `pta-mobile/src/providers/app-providers.tsx`, `pta-mobile/src/shared/components/*`, `pta-mobile/src/app/index.tsx`.
+- **Dependencies:** Adds `@fontsource/barlow-semi-condensed` (`5.3.0`) alongside `@fontsource/barlow` (`5.3.0`) in `pta-web`. No new native dependency is added to `pta-mobile` (`Barlow_700Bold` is already provided by `@expo-google-fonts/barlow`); updating `pta-mobile/app.json` (`userInterfaceStyle` and splash background) requires a new native build for installed mobile binaries.
+- **Documentation:** Updated `/DESIGN.md`, ADR 0001, OpenSpec artifacts, and `pta-web/docs/changes/adopt-design-system.md`.

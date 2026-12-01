@@ -50,33 +50,76 @@ function contrastRatio(foregroundHex: string, backgroundHex: string): number {
 
 const textPairs: ReadonlyArray<readonly [string, string]> = [
   ["ink", "background"],
+  ["ink", "background-deep"],
   ["ink", "surface"],
+  ["ink", "surface-input"],
+  ["ink", "surface-elevated"],
   ["ink", "surface-muted"],
-  ["ink", "brand-subtle"],
+  ["ink", "surface-hover"],
+  ["ink-strong", "background"],
+  ["ink-strong", "background-deep"],
+  ["ink-strong", "surface"],
+  ["ink-strong", "surface-elevated"],
+  ["ink-strong", "surface-muted"],
+  ["ink-secondary", "background"],
+  ["ink-secondary", "surface"],
+  ["ink-secondary", "surface-elevated"],
+  ["ink-secondary", "surface-muted"],
   ["ink-muted", "background"],
   ["ink-muted", "surface"],
+  ["ink-muted", "surface-elevated"],
   ["ink-muted", "surface-muted"],
-  ["brand-dark", "background"],
-  ["brand-dark", "surface"],
-  ["brand-dark", "brand-subtle"],
-  ["ink-inverse", "brand-dark"],
+  ["ink-subtle", "background"],
+  ["ink-subtle", "surface"],
+  ["ink-subtle", "surface-header"],
+  ["ink-subtle", "surface-input"],
+  ["ink-subtle", "surface-muted"],
+  ["brand", "background"],
+  ["brand", "background-deep"],
+  ["brand", "surface"],
+  ["brand", "surface-muted"],
+  ["brand", "brand-subtle"],
+  ["brand-light", "background"],
+  ["brand-light", "surface"],
+  ["ink-inverse", "brand"],
+  ["ink-inverse", "brand-hover"],
+  ["ink-inverse", "danger-dot"],
+  ["info", "surface"],
+  ["info", "info-subtle"],
   ["success", "surface"],
   ["success", "success-subtle"],
   ["warning", "surface"],
   ["warning", "warning-subtle"],
+  ["warning", "warning-surface"],
   ["danger", "surface"],
   ["danger", "danger-subtle"],
+  ["danger", "danger-input"],
+  ["paper-ink", "paper"],
 ];
 
 const nonTextPairs: ReadonlyArray<readonly [string, string]> = [
   ["border-strong", "background"],
   ["border-strong", "surface"],
-  ["brand-dark", "background"],
-  ["brand-dark", "surface"],
+  ["border-strong", "surface-input"],
+  ["border-strong", "surface-muted"],
+  ["brand", "background"],
+  ["brand", "surface"],
+  ["brand", "surface-input"],
+  ["danger-dot", "danger-input"],
+  ["danger-dot", "surface"],
 ];
 
 describe("design system tokens", () => {
   const colorTokens = parseColorTokens(globalsCss);
+
+  it("declares the core dark navy and electric gold identity colors", () => {
+    expect(colorTokens.get("background")).toBe("#081428");
+    expect(colorTokens.get("background-deep")).toBe("#050C18");
+    expect(colorTokens.get("surface")).toBe("#0B1C35");
+    expect(colorTokens.get("brand")).toBe("#F2B705");
+    expect(colorTokens.get("ink")).toBe("#EAF0F8");
+    expect(colorTokens.get("ink-inverse")).toBe("#0D2240");
+  });
 
   it.each(textPairs)(
     "meets WCAG 2.1 AA text contrast (>= 4.5:1) for %s on %s",
@@ -104,11 +147,18 @@ describe("design system tokens", () => {
     },
   );
 
-  it("declares the Barlow typeface and radius scale tokens", () => {
+  it("declares Barlow and Barlow Semi Condensed fonts, dark color-scheme, radii, and reduced-motion rules", () => {
     expect(globalsCss).toMatch(/--font-sans\s*:[^;]*Barlow/);
-    expect(globalsCss).toMatch(/--radius-sm\s*:\s*4px\s*;/);
-    expect(globalsCss).toMatch(/--radius-md\s*:\s*8px\s*;/);
-    expect(globalsCss).toMatch(/--radius-lg\s*:\s*16px\s*;/);
+    expect(globalsCss).toMatch(/--font-display\s*:[^;]*Barlow Semi Condensed/);
+    expect(globalsCss).toMatch(/color-scheme\s*:\s*dark\s*;/);
+    expect(globalsCss).toMatch(/--radius-xs\s*:\s*4px\s*;/);
+    expect(globalsCss).toMatch(/--radius-sm\s*:\s*6px\s*;/);
+    expect(globalsCss).toMatch(/--radius-md\s*:\s*10px\s*;/);
+    expect(globalsCss).toMatch(/--radius-lg\s*:\s*12px\s*;/);
+    expect(globalsCss).toMatch(/--radius-xl\s*:\s*14px\s*;/);
     expect(globalsCss).toMatch(/--radius-full\s*:\s*9999px\s*;/);
+    expect(globalsCss).toMatch(
+      /@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/,
+    );
   });
 });

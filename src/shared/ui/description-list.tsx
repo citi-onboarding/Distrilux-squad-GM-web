@@ -4,6 +4,7 @@ export type DescriptionItem = {
   label: string;
   value: ReactNode;
   numeric?: boolean;
+  mono?: boolean;
 };
 
 export type DescriptionListProps = {
@@ -26,14 +27,18 @@ export function DescriptionList({ items, columns = 2 }: DescriptionListProps) {
             ? "—"
             : item.value;
 
+        const valueStyle = item.numeric
+          ? "font-display text-lg font-bold tabular-nums text-ink-strong"
+          : item.mono
+            ? "font-mono text-[13px] text-ink"
+            : "text-sm font-medium text-ink";
+
         return (
           <div key={item.label} className="flex flex-col">
-            <dt className="text-ink-muted text-sm font-medium">{item.label}</dt>
-            <dd
-              className={`text-ink mt-1 text-base ${item.numeric ? "font-medium tabular-nums" : ""}`}
-            >
-              {displayValue}
-            </dd>
+            <dt className="text-ink-muted text-[13px] font-semibold">
+              {item.label}
+            </dt>
+            <dd className={`mt-1 ${valueStyle}`}>{displayValue}</dd>
           </div>
         );
       })}

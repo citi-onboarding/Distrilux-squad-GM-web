@@ -36,7 +36,10 @@ export function FormField({
 
   return (
     <div className="flex flex-col">
-      <label htmlFor={fieldId} className="text-ink-muted text-sm font-medium">
+      <label
+        htmlFor={fieldId}
+        className="text-ink-muted text-[13px] font-semibold"
+      >
         {label}
         {required ? " (obrigatório)" : ""}
       </label>
@@ -47,7 +50,7 @@ export function FormField({
         invalid: error ? true : undefined,
       })}
       {helperText ? (
-        <p id={helperId} className="text-ink-muted mt-1 text-sm">
+        <p id={helperId} className="text-ink-muted mt-1.5 text-[13px]">
           {helperText}
         </p>
       ) : null}
@@ -55,7 +58,7 @@ export function FormField({
         <p
           id={errorId}
           role="alert"
-          className="text-danger mt-1 text-sm font-medium"
+          className="text-danger mt-1.5 text-[13px] font-semibold"
         >
           {error}
         </p>

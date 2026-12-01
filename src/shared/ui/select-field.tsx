@@ -15,6 +15,7 @@ export type SelectFieldProps = {
   helperText?: string;
   error?: string;
   required?: boolean;
+  disabled?: boolean;
 };
 
 export function SelectField({
@@ -27,6 +28,7 @@ export function SelectField({
   helperText,
   error,
   required = false,
+  disabled = false,
 }: SelectFieldProps) {
   return (
     <FormField
@@ -43,9 +45,14 @@ export function SelectField({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           required={required}
+          disabled={disabled}
           aria-invalid={invalid}
           aria-describedby={describedBy}
-          className="border-border-strong bg-surface text-ink mt-2 min-h-10 w-full rounded-md border px-3 py-2 text-base"
+          className={`ds-input text-ink mt-1.5 min-h-10 w-full rounded-md border px-3 py-2 text-sm transition-[border-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-45 ${
+            error
+              ? "border-danger-dot bg-danger-input"
+              : "border-border-strong bg-surface-input"
+          }`}
         >
           {options.map((option) => (
             <option key={option.value} value={option.value}>

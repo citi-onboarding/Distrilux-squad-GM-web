@@ -12,6 +12,7 @@ describe("application router", () => {
 
     expect(
       screen.getByRole("heading", {
+        level: 1,
         name: /distrilux/i,
       }),
     ).toBeInTheDocument();
@@ -26,6 +27,18 @@ describe("application router", () => {
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Mercado Boa Vista" }),
+    ).toBeInTheDocument();
+  });
+
+  it("renders the design system showcase route", () => {
+    const router = createMemoryRouter(routes, {
+      initialEntries: ["/prototype/design-system"],
+    });
+
+    render(<RouterProvider router={router} />);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Design system" }),
     ).toBeInTheDocument();
   });
 
