@@ -57,8 +57,8 @@ export function LoginForm({
   }
 
   return (
-    <main className="ds-canvas flex min-h-screen flex-wrap">
-      <section className="bg-background-deep text-ink-strong relative flex flex-[1_1_440px] flex-col justify-between gap-12 overflow-hidden px-6 py-12 sm:px-14">
+    <main className="ds-canvas flex min-h-screen w-full flex-wrap overflow-x-clip">
+      <section className="bg-background-deep text-ink-strong relative flex w-full min-w-0 flex-[1_1_100%] flex-col justify-between gap-10 overflow-hidden px-4 py-8 sm:gap-12 sm:px-14 sm:py-12 lg:flex-[1_1_440px]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-70"
@@ -77,7 +77,7 @@ export function LoginForm({
 
         <div className="relative z-10 max-w-[540px]">
           <div className="bg-brand mb-6 h-1 w-12 rounded-xs" />
-          <h1 className="font-display text-ink-strong m-0 text-[40px] leading-none font-bold tracking-[-0.01em] drop-shadow-[0_4px_30px_rgba(0,0,0,0.5)] sm:text-[56px]">
+          <h1 className="font-display text-ink-strong m-0 text-[32px] leading-[1.05] font-bold tracking-[-0.01em] break-words drop-shadow-[0_4px_30px_rgba(0,0,0,0.5)] sm:text-[56px] sm:leading-none">
             Portal DistriLux: pedidos, crédito e carteira no mesmo lugar.
           </h1>
           <p className="text-ink-secondary mt-5 text-[17px] leading-relaxed">
@@ -153,10 +153,10 @@ export function LoginForm({
         </ul>
       </section>
 
-      <section className="flex flex-[1_1_440px] items-center justify-center px-6 py-12">
+      <section className="flex w-full min-w-0 flex-[1_1_100%] items-center justify-center px-4 py-8 sm:px-6 sm:py-12 lg:flex-[1_1_440px]">
         <Card
           variant="glass"
-          className="ds-fade w-full max-w-[440px] p-9"
+          className="ds-fade w-full max-w-[440px] p-6 sm:p-9"
           padding="none"
         >
           <p className="text-ink-subtle text-xs font-bold tracking-[0.07em] uppercase">

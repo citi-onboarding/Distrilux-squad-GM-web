@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
 import { AppShell } from "./app-shell";
@@ -293,5 +293,120 @@ describe("layout, navigation, and overlay primitives", () => {
     );
 
     expect(screen.getByRole("button", { name: "Sair" })).toBeDisabled();
+    const mobileSelect = screen.getByRole("combobox", {
+      name: "Navegação do portal",
+    });
+    const signOutOption = mobileSelect.querySelector(
+      'option[value="__sign_out__"]',
+    );
+    expect(signOutOption).toBeDisabled();
+  });
+
+  it("navigates routes, triggers callbacks, and signs out from the 390px mobile navigation selector", async () => {
+    const user = userEvent.setup();
+    const onSignOut = vi.fn();
+    const onActionClick = vi.fn();
+
+    render(
+      <MemoryRouter initialEntries={["/clientes"]}>
+        <Routes>
+          <Route
+            path="/clientes"
+            element={
+              <AppShell
+                syncedAt="14:02"
+                navItems={[
+                  {
+                    id: "clientes",
+                    label: "Clientes",
+                    to: "/clientes",
+                    active: true,
+                  },
+                  {
+                    id: "pedidos",
+                    label: "Meus pedidos",
+                    to: "/pedidos",
+                  },
+                  {
+                    id: "acao",
+                    label: "Ação rápida",
+                    onClick: onActionClick,
+                  },
+                ]}
+                user={{
+                  name: "Patrícia Lins",
+                  role: "Vendedor",
+                  initials: "PL",
+                  onSignOut,
+                }}
+              >
+                <h1>Lista de clientes</h1>
+              </AppShell>
+            }
+          />
+          <Route path="/pedidos" element={<h1>Tela de pedidos</h1>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const mobileSelect = screen.getByRole("combobox", {
+      name: "Navegação do portal",
+    });
+    expect(mobileSelect).toHaveValue("clientes");
+
+    const optionLabels = Array.from(
+      mobileSelect.querySelectorAll("option"),
+    ).map((option) => option.textContent);
+    expect(optionLabels).toEqual([
+      "Clientes",
+      "Meus pedidos",
+      "Ação rápida",
+      "Sair",
+    ]);
+
+    await user.selectOptions(mobileSelect, "acao");
+    expect(onActionClick).toHaveBeenCalledTimes(1);
+
+    await user.selectOptions(mobileSelect, "__sign_out__");
+    expect(onSignOut).toHaveBeenCalledTimes(1);
+
+    await user.selectOptions(mobileSelect, "pedidos");
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Tela de pedidos" }),
+    ).toBeInTheDocument();
+  });
+
+  it("includes a placeholder option in the mobile navigation selector when no item is active", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <MemoryRouter initialEntries={["/nao-encontrada"]}>
+        <Routes>
+          <Route
+            path="/nao-encontrada"
+            element={
+              <AppShell
+                navItems={[
+                  { id: "clientes", label: "Clientes", to: "/clientes" },
+                ]}
+              >
+                <h1>Página não encontrada</h1>
+              </AppShell>
+            }
+          />
+          <Route path="/clientes" element={<h1>Clientes destino</h1>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const mobileSelect = screen.getByRole("combobox", {
+      name: "Navegação do portal",
+    });
+    expect(mobileSelect).toHaveValue("");
+
+    await user.selectOptions(mobileSelect, "clientes");
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Clientes destino" }),
+    ).toBeInTheDocument();
   });
 });
