@@ -28,9 +28,10 @@ to date as the change evolves.
 
 ## Index
 
-| Change ID                                     | Title                                                                    | Status      | Related ADRs                             |
-| --------------------------------------------- | ------------------------------------------------------------------------ | ----------- | ---------------------------------------- |
-| [adopt-design-system](adopt-design-system.md) | Adopt DistriLux design system and rebuild the customer profile prototype | in-progress | [ADR-0001](../adr/0001-design-system.md) |
+| Change ID                                                                     | Title                                                                    | Status      | Related ADRs                             |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------- | ---------------------------------------- |
+| [web-authentication-and-role-routing](web-authentication-and-role-routing.md) | Web Entrar screen and role-based route protection                        | in-progress | [ADR-0001](../adr/0001-design-system.md) |
+| [adopt-design-system](adopt-design-system.md)                                 | Adopt DistriLux design system and rebuild the customer profile prototype | in-progress | [ADR-0001](../adr/0001-design-system.md) |
 
 <!--
 Add one row per change doc.

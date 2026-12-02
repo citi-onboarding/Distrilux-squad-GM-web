@@ -16,6 +16,7 @@ export type TextFieldProps = {
   disabled?: boolean;
   autoComplete?: string;
   leadingIcon?: ReactNode;
+  trailingAction?: ReactNode;
 };
 
 export function TextField({
@@ -32,6 +33,7 @@ export function TextField({
   disabled = false,
   autoComplete,
   leadingIcon,
+  trailingAction,
 }: TextFieldProps) {
   return (
     <FormField
@@ -64,13 +66,18 @@ export function TextField({
             aria-invalid={invalid}
             aria-describedby={describedBy}
             className={`ds-input text-ink placeholder:text-ink-subtle min-h-10 w-full rounded-md border py-2 text-sm transition-[border-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-45 ${
-              leadingIcon ? "pr-3 pl-10" : "px-3"
-            } ${
+              leadingIcon ? "pl-10" : "pl-3"
+            } ${trailingAction ? "pr-12" : "pr-3"} ${
               error
                 ? "border-danger-dot bg-danger-input"
                 : "border-border-strong bg-surface-input"
             }`}
           />
+          {trailingAction ? (
+            <div className="absolute top-1/2 right-1.5 -translate-y-1/2">
+              {trailingAction}
+            </div>
+          ) : null}
         </div>
       )}
     </FormField>
