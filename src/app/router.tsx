@@ -1,22 +1,51 @@
 import { createBrowserRouter } from "react-router-dom";
 import type { RouteObject } from "react-router-dom";
 
-import { PORTAL_ROUTE_PERMISSIONS } from "@/features/auth/types/auth";
+import {
+  PORTAL_ROUTE_PERMISSIONS,
+  type PortalSectionId,
+} from "@/features/auth/types/auth";
 
 import {
   ProtectedRoleRoute,
   PublicOnlyLoginRoute,
   RootRedirectRoute,
 } from "./route-guards";
-import { AdminHomePage } from "./routes/admin-home-page";
 import { CustomerProfilePrototypePage } from "./routes/customer-profile-prototype-page";
 import { DesignSystemShowcasePage } from "./routes/design-system-showcase-page";
-import { FinanceHomePage } from "./routes/finance-home-page";
 import { LoginPage } from "./routes/login-page";
-import { ManagerHomePage } from "./routes/manager-home-page";
 import { NotFoundPage } from "./routes/not-found-page";
+import { PortalSectionPage } from "./routes/portal-section-page";
 import { RouteErrorPage } from "./routes/route-error-page";
-import { SellerHomePage } from "./routes/seller-home-page";
+
+const PORTAL_SECTION_IDS: readonly PortalSectionId[] = [
+  "clientes",
+  "risco",
+  "importar",
+  "pedidos",
+  "painel",
+  "contratos",
+  "fila",
+  "usuarios",
+  "carga",
+  "sync",
+];
+
+const protectedPortalRoutes: RouteObject[] = PORTAL_SECTION_IDS.map(
+  (sectionId) => {
+    const path = `/${sectionId}` as const;
+
+    return {
+      path,
+      element: (
+        <ProtectedRoleRoute allowedRoles={PORTAL_ROUTE_PERMISSIONS[path]}>
+          {(user) => <PortalSectionPage sectionId={sectionId} user={user} />}
+        </ProtectedRoleRoute>
+      ),
+      errorElement: <RouteErrorPage />,
+    };
+  },
+);
 
 export const routes: RouteObject[] = [
   {
@@ -33,44 +62,7 @@ export const routes: RouteObject[] = [
     ),
     errorElement: <RouteErrorPage />,
   },
-  {
-    path: "/clientes",
-    element: (
-      <ProtectedRoleRoute allowedRoles={PORTAL_ROUTE_PERMISSIONS["/clientes"]}>
-        {(user) => <SellerHomePage user={user} />}
-      </ProtectedRoleRoute>
-    ),
-    errorElement: <RouteErrorPage />,
-  },
-  {
-    path: "/painel",
-    element: (
-      <ProtectedRoleRoute allowedRoles={PORTAL_ROUTE_PERMISSIONS["/painel"]}>
-        {(user) => <ManagerHomePage user={user} />}
-      </ProtectedRoleRoute>
-    ),
-    errorElement: <RouteErrorPage />,
-  },
-  {
-    path: "/financeiro",
-    element: (
-      <ProtectedRoleRoute
-        allowedRoles={PORTAL_ROUTE_PERMISSIONS["/financeiro"]}
-      >
-        {(user) => <FinanceHomePage user={user} />}
-      </ProtectedRoleRoute>
-    ),
-    errorElement: <RouteErrorPage />,
-  },
-  {
-    path: "/admin",
-    element: (
-      <ProtectedRoleRoute allowedRoles={PORTAL_ROUTE_PERMISSIONS["/admin"]}>
-        {(user) => <AdminHomePage user={user} />}
-      </ProtectedRoleRoute>
-    ),
-    errorElement: <RouteErrorPage />,
-  },
+  ...protectedPortalRoutes,
   {
     path: "/prototype/customer-profile",
     element: <CustomerProfilePrototypePage />,

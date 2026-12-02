@@ -1,10 +1,12 @@
-import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { useId, type ChangeEvent, type ReactNode } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 import { Banner } from "./banner";
 import { BrandMark } from "./brand-mark";
 import { SyncStatus } from "./sync-status";
 import type { SyncStatusState } from "./sync-status";
+
+const MOBILE_SIGN_OUT_VALUE = "__sign_out__";
 
 export type AppShellNavItem = {
   id: string;
@@ -43,9 +45,82 @@ export function AppShell({
   user,
   children,
 }: AppShellProps) {
+  const navigate = useNavigate();
+  const mobileNavId = useId();
+  const activeItem = navItems.find((item) => item.active);
+  const mobileNavValue = activeItem ? activeItem.id : "";
+  const hasMobileNav = navItems.length > 0 || Boolean(user?.onSignOut);
+
+  function handleMobileNavChange(event: ChangeEvent<HTMLSelectElement>) {
+    const selectedValue = event.target.value;
+
+    if (!selectedValue) {
+      return;
+    }
+
+    if (selectedValue === MOBILE_SIGN_OUT_VALUE) {
+      user?.onSignOut?.();
+      return;
+    }
+
+    const selectedItem = navItems.find((item) => item.id === selectedValue);
+    if (!selectedItem) {
+      return;
+    }
+
+    if (selectedItem.to) {
+      void navigate(selectedItem.to);
+      return;
+    }
+
+    selectedItem.onClick?.();
+  }
+
   return (
-    <div className="ds-canvas flex min-h-screen flex-wrap">
-      <aside className="ds-sidebar border-border-subtle text-ink-strong flex w-full flex-col gap-7 border-b px-3.5 py-5 lg:w-[248px] lg:flex-none lg:border-r lg:border-b-0">
+    <div className="ds-canvas flex min-h-screen w-full flex-col overflow-x-clip lg:flex-row">
+      <header className="ds-sidebar border-border-subtle text-ink-strong flex w-full flex-col border-b lg:hidden">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
+          <BrandMark subtitle="Portal de Pedidos" />
+          {syncedAt ? (
+            <SyncStatus status={syncStatus} syncedAt={syncedAt} />
+          ) : null}
+        </div>
+
+        {hasMobileNav ? (
+          <div className="border-border-subtle bg-background-deep/70 border-t px-4 py-2.5">
+            <label htmlFor={mobileNavId} className="sr-only">
+              Navegação do portal
+            </label>
+            <select
+              id={mobileNavId}
+              value={mobileNavValue}
+              onChange={handleMobileNavChange}
+              className="ds-input border-border-strong bg-surface-input text-ink min-h-10 w-full max-w-full rounded-md border px-3 text-sm font-medium transition-colors"
+            >
+              {!activeItem ? (
+                <option value="" disabled>
+                  Ir para uma área do portal...
+                </option>
+              ) : null}
+              {navItems.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.badge ? `${item.label} (${item.badge})` : item.label}
+                </option>
+              ))}
+              {user?.onSignOut ? (
+                <option
+                  value={MOBILE_SIGN_OUT_VALUE}
+                  disabled={user.signOutDisabled}
+                >
+                  Sair
+                </option>
+              ) : null}
+            </select>
+          </div>
+        ) : null}
+      </header>
+
+      <aside className="ds-sidebar border-border-subtle text-ink-strong hidden lg:flex lg:w-[248px] lg:flex-none lg:flex-col lg:gap-7 lg:border-r lg:px-3.5 lg:py-5">
         <div className="px-1.5 lg:sticky lg:top-5">
           <BrandMark subtitle="Portal de Pedidos" />
 
@@ -151,9 +226,9 @@ export function AppShell({
         ) : null}
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex w-full min-w-0 flex-1 flex-col">
         {dateLabel || syncedAt ? (
-          <div className="ds-topbar border-border-subtle sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5 sm:px-8">
+          <div className="ds-topbar border-border-subtle sticky top-0 z-30 hidden min-h-16 flex-wrap items-center justify-between gap-3 border-b px-8 py-2.5 lg:flex">
             <div className="text-ink-muted text-[13px]">{dateLabel ?? ""}</div>
             {syncedAt ? (
               <SyncStatus status={syncStatus} syncedAt={syncedAt} />
@@ -167,7 +242,7 @@ export function AppShell({
           </Banner>
         ) : null}
 
-        <main className="ds-fade w-full max-w-[1360px] flex-1 px-4 pt-7 pb-16 sm:px-8">
+        <main className="ds-fade w-full max-w-[1360px] min-w-0 flex-1 px-4 pt-6 pb-16 sm:px-8 sm:pt-7">
           {children}
         </main>
       </div>

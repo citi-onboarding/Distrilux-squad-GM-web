@@ -12,9 +12,12 @@ import {
 } from "../api/auth-api";
 import {
   getHomeRouteForRole,
+  getRoleNavigationItems,
   getUserInitials,
   hasRequiredRole,
+  isPortalNavItemActive,
   PORTAL_ROLE_LABELS,
+  PORTAL_ROUTE_PERMISSIONS,
 } from "../types/auth";
 
 const API_BASE_URL = "http://localhost:3001";
@@ -160,16 +163,16 @@ describe("auth API client and role helpers", () => {
     expect(logoutCalled).toBe(true);
   });
 
-  it("maps roles to home routes, labels, permissions, and initials", () => {
+  it("maps roles to prototype home routes, labels, permissions, and initials", () => {
     expect(getHomeRouteForRole("VENDEDOR")).toBe("/clientes");
     expect(getHomeRouteForRole("GERENTE")).toBe("/painel");
-    expect(getHomeRouteForRole("FINANCEIRO")).toBe("/financeiro");
-    expect(getHomeRouteForRole("ADMINISTRADOR")).toBe("/admin");
+    expect(getHomeRouteForRole("FINANCEIRO")).toBe("/fila");
+    expect(getHomeRouteForRole("ADMINISTRADOR")).toBe("/usuarios");
 
     expect(PORTAL_ROLE_LABELS.VENDEDOR).toBe("Vendedor");
     expect(PORTAL_ROLE_LABELS.GERENTE).toBe("Gerente comercial");
     expect(PORTAL_ROLE_LABELS.FINANCEIRO).toBe("Financeiro");
-    expect(PORTAL_ROLE_LABELS.ADMINISTRADOR).toBe("Administrador");
+    expect(PORTAL_ROLE_LABELS.ADMINISTRADOR).toBe("Administrador (TI)");
 
     expect(hasRequiredRole(SAMPLE_SALESPERSON, ["VENDEDOR", "GERENTE"])).toBe(
       true,
@@ -180,5 +183,64 @@ describe("auth API client and role helpers", () => {
     expect(getUserInitials("Patrícia Lins")).toBe("PL");
     expect(getUserInitials("  Rodrigo Albuquerque Silva ")).toBe("RS");
     expect(getUserInitials("Admin")).toBe("AD");
+  });
+
+  it("matches the DistriLux prototype navigation menu, route permissions, and active subroutes for every role", () => {
+    expect(
+      getRoleNavigationItems("VENDEDOR").map(({ label, to }) => [to, label]),
+    ).toEqual([
+      ["/clientes", "Clientes"],
+      ["/risco", "Clientes em risco"],
+      ["/importar", "Triagem de documentos"],
+      ["/pedidos", "Meus pedidos"],
+    ]);
+
+    expect(
+      getRoleNavigationItems("GERENTE").map(({ label, to }) => [to, label]),
+    ).toEqual([
+      ["/painel", "Painel do comercial"],
+      ["/risco", "Clientes em risco"],
+      ["/contratos", "Contratos e avisos"],
+      ["/clientes", "Clientes"],
+      ["/importar", "Triagem de documentos"],
+      ["/pedidos", "Pedidos"],
+    ]);
+
+    expect(
+      getRoleNavigationItems("FINANCEIRO").map(({ label, to }) => [to, label]),
+    ).toEqual([
+      ["/fila", "Fila do financeiro"],
+      ["/pedidos", "Pedidos"],
+      ["/clientes", "Clientes"],
+      ["/painel", "Painel do comercial"],
+    ]);
+
+    expect(
+      getRoleNavigationItems("ADMINISTRADOR").map(({ label, to }) => [
+        to,
+        label,
+      ]),
+    ).toEqual([
+      ["/usuarios", "Usuários"],
+      ["/carga", "Carga do histórico"],
+      ["/sync", "Sincronização com o ERP"],
+    ]);
+
+    expect(PORTAL_ROUTE_PERMISSIONS["/fila"]).toEqual(["FINANCEIRO"]);
+    expect(PORTAL_ROUTE_PERMISSIONS["/contratos"]).toEqual(["GERENTE"]);
+    expect(PORTAL_ROUTE_PERMISSIONS["/usuarios"]).toEqual(["ADMINISTRADOR"]);
+    expect(PORTAL_ROUTE_PERMISSIONS["/clientes"]).toEqual([
+      "VENDEDOR",
+      "GERENTE",
+      "FINANCEIRO",
+    ]);
+
+    expect(isPortalNavItemActive("/clientes", "/clientes")).toBe(true);
+    expect(isPortalNavItemActive("/clientes", "/clientes/C0001")).toBe(true);
+    expect(isPortalNavItemActive("/clientes", "/novo")).toBe(true);
+    expect(isPortalNavItemActive("/pedidos", "/pedido/123")).toBe(true);
+    expect(isPortalNavItemActive("/importar", "/revisao")).toBe(true);
+    expect(isPortalNavItemActive("/contratos", "/contrato/45")).toBe(true);
+    expect(isPortalNavItemActive("/clientes", "/risco")).toBe(false);
   });
 });

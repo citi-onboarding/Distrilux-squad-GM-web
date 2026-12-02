@@ -8,9 +8,9 @@ export type AccessDeniedViewProps = {
 
 export function AccessDeniedView({ homeRoute }: AccessDeniedViewProps) {
   return (
-    <div className="mx-auto flex min-h-[60vh] w-full items-center justify-center py-8">
+    <div className="mx-auto flex min-h-[60vh] w-full min-w-0 items-center justify-center py-8">
       <Card
-        className="ds-fade w-full max-w-[560px] p-10 text-center"
+        className="ds-fade w-full max-w-[560px] p-6 text-center sm:p-10"
         padding="none"
       >
         <div
