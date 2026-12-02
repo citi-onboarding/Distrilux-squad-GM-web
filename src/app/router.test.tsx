@@ -124,7 +124,7 @@ function renderAppAt(initialPath: string) {
   return { router, queryClient };
 }
 
-describe("application router and role-based access control", () => {
+describe("application router, role menus, and portal shell", () => {
   it("redirects unauthenticated visitors from / and protected routes to /entrar", async () => {
     setupAuthMock(null);
 
@@ -139,7 +139,7 @@ describe("application router and role-based access control", () => {
   it("redirects unauthenticated visitors directly attempting a protected route to /entrar", async () => {
     setupAuthMock(null);
 
-    const { router } = renderAppAt("/admin");
+    const { router } = renderAppAt("/usuarios");
 
     expect(
       await screen.findByRole("heading", { level: 2, name: "Entrar" }),
@@ -173,34 +173,55 @@ describe("application router and role-based access control", () => {
       expectedPath: "/clientes",
       expectedHeading: "Clientes",
       expectedRoleLabel: "Vendedor",
-      expectedNavLinks: ["Clientes"],
+      expectedNavLinks: [
+        ["Clientes", "/clientes"],
+        ["Clientes em risco", "/risco"],
+        ["Triagem de documentos", "/importar"],
+        ["Meus pedidos", "/pedidos"],
+      ] as const,
     },
     {
       role: "GERENTE" as const,
       email: "fernanda.cavalcanti@distrilux.dev",
       expectedPath: "/painel",
-      expectedHeading: "Painel gerencial",
+      expectedHeading: "Painel do comercial",
       expectedRoleLabel: "Gerente comercial",
-      expectedNavLinks: ["Painel", "Clientes"],
+      expectedNavLinks: [
+        ["Painel do comercial", "/painel"],
+        ["Clientes em risco", "/risco"],
+        ["Contratos e avisos", "/contratos"],
+        ["Clientes", "/clientes"],
+        ["Triagem de documentos", "/importar"],
+        ["Pedidos", "/pedidos"],
+      ] as const,
     },
     {
       role: "FINANCEIRO" as const,
       email: "sergio.barros@distrilux.dev",
-      expectedPath: "/financeiro",
-      expectedHeading: "Financeiro",
+      expectedPath: "/fila",
+      expectedHeading: "Fila do financeiro",
       expectedRoleLabel: "Financeiro",
-      expectedNavLinks: ["Financeiro"],
+      expectedNavLinks: [
+        ["Fila do financeiro", "/fila"],
+        ["Pedidos", "/pedidos"],
+        ["Clientes", "/clientes"],
+        ["Painel do comercial", "/painel"],
+      ] as const,
     },
     {
       role: "ADMINISTRADOR" as const,
       email: "lucas.moura@distrilux.dev",
-      expectedPath: "/admin",
-      expectedHeading: "Administração",
-      expectedRoleLabel: "Administrador",
-      expectedNavLinks: ["Administração", "Painel", "Clientes", "Financeiro"],
+      expectedPath: "/usuarios",
+      expectedHeading: "Usuários",
+      expectedRoleLabel: "Administrador (TI)",
+      expectedNavLinks: [
+        ["Usuários", "/usuarios"],
+        ["Carga do histórico", "/carga"],
+        ["Sincronização com o ERP", "/sync"],
+      ] as const,
     },
   ])(
-    "routes $role after login to $expectedPath with role-filtered navigation",
+    "routes $role after login to $expectedPath with the exact prototype menu on desktop and mobile",
     async ({
       email,
       expectedPath,
@@ -231,14 +252,63 @@ describe("application router and role-based access control", () => {
       ).toBeGreaterThanOrEqual(1);
 
       const nav = screen.getByRole("navigation", { name: "Menu principal" });
-      for (const linkLabel of expectedNavLinks) {
-        expect(
-          within(nav).getByRole("link", { name: linkLabel }),
-        ).toBeInTheDocument();
-      }
-      expect(nav.querySelectorAll("a")).toHaveLength(expectedNavLinks.length);
+      const links = Array.from(nav.querySelectorAll("a"));
+      expect(
+        links.map((link) => [
+          link.textContent?.trim(),
+          link.getAttribute("href"),
+        ]),
+      ).toEqual(expectedNavLinks);
+      expect(links[0]).toHaveAttribute("aria-current", "page");
+
+      const mobileSelect = screen.getByRole("combobox", {
+        name: "Navegação do portal",
+      });
+      const mobileOptions = Array.from(
+        mobileSelect.querySelectorAll("option"),
+      ).map((option) => option.textContent);
+      expect(mobileOptions).toEqual([
+        ...expectedNavLinks.map(([label]) => label),
+        "Sair",
+      ]);
     },
   );
+
+  it("navigates across every item in a role menu and updates aria-current", async () => {
+    setupAuthMock(USERS.VENDEDOR);
+    const user = userEvent.setup();
+
+    const { router } = renderAppAt("/clientes");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Clientes" }),
+    ).toBeInTheDocument();
+
+    const nav = screen.getByRole("navigation", { name: "Menu principal" });
+
+    await user.click(within(nav).getByRole("link", { name: "Meus pedidos" }));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Meus pedidos" }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/pedidos");
+    expect(
+      within(nav).getByRole("link", { name: "Meus pedidos" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(
+      within(nav).getByRole("link", { name: "Clientes" }),
+    ).not.toHaveAttribute("aria-current");
+
+    await user.click(
+      within(nav).getByRole("link", { name: "Triagem de documentos" }),
+    );
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Triagem de documentos",
+      }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/importar");
+  });
 
   it("redirects already-authenticated users visiting / or /entrar directly to their home route", async () => {
     setupAuthMock(USERS.FINANCEIRO);
@@ -246,9 +316,12 @@ describe("application router and role-based access control", () => {
     const { router } = renderAppAt("/entrar");
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Financeiro" }),
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Fila do financeiro",
+      }),
     ).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe("/financeiro");
+    expect(router.state.location.pathname).toBe("/fila");
   });
 
   it.each([
@@ -259,38 +332,68 @@ describe("application router and role-based access control", () => {
     },
     {
       role: "VENDEDOR" as const,
-      forbiddenPath: "/financeiro",
+      forbiddenPath: "/contratos",
       ownHomePath: "/clientes",
     },
     {
       role: "VENDEDOR" as const,
-      forbiddenPath: "/admin",
+      forbiddenPath: "/fila",
+      ownHomePath: "/clientes",
+    },
+    {
+      role: "VENDEDOR" as const,
+      forbiddenPath: "/usuarios",
       ownHomePath: "/clientes",
     },
     {
       role: "GERENTE" as const,
-      forbiddenPath: "/financeiro",
+      forbiddenPath: "/fila",
       ownHomePath: "/painel",
     },
     {
       role: "GERENTE" as const,
-      forbiddenPath: "/admin",
+      forbiddenPath: "/usuarios",
       ownHomePath: "/painel",
     },
     {
       role: "FINANCEIRO" as const,
+      forbiddenPath: "/risco",
+      ownHomePath: "/fila",
+    },
+    {
+      role: "FINANCEIRO" as const,
+      forbiddenPath: "/contratos",
+      ownHomePath: "/fila",
+    },
+    {
+      role: "FINANCEIRO" as const,
+      forbiddenPath: "/importar",
+      ownHomePath: "/fila",
+    },
+    {
+      role: "FINANCEIRO" as const,
+      forbiddenPath: "/usuarios",
+      ownHomePath: "/fila",
+    },
+    {
+      role: "ADMINISTRADOR" as const,
       forbiddenPath: "/clientes",
-      ownHomePath: "/financeiro",
+      ownHomePath: "/usuarios",
     },
     {
-      role: "FINANCEIRO" as const,
+      role: "ADMINISTRADOR" as const,
       forbiddenPath: "/painel",
-      ownHomePath: "/financeiro",
+      ownHomePath: "/usuarios",
     },
     {
-      role: "FINANCEIRO" as const,
-      forbiddenPath: "/admin",
-      ownHomePath: "/financeiro",
+      role: "ADMINISTRADOR" as const,
+      forbiddenPath: "/fila",
+      ownHomePath: "/usuarios",
+    },
+    {
+      role: "ADMINISTRADOR" as const,
+      forbiddenPath: "/pedidos",
+      ownHomePath: "/usuarios",
     },
   ])(
     "shows 'Você não tem acesso a esta página' when $role visits $forbiddenPath",
@@ -313,16 +416,54 @@ describe("application router and role-based access control", () => {
     },
   );
 
-  it("allows secondary permitted roles on shared portal routes", async () => {
-    setupAuthMock(USERS.GERENTE);
-    renderAppAt("/clientes");
+  it("allows shared prototype routes for authorized roles", async () => {
+    setupAuthMock(USERS.FINANCEIRO);
+    renderAppAt("/painel");
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Clientes" }),
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Painel do comercial",
+      }),
     ).toBeInTheDocument();
   });
 
-  it("ends the session via Sair, calls POST /api/v1/auth/logout, and redirects to /entrar", async () => {
+  it("navigates and signs out through the mobile navigation selector", async () => {
+    const authState = setupAuthMock(USERS.ADMINISTRADOR);
+    const user = userEvent.setup();
+
+    const { router } = renderAppAt("/usuarios");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Usuários" }),
+    ).toBeInTheDocument();
+
+    const mobileSelect = screen.getByRole("combobox", {
+      name: "Navegação do portal",
+    });
+
+    await user.selectOptions(mobileSelect, "sync");
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Sincronização com o ERP",
+      }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/sync");
+
+    await user.selectOptions(mobileSelect, "__sign_out__");
+
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Entrar" }),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/entrar");
+      expect(authState.getLogoutCalls()).toBe(1);
+      expect(authState.getActiveUser()).toBeNull();
+    });
+  });
+
+  it("ends the session via desktop Sair button, calls POST /api/v1/auth/logout, and redirects to /entrar", async () => {
     const authState = setupAuthMock(USERS.VENDEDOR);
     const user = userEvent.setup();
 
@@ -362,12 +503,104 @@ describe("application router and role-based access control", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders the not-found route", () => {
+  it("renders the standalone not-found route immediately for unauthenticated visitors", () => {
     setupAuthMock(null);
 
     renderAppAt("/missing-route");
     expect(
-      screen.getByRole("heading", { name: "Página não encontrada" }),
+      screen.getByRole("heading", { level: 1, name: "Página não encontrada" }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Voltar para o início" }),
+    ).toHaveAttribute("href", "/");
+  });
+
+  it("renders every prototype section route with role-appropriate headings", async () => {
+    setupAuthMock(USERS.GERENTE);
+    const user = userEvent.setup();
+
+    renderAppAt("/painel");
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Painel do comercial",
+      }),
+    ).toBeInTheDocument();
+
+    const nav = screen.getByRole("navigation", { name: "Menu principal" });
+
+    await user.click(
+      within(nav).getByRole("link", { name: "Clientes em risco" }),
+    );
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Clientes em risco",
+      }),
+    ).toBeInTheDocument();
+
+    await user.click(
+      within(nav).getByRole("link", { name: "Contratos e avisos" }),
+    );
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Contratos e avisos",
+      }),
+    ).toBeInTheDocument();
+
+    await user.click(within(nav).getByRole("link", { name: "Pedidos" }));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Pedidos" }),
+    ).toBeInTheDocument();
+
+    await user.click(within(nav).getByRole("link", { name: "Clientes" }));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Clientes" }),
+    ).toBeInTheDocument();
+  });
+
+  it("renders Carga do histórico for ADMINISTRADOR", async () => {
+    setupAuthMock(USERS.ADMINISTRADOR);
+
+    renderAppAt("/carga");
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Carga do histórico",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("renders the not-found page inside the authenticated user's role shell with a link back to their home route and working Sair", async () => {
+    const authState = setupAuthMock(USERS.GERENTE);
+    const user = userEvent.setup();
+
+    const { router } = renderAppAt("/rota-inexistente");
+
+    const nav = await screen.findByRole("navigation", {
+      name: "Menu principal",
+    });
+    expect(
+      within(nav).getByRole("link", { name: "Painel do comercial" }),
+    ).toBeInTheDocument();
+    expect(
+      within(nav).getByRole("link", { name: "Contratos e avisos" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Página não encontrada" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Voltar para o início" }),
+    ).toHaveAttribute("href", "/painel");
+
+    await user.click(screen.getByRole("button", { name: "Sair" }));
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Entrar" }),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/entrar");
+      expect(authState.getLogoutCalls()).toBe(1);
+    });
   });
 });
