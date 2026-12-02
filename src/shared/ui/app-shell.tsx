@@ -21,6 +21,7 @@ export type AppShellUser = {
   role: string;
   initials: string;
   onSignOut?: () => void;
+  signOutDisabled?: boolean;
 };
 
 export type AppShellProps = {
@@ -125,8 +126,9 @@ export function AppShell({
               <button
                 type="button"
                 onClick={user.onSignOut}
+                disabled={user.signOutDisabled}
                 aria-label="Sair"
-                className="bg-ink-strong/5 text-ink-secondary hover:bg-ink-strong/10 hover:text-ink-strong flex h-10 w-10 flex-none cursor-pointer items-center justify-center rounded-md border-0 transition-colors"
+                className="bg-ink-strong/5 text-ink-secondary hover:bg-ink-strong/10 hover:text-ink-strong flex h-10 w-10 flex-none cursor-pointer items-center justify-center rounded-md border-0 transition-colors disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <svg
                   width="18"

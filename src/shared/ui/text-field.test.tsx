@@ -51,4 +51,28 @@ describe("TextField", () => {
       "Informe um e-mail válido.",
     );
   });
+
+  it("renders an interactive trailingAction inside the field container", async () => {
+    const user = userEvent.setup();
+    const onToggle = vi.fn();
+
+    render(
+      <TextField
+        label="Senha"
+        type="password"
+        value="segredo"
+        onChange={() => undefined}
+        trailingAction={
+          <button type="button" onClick={onToggle}>
+            Mostrar senha
+          </button>
+        }
+      />,
+    );
+
+    const toggleButton = screen.getByRole("button", { name: "Mostrar senha" });
+    await user.click(toggleButton);
+
+    expect(onToggle).toHaveBeenCalledTimes(1);
+  });
 });

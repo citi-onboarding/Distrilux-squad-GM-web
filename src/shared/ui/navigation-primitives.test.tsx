@@ -273,4 +273,25 @@ describe("layout, navigation, and overlay primitives", () => {
     await user.click(screen.getByRole("button", { name: "Sair" }));
     expect(onSignOut).toHaveBeenCalledTimes(1);
   });
+
+  it("disables the AppShell Sair button while sign-out is in flight", () => {
+    render(
+      <MemoryRouter>
+        <AppShell
+          navItems={[{ id: "clientes", label: "Clientes", to: "/clientes" }]}
+          user={{
+            name: "Patrícia Lins",
+            role: "Vendedor",
+            initials: "PL",
+            onSignOut: () => undefined,
+            signOutDisabled: true,
+          }}
+        >
+          <h1>Clientes</h1>
+        </AppShell>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("button", { name: "Sair" })).toBeDisabled();
+  });
 });
