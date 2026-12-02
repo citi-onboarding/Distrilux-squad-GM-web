@@ -9,7 +9,7 @@ function createCustomer(
   overrides: Partial<CustomerProfileData> = {},
 ): CustomerProfileData {
   return {
-    code: "C-10482",
+    code: "C0042",
     tradeName: "Mercado Boa Vista",
     legalName: "Boa Vista Comércio de Alimentos Ltda.",
     cnpj: "12345678000195",
@@ -19,30 +19,30 @@ function createCustomer(
     email: "compras@mercadoboavista.example",
     phone: "(81) 3000-1420",
     cityState: "Recife / PE",
-    creditLimit: 50000,
-    creditUsed: 32750.5,
-    creditAvailable: 17249.5,
+    creditLimitCents: 5000000,
+    creditUsedCents: 3275050,
+    creditAvailableCents: 1724950,
     lastSyncedAt: "2026-11-28T00:40:00Z",
     receivables: [
       {
         id: "rec-1",
         documentNumber: "NF-2026-0841",
         dueDate: "2026-11-15T00:00:00",
-        amount: 12450,
+        amountCents: 1245000,
         status: "OVERDUE",
       },
       {
         id: "rec-2",
         documentNumber: "NF-2026-0912",
         dueDate: "2026-12-10T00:00:00",
-        amount: 20300.5,
+        amountCents: 2030050,
         status: "OPEN",
       },
       {
         id: "rec-3",
         documentNumber: "NF-2026-0703",
         dueDate: "2026-10-20T00:00:00",
-        amount: 8900,
+        amountCents: 890000,
         status: "PAID",
       },
     ],
@@ -71,9 +71,7 @@ describe("CustomerProfile", () => {
     expect(getDefinitionValue("Razão social")).toHaveTextContent(
       "Boa Vista Comércio de Alimentos Ltda.",
     );
-    expect(getDefinitionValue("Código do cliente")).toHaveTextContent(
-      "C-10482",
-    );
+    expect(getDefinitionValue("Código do cliente")).toHaveTextContent("C0042");
     expect(getDefinitionValue("CNPJ")).toHaveTextContent("12.345.678/0001-95");
   });
 

@@ -6,7 +6,7 @@ export type Receivable = {
   id: string;
   documentNumber: string;
   dueDate: string;
-  amount: number;
+  amountCents: number;
   status: ReceivableStatus;
 };
 
@@ -21,9 +21,9 @@ export type CustomerProfileData = {
   email: string;
   phone: string;
   cityState: string;
-  creditLimit: number;
-  creditUsed: number;
-  creditAvailable: number;
+  creditLimitCents: number;
+  creditUsedCents: number;
+  creditAvailableCents: number;
   lastSyncedAt: string;
   receivables: readonly Receivable[];
 };

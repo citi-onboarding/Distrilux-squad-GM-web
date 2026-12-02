@@ -30,13 +30,16 @@ const customerStatusMeta: Record<
 export function CustomerProfile({ customer }: CustomerProfileProps) {
   const statusMeta = customerStatusMeta[customer.status];
   const utilizationRatio =
-    customer.creditLimit > 0
+    customer.creditLimitCents > 0
       ? Math.min(
           100,
-          Math.max(0, (customer.creditUsed / customer.creditLimit) * 100),
+          Math.max(
+            0,
+            (customer.creditUsedCents / customer.creditLimitCents) * 100,
+          ),
         )
       : 0;
-  const isCreditNegative = customer.creditAvailable < 0;
+  const isCreditNegative = customer.creditAvailableCents < 0;
   const isCreditTight = utilizationRatio >= 90 || isCreditNegative;
 
   return (
@@ -104,7 +107,7 @@ export function CustomerProfile({ customer }: CustomerProfileProps) {
                 isCreditNegative ? "text-danger" : "text-ink-strong"
               }`}
             >
-              {formatBrl(customer.creditAvailable)}
+              {formatBrl(customer.creditAvailableCents)}
             </p>
 
             <div className="my-4">
@@ -122,17 +125,17 @@ export function CustomerProfile({ customer }: CustomerProfileProps) {
                 items={[
                   {
                     label: "Limite de crédito",
-                    value: formatBrl(customer.creditLimit),
+                    value: formatBrl(customer.creditLimitCents),
                     numeric: true,
                   },
                   {
                     label: "Crédito utilizado",
-                    value: formatBrl(customer.creditUsed),
+                    value: formatBrl(customer.creditUsedCents),
                     numeric: true,
                   },
                   {
                     label: "Crédito disponível",
-                    value: formatBrl(customer.creditAvailable),
+                    value: formatBrl(customer.creditAvailableCents),
                     numeric: true,
                   },
                 ]}

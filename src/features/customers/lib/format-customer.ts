@@ -34,8 +34,9 @@ export function formatCnpj(raw: string): string {
   return `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5, 8)}/${digits.slice(8, 12)}-${digits.slice(12, 14)}`;
 }
 
-export function formatBrl(amount: number): string {
-  return brlFormatter.format(amount).replace(/\u00a0/g, " ");
+/** Formats an integer amount of cents (ADR-0002) as BRL; divides by 100 only for display. */
+export function formatBrl(amountCents: number): string {
+  return brlFormatter.format(amountCents / 100).replace(/\u00a0/g, " ");
 }
 
 export function formatDueDate(wallClockIso: string): string {

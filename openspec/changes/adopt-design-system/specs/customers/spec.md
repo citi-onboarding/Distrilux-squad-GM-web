@@ -10,10 +10,10 @@ The customer profile SHALL identify the customer by its trade name as the page's
 
 #### Scenario: Profile identifies the customer
 
-- **WHEN** the user opens the profile of a customer whose trade name is "Mercado Boa Vista", legal name is "Boa Vista Comércio de Alimentos Ltda.", code is "C-10482", and CNPJ is "12345678000195"
+- **WHEN** the user opens the profile of a customer whose trade name is "Mercado Boa Vista", legal name is "Boa Vista Comércio de Alimentos Ltda.", code is "C0042", and CNPJ is "12345678000195"
 - **THEN** the page's main heading reads "Mercado Boa Vista"
 - **AND** the legal name "Boa Vista Comércio de Alimentos Ltda." is shown
-- **AND** the code "C-10482" is shown
+- **AND** the code "C0042" is shown
 - **AND** the CNPJ is shown as "12.345.678/0001-95"
 
 ### Requirement: Customer status in text
@@ -36,7 +36,7 @@ The customer profile SHALL show the customer's credit limit, credit used, and cr
 
 #### Scenario: Credit values in reais
 
-- **WHEN** the user opens the profile of a customer with a credit limit of 50000, credit used of 32750.5, and credit available of 17249.5
+- **WHEN** the user opens the profile of a customer with a credit limit of 5000000 cents, credit used of 3275050 cents, and credit available of 1724950 cents
 - **THEN** the credit limit reads "R$ 50.000,00"
 - **AND** the credit used reads "R$ 32.750,50"
 - **AND** the credit available reads "R$ 17.249,50"

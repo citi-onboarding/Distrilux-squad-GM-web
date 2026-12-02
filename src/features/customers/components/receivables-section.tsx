@@ -157,7 +157,7 @@ export function ReceivablesSection({ receivables }: ReceivablesSectionProps) {
                       {formatDueDate(receivable.dueDate)}
                     </td>
                     <td className="font-display text-ink-strong px-4.5 py-3 text-right text-base font-bold tabular-nums">
-                      {formatBrl(receivable.amount)}
+                      {formatBrl(receivable.amountCents)}
                     </td>
                     <td className="px-4.5 py-3">
                       <Badge tone={badge.tone}>{badge.label}</Badge>

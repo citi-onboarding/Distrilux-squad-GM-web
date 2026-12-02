@@ -35,7 +35,7 @@ Establish a unified dark navy (`#081428`) and electric gold (`#F2B705`) visual a
 
 - **Routes and HTML (`pta-web`):** Rebuilds `/`, `/prototype/customer-profile`, error and 404 screens, adds `/prototype/design-system`, and applies `.ds-canvas` to `index.html`.
 - **Styling (`pta-web` & `pta-mobile`):** Replaces 100% of legacy light-theme tokens (`#F5F5F5`, `#4684C0`, `#2F5F8F`) with the dark navy (`#081428`) and electric gold (`#F2B705`) token system across both clients with zero raw Tailwind palette classes.
-- **Dependencies:** Adds `@fontsource/barlow-semi-condensed` (`5.3.0`) to `pta-web/package.json` and `pta-web/pnpm-lock.yaml`. No new dependency added to `pta-mobile`; updating `pta-mobile/app.json` (`userInterfaceStyle` and splash/adaptive-icon background color) requires a new native build for installed mobile binaries.
+- **Dependencies:** Adds `@fontsource/barlow-semi-condensed` (`5.3.0`) to `pta-web/package.json` and `pta-web/pnpm-lock.yaml`. It is needed for the semi-condensed face used by page titles, KPI values, and monetary figures, and it is self-hosted like `@fontsource/barlow` (no CDN request). Money in the customer types is modeled as integer cents (ADR-0002); `formatBrl` divides by 100 only for display. No new dependency added to `pta-mobile`; updating `pta-mobile/app.json` (`userInterfaceStyle` and splash/adaptive-icon background color) requires a new native build for installed mobile binaries.
 - **APIs and security:** No backend request is made; no secret or real customer data is committed.
 
 ## Validations executed
