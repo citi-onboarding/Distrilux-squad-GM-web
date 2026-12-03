@@ -157,6 +157,19 @@ describe("design system tokens", () => {
     expect(globalsCss).toMatch(/--radius-lg\s*:\s*12px\s*;/);
     expect(globalsCss).toMatch(/--radius-xl\s*:\s*14px\s*;/);
     expect(globalsCss).toMatch(/--radius-full\s*:\s*9999px\s*;/);
+    expect(globalsCss).toMatch(/--spacing-page-x-sm\s*:\s*16px\s*;/);
+    expect(globalsCss).toMatch(/--spacing-page-x\s*:\s*32px\s*;/);
+    expect(globalsCss).toMatch(/--spacing-page-y\s*:\s*28px\s*;/);
+    expect(globalsCss).toMatch(/--spacing-page-bottom\s*:\s*64px\s*;/);
+    expect(globalsCss).toMatch(/--spacing-section\s*:\s*24px\s*;/);
+    expect(globalsCss).toMatch(/--spacing-card\s*:\s*20px\s*;/);
+    expect(globalsCss).toMatch(/--spacing-card-lg\s*:\s*24px\s*;/);
+    expect(globalsCss).toMatch(/--spacing-field\s*:\s*16px\s*;/);
+    expect(globalsCss).toMatch(/--spacing-sidebar\s*:\s*248px\s*;/);
+    expect(globalsCss).toMatch(/--spacing-topbar\s*:\s*64px\s*;/);
+    expect(globalsCss).toMatch(/--spacing-content-max\s*:\s*1360px\s*;/);
+    expect(globalsCss).toMatch(/--spacing-control\s*:\s*40px\s*;/);
+    expect(globalsCss).toMatch(/\.ds-skeleton/);
     expect(globalsCss).toMatch(
       /@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/,
     );
