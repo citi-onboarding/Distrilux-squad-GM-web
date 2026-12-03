@@ -58,8 +58,12 @@ Run on `feat/s2-03-sync-visibility-web` on 2026-12-03:
 - Refactor: the app uses the feature's query hooks, the Synchronization screen moved to its own file, and the runs table header comes from a list; the same `114` tests passed again.
 - Review fix (no refresh timer): a self-review found that a 60-second `refetchInterval` would extend the session forever on an idle open tab (`pta-api` ADR-0001, decision 2). Red: `6 failed | 8 passed (14)`, with **6 status requests in 5 idle minutes**. Green: the timer was removed and the refresh happens on screen open and tab focus; `Tests 59 passed (59)` in `features/erp-sync` and `erp-sync-status.test.tsx`.
 - Review fix (portal database error): the review found that the API's `storage` error (portal database failure) was shown as "Erro desconhecido" and that the proposal still said "refreshed every minute". Red: `Tests 1 failed | 32 passed (33)` (`storage` received "Erro desconhecido"). Green: `Tests 50 passed (50)` in `features/erp-sync`.
-- `pnpm format:check` → All matched files use Prettier code style!
 - `pnpm verify` (after the review fixes) → `Test Files 28 passed (28)`, `Tests 244 passed (244)`, `openspec validate --all --strict` `4 passed, 0 failed`, `skills:check` passes.
+- After merging `develop` with `complete-shared-ui-components` (only the changes index conflicted; both rows kept), on 2026-12-03:
+  - `pnpm format:check` → All matched files use Prettier code style!
+  - `pnpm verify` → `Test Files 31 passed (31)`, `Tests 256 passed (256)`, `openspec validate --all --strict` `5 passed, 0 failed`, `skills:check` passes;
+  - `pnpm test:e2e` → `9 passed`;
+  - `pnpm build` → built; the main chunk is 512.17 kB, above Vite's 500 kB advice limit.
 - `pnpm test:coverage` (before the review fix) → `Tests 237 passed (237)`; `features/erp-sync` 100% lines; `portal-shell.tsx`, `portal-section-page.tsx`, and `sync-runs-section.tsx` 100% lines.
 - `pnpm build` (before the review fix) → built; Vite warns that the main chunk (506.73 kB) is above its 500 kB advice limit.
 - `pnpm test:e2e` (after the review fix) → `9 passed`, including the two new tests in `e2e/erp-sync.spec.ts` (ERP outage and today's runs without WCAG 2.1 A/AA violations; no horizontal overflow at 390 px). The first run failed because the test picked the hidden mobile copy of the indicator; the test now checks the visible one.
