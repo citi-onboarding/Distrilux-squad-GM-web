@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 
@@ -10,7 +9,7 @@ import {
   type AuthenticatedUser,
   type PortalSectionId,
 } from "@/features/auth/types/auth";
-import { erpSyncStatusQueryOptions } from "@/features/erp-sync/api/erp-sync-queries";
+import { useErpSyncStatusQuery } from "@/features/erp-sync/api/erp-sync-queries";
 import { getSyncIndicator } from "@/features/erp-sync/lib/format-erp-sync";
 import { AppShell, type AppShellNavItem } from "@/shared/ui/app-shell";
 import type { SyncStatusState } from "@/shared/ui/sync-status";
@@ -189,8 +188,7 @@ export function PortalShell({
   const location = useLocation();
   const apiClient = useApiClient();
   // Signed-in screens show the real ERP synchronization state.
-  const statusQuery = useQuery({
-    ...erpSyncStatusQueryOptions(apiClient),
+  const statusQuery = useErpSyncStatusQuery(apiClient, {
     enabled: Boolean(authenticatedUser),
   });
   const syncProps = authenticatedUser

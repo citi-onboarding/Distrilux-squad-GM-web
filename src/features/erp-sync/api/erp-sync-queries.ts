@@ -34,8 +34,11 @@ export function erpSyncRunsQueryOptions(client: ApiClient) {
   });
 }
 
-export function useErpSyncStatusQuery(client: ApiClient) {
-  return useQuery(erpSyncStatusQueryOptions(client));
+export function useErpSyncStatusQuery(
+  client: ApiClient,
+  { enabled = true }: { enabled?: boolean } = {},
+) {
+  return useQuery({ ...erpSyncStatusQueryOptions(client), enabled });
 }
 
 export function useErpSyncRunsQuery(client: ApiClient) {

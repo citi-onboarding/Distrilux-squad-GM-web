@@ -20,7 +20,7 @@
 
 ## 4. Refactor
 
-- [ ] 4.1 Tidy names and remove duplication without changing behavior
+- [x] 4.1 Tidy names and remove duplication without changing behavior
 - [ ] 4.2 Rerun the affected tests and confirm they stay green
 
 ## 5. Consolidation

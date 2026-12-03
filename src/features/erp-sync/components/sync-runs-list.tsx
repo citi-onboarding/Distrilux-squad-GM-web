@@ -25,6 +25,15 @@ const RESULT_TONES: Record<ErpSyncRunResult, BadgeTone> = {
   failed: "danger",
 };
 
+const COLUMNS = [
+  "Recurso",
+  "Modo",
+  "Lidos",
+  "Alterados",
+  "Rejeitados",
+  "Erro",
+] as const;
+
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
@@ -74,24 +83,15 @@ export function SyncRunsList({ runs, isLoading, isError }: SyncRunsListProps) {
               <table className="w-full min-w-[520px] text-left text-sm">
                 <thead className="text-ink-muted">
                   <tr>
-                    <th scope="col" className="py-1.5 pr-3 font-medium">
-                      Recurso
-                    </th>
-                    <th scope="col" className="py-1.5 pr-3 font-medium">
-                      Modo
-                    </th>
-                    <th scope="col" className="py-1.5 pr-3 font-medium">
-                      Lidos
-                    </th>
-                    <th scope="col" className="py-1.5 pr-3 font-medium">
-                      Alterados
-                    </th>
-                    <th scope="col" className="py-1.5 pr-3 font-medium">
-                      Rejeitados
-                    </th>
-                    <th scope="col" className="py-1.5 font-medium">
-                      Erro
-                    </th>
+                    {COLUMNS.map((column, index) => (
+                      <th
+                        key={column}
+                        scope="col"
+                        className={`py-1.5 font-medium ${index < COLUMNS.length - 1 ? "pr-3" : ""}`.trim()}
+                      >
+                        {column}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody className="text-ink">
