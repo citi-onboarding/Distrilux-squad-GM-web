@@ -48,6 +48,7 @@ export function AppShell({
   const navigate = useNavigate();
   const mobileNavId = useId();
   const activeItem = navItems.find((item) => item.active);
+  const showSyncStatus = syncStatus === "pending" || Boolean(syncedAt);
   const mobileNavValue = activeItem ? activeItem.id : "";
   const hasMobileNav = navItems.length > 0 || Boolean(user?.onSignOut);
 
@@ -81,7 +82,7 @@ export function AppShell({
       <header className="ds-sidebar border-border-subtle text-ink-strong flex w-full flex-col border-b lg:hidden">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
           <BrandMark subtitle="Portal de Pedidos" />
-          {syncedAt ? (
+          {showSyncStatus ? (
             <SyncStatus status={syncStatus} syncedAt={syncedAt} />
           ) : null}
         </div>
@@ -227,10 +228,10 @@ export function AppShell({
       </aside>
 
       <div className="flex w-full min-w-0 flex-1 flex-col">
-        {dateLabel || syncedAt ? (
+        {dateLabel || showSyncStatus ? (
           <div className="ds-topbar border-border-subtle sticky top-0 z-30 hidden min-h-16 flex-wrap items-center justify-between gap-3 border-b px-8 py-2.5 lg:flex">
             <div className="text-ink-muted text-[13px]">{dateLabel ?? ""}</div>
-            {syncedAt ? (
+            {showSyncStatus ? (
               <SyncStatus status={syncStatus} syncedAt={syncedAt} />
             ) : null}
           </div>

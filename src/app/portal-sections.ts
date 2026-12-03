@@ -2,6 +2,24 @@ import type {
   AuthenticatedUser,
   PortalSectionId,
 } from "@/features/auth/types/auth";
+import type { ErpSyncResource } from "@/features/erp-sync/types/erp-sync";
+
+/** The ERP resources each section shows, for the outdated-data warning. */
+export const PORTAL_SECTION_ERP_RESOURCES: Record<
+  PortalSectionId,
+  readonly ErpSyncResource[]
+> = {
+  clientes: ["customers", "receivables"],
+  painel: ["customers", "receivables"],
+  fila: ["customers", "receivables"],
+  pedidos: ["customers", "products"],
+  risco: ["customers"],
+  contratos: ["customers"],
+  importar: [],
+  usuarios: [],
+  carga: [],
+  sync: [],
+};
 
 export type PortalSectionCopy = {
   kicker: string;

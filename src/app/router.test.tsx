@@ -92,6 +92,22 @@ function setupAuthMock(initialUser: AuthenticatedUser | null = null) {
       activeUser = matched;
       return HttpResponse.json({ user: matched });
     }),
+    // The portal shell reads the ERP sync status on every signed-in screen.
+    http.get(`${API_BASE_URL}/api/v1/erp-sync/status`, () =>
+      HttpResponse.json({
+        resources: ["customers", "products", "receivables"].map((resource) => ({
+          resource,
+          lastSuccessAt: "2026-11-30T14:50:00.000Z",
+          stale: false,
+        })),
+        oldestSuccessAt: "2026-11-30T14:50:00.000Z",
+        lastRun: null,
+        erpUnavailable: false,
+      }),
+    ),
+    http.get(`${API_BASE_URL}/api/v1/erp-sync/runs`, () =>
+      HttpResponse.json({ runs: [] }),
+    ),
     http.post(`${API_BASE_URL}/api/v1/auth/logout`, () => {
       logoutCalls += 1;
       activeUser = null;

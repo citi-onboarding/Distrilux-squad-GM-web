@@ -14,9 +14,9 @@
 
 ## 3. Green
 
-- [ ] 3.1 Implement the `erp-sync` feature (API, schemas, queries, formatting, warning, runs list)
-- [ ] 3.2 Add the `pending` state to `SyncStatus`, wire the real status into `PortalShell`, the warning into the section pages, and the runs list into the Synchronization section
-- [ ] 3.3 Run the new tests and confirm they pass
+- [x] 3.1 Implement the `erp-sync` feature (API, schemas, queries, formatting, warning, runs list)
+- [x] 3.2 Add the `pending` state to `SyncStatus`, wire the real status into `PortalShell`, the warning into the section pages, and the runs list into the Synchronization section
+- [x] 3.3 Run the new tests and confirm they pass
 
 ## 4. Refactor
 
