@@ -35,4 +35,4 @@
 - [x] 6.2 Developer writes tests: the status and runs queries have no refresh timer and refresh on focus at most once a minute; an idle screen makes no further status request; returning to the tab requests the status again
 - [x] 6.3 Run the new tests and confirm they fail for the expected reason
 - [x] 6.4 Remove the timer and enable the refresh on focus
-- [ ] 6.5 Run the affected tests, `pnpm verify`, and `pnpm test:e2e`, and update the change summary
+- [x] 6.5 Run the affected tests, `pnpm verify`, and `pnpm test:e2e`, and update the change summary

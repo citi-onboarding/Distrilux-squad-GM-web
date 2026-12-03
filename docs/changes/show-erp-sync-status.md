@@ -17,7 +17,7 @@ Show users how fresh the ERP data is and when the ERP is down, and give the admi
 ## Change made
 
 - New feature `src/features/erp-sync/`:
-  - `api/`: `fetchErpSyncStatus` and `fetchErpSyncRuns` with strict Zod schemas (`errorKind` accepts any string), and TanStack Query hooks refreshed every 60 seconds without an immediate retry;
+  - `api/`: `fetchErpSyncStatus` and `fetchErpSyncRuns` with strict Zod schemas (`errorKind` accepts any string), and TanStack Query hooks that refresh when a screen opens and when the tab regains focus, at most once a minute, with no refresh timer and no immediate retry;
   - `lib/format-erp-sync.ts`: `HH:MM` in America/Recife, resource names in Portuguese, run result, mode, and error labels, the top bar state, and the warning text;
   - `components/`: `StaleDataWarning` and `SyncRunsList`.
 - `shared/ui`: `SyncStatus` gains the `pending` state ("Aguardando a primeira sincronização com o ERP"), and `AppShell` shows it without a time.
@@ -29,7 +29,7 @@ Show users how fresh the ERP data is and when the ERP is down, and give the admi
 
 ## Resulting behavior
 
-- Top bar of signed-in screens: "Sincronizado com o ERP às HH:MM" with the oldest last success; "ERP fora do ar · dados das HH:MM" plus the offline notice when the last run failed for every resource; "Aguardando a primeira sincronização com o ERP" before the first success; nothing when the status request fails.
+- Top bar of signed-in screens, refreshed when a screen opens and when the user returns to the tab (at most once a minute, never on a timer): "Sincronizado com o ERP às HH:MM" with the oldest last success; "ERP fora do ar · dados das HH:MM" plus the offline notice when the last run failed for every resource; "Aguardando a primeira sincronização com o ERP" before the first success; nothing when the status request fails.
 - Each section warns "Os dados de … podem estar desatualizados. Última sincronização às HH:MM." or "Os dados de … ainda não foram sincronizados com o ERP." when one of its resources is stale. Sections without ERP data (Triagem, Usuários, Carga do histórico, Sincronização) never warn.
 
   | Section                                              | Resources              |
@@ -44,7 +44,8 @@ Show users how fresh the ERP data is and when the ERP is down, and give the admi
 ## Impact
 
 - **API contract:** consumes `GET /api/v1/erp-sync/status` and `GET /api/v1/erp-sync/runs` from the API part of S2-03 (`pta-api` change `add-erp-sync-run-history`) unchanged. This PR should be merged after the API one.
-- **Requests:** one status request per minute per open tab, shared by the top bar and the warning through the query cache; one runs request per minute on the Synchronization screen.
+- **Requests:** at most one status request a minute, only when a screen opens or the tab regains focus, shared by the top bar and the warning through the query cache; the same rule for the runs on the Synchronization screen.
+- **Sessions:** no request is made on a timer, so an idle open tab does not extend the session; `pta-api` ADR-0001 (8-hour inactivity expiration) keeps working.
 - **Security:** the runs are requested only from the administrator's route; the API enforces the same rule. Nothing secret is shown or stored.
 - **Next screens:** S2-05 to S2-08 render `StaleDataWarning` with their own resources.
 
@@ -55,11 +56,12 @@ Run on `feat/s2-03-sync-visibility-web` on 2026-12-03:
 - Red: `pnpm vitest run src/features/erp-sync src/app/erp-sync-status.test.tsx src/app/router.test.tsx src/shared/ui/feedback-primitives.test.tsx` → `Test Files 6 failed | 1 passed (7)`, `Tests 8 failed | 38 passed (46)`: the four feature files could not import the missing feature, the top bar still said "às 21:40", the Synchronization screen had no list, and `SyncStatus` rendered "dados das undefined" for `pending`.
 - Green: `pnpm vitest run src/features/erp-sync src/app src/shared/ui` → `Test Files 14 passed (14)`, `Tests 114 passed (114)`; `pnpm lint` clean.
 - Refactor: the app uses the feature's query hooks, the Synchronization screen moved to its own file, and the runs table header comes from a list; the same `114` tests passed again.
+- Review fix (no refresh timer): a self-review found that a 60-second `refetchInterval` would extend the session forever on an idle open tab (`pta-api` ADR-0001, decision 2). Red: `6 failed | 8 passed (14)`, with **6 status requests in 5 idle minutes**. Green: the timer was removed and the refresh happens on screen open and tab focus; `Tests 59 passed (59)` in `features/erp-sync` and `erp-sync-status.test.tsx`.
 - `pnpm format:check` → All matched files use Prettier code style!
-- `pnpm verify` → `Test Files 27 passed (27)`, `Tests 237 passed (237)`, `openspec validate --all --strict` `4 passed, 0 failed`, `skills:check` passes.
-- `pnpm test:coverage` → `Tests 237 passed (237)`; `features/erp-sync` 100% lines; `portal-shell.tsx`, `portal-section-page.tsx`, and `sync-runs-section.tsx` 100% lines.
-- `pnpm build` → built; Vite warns that the main chunk (506.73 kB) is above its 500 kB advice limit.
-- `pnpm test:e2e` → `9 passed`, including the two new tests in `e2e/erp-sync.spec.ts` (ERP outage and today's runs without WCAG 2.1 A/AA violations; no horizontal overflow at 390 px). The first run failed because the test picked the hidden mobile copy of the indicator; the test now checks the visible one.
+- `pnpm verify` (after the review fix) → `Test Files 28 passed (28)`, `Tests 243 passed (243)`, `openspec validate --all --strict` `4 passed, 0 failed`, `skills:check` passes.
+- `pnpm test:coverage` (before the review fix) → `Tests 237 passed (237)`; `features/erp-sync` 100% lines; `portal-shell.tsx`, `portal-section-page.tsx`, and `sync-runs-section.tsx` 100% lines.
+- `pnpm build` (before the review fix) → built; Vite warns that the main chunk (506.73 kB) is above its 500 kB advice limit.
+- `pnpm test:e2e` (after the review fix) → `9 passed`, including the two new tests in `e2e/erp-sync.spec.ts` (ERP outage and today's runs without WCAG 2.1 A/AA violations; no horizontal overflow at 390 px). The first run failed because the test picked the hidden mobile copy of the indicator; the test now checks the visible one.
 - `openspec validate show-erp-sync-status --strict` → valid.
 
 ## Related artifacts
@@ -87,4 +89,5 @@ const statusQuery = useErpSyncStatusQuery(apiClient);
 
 - The status query uses the same key in the top bar and the sections, so a screen makes one status request.
 - After a failed refresh the last loaded status stays on screen until the next successful refresh.
+- A user who stays on one screen without interacting sees a new ERP outage only after opening another screen or returning to the tab; this is the trade-off for not extending idle sessions.
 - The bundle size warning is not caused by this change alone (the login and portal screens were merged since the last measured build at 462 kB); code splitting is a possible future improvement.
