@@ -43,11 +43,11 @@ Complete the DistriLux web design system so every upcoming sprint screen (`S2-05
 - `pnpm verify` — passed:
   - `pnpm typecheck` (`tsc --noEmit`) — exit code `0`.
   - `pnpm lint` (`eslint .`, including architecture boundaries and kebab-case/no-barrel rules) — exit code `0`.
-  - `pnpm test` (`vitest run`) — `25 passed (25)` test files, `194 passed (194)` tests (including 57 WCAG AA/token/spacing assertions and 36 `src/shared/ui` tests covering every component).
+  - `pnpm test` (`vitest run`) — `25 passed (25)` test files, `196 passed (196)` tests (including 57 WCAG AA/token/spacing assertions and 38 `src/shared/ui` tests covering every component, controlled-input focus stability, and `Dialog` `Tab`/`Shift+Tab` trapping).
   - `pnpm spec:validate` (`openspec validate --all --strict --no-interactive`) — `4 passed, 0 failed` (including `complete-shared-ui-components`).
   - `pnpm skills:check` — passed.
-- `pnpm test:coverage` — passed (`All files`: `94.99%` statements, `90.41%` branches, `93.37%` functions, `94.93%` lines; `shared/ui`: `97.71%` statements, `92.55%` branches, `100%` functions, `97.67%` lines).
-- `pnpm build` (`pnpm typecheck && vite build`) — passed (`✓ built in 755ms`).
+- `pnpm test:coverage` — passed (`All files`: `95%` statements, `90.41%` branches, `93.47%` functions, `94.95%` lines; `shared/ui`: `97.46%` statements, `92.43%` branches, `100%` functions, `97.42%` lines).
+- `pnpm build` (`pnpm typecheck && vite build`) — passed (`✓ built in 721ms`).
 
 ## Related artifacts
 
