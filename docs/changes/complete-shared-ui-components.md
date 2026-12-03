@@ -1,0 +1,73 @@
+---
+change_id: complete-shared-ui-components
+date: 2026-12-03
+status: in-progress
+owners: [Squad GM]
+tags: [design-system, ui, accessibility, tailwind, table]
+related_adrs: [ADR-0001]
+openspec_change: openspec/changes/complete-shared-ui-components/
+---
+
+# Complete shared UI components, semantic spacing tokens, and standardized states
+
+## Objective
+
+Complete the DistriLux web design system so every upcoming sprint screen (`S2-05`, `S2-07`, `S2-08`) reuses semantic prototype spacing tokens, a shared accessible `DataTable`, standardized `EmptyState` and `LoadingState` components, and consistent modal keyboard focus management without duplicating markup across features.
+
+## Change made
+
+- Added 12 semantic prototype spacing tokens (`--spacing-page-x-sm`, `--spacing-page-x`, `--spacing-page-y`, `--spacing-page-bottom`, `--spacing-section`, `--spacing-card`, `--spacing-card-lg`, `--spacing-field`, `--spacing-sidebar`, `--spacing-topbar`, `--spacing-content-max`, `--spacing-control`) and a reduced-motion-safe `.ds-skeleton` animation to `src/shared/styles/globals.css`, verified by `src/shared/styles/design-tokens.test.ts`.
+- Implemented domain-independent shared primitives in `src/shared/ui/`:
+  - `DataTable` (`data-table.tsx`): native semantic `<table>` with `sr-only` caption, uppercase `<th scope="col">` headers, `mono` and right-aligned `numeric` column tones, keyboard-operable interactive rows (`tabIndex={0}`, `Enter`/`Space`, gold left accent hover), polite `role="status"` count announcement, built-in `LoadingState`, and built-in `EmptyState`.
+  - `EmptyState` (`empty-state.tsx`): `card` and `inline` variants with optional icon medallion, title, explanatory description, and action slot.
+  - `LoadingState` (`loading-state.tsx`): `page`, `section` (with optional `.ds-skeleton` bars), and `inline` variants exposing `role="status"`, `aria-live="polite"`, and `aria-busy="true"`.
+- Enhanced `Dialog` (`dialog.tsx`) to move keyboard focus into the modal upon opening and restore focus to the triggering element upon closing.
+- Refactored all existing web screens to use the standardized components: `src/app/route-guards.tsx` (`SessionLoadingView` → `LoadingState`), `src/features/customers/components/receivables-section.tsx` (`DataTable` + `EmptyState`), and `src/app/routes/design-system-showcase-page.tsx` (interactive `DataTable` / `LoadingState` / `EmptyState` showcase).
+- Updated `/DESIGN.md` with the semantic spacing token table and new component specifications.
+
+## Resulting behavior
+
+- Every screen and table shares identical loading announcements (`role="status"`, `aria-busy="true"`), empty states in Brazilian Portuguese, and keyboard-accessible dark navy table styling.
+- Interactive table rows respond to pointer click, `Enter`, and `Space`, showing the 2 px solid gold `:focus-visible` outline.
+- Opening and closing a modal dialog preserves keyboard focus continuity without losing the user's position.
+
+## Impact
+
+- **UI & features:** Eliminates hand-rolled tables, empty paragraphs, and ad-hoc loading markup across `src/app` and `src/features/customers`, providing ready-to-use primitives for `S2-05`, `S2-07`, and `S2-08`.
+- **APIs & security:** None. No external endpoint, credential, or dependency added.
+- **ADR evaluation:** Not applicable — extends existing [ADR-0001](../adr/0001-design-system.md) without introducing a new architectural trade-off or dependency.
+
+## Validations executed
+
+- `pnpm format:check` — passed (`All matched files use Prettier code style!`).
+- `pnpm verify` — passed:
+  - `pnpm typecheck` (`tsc --noEmit`) — exit code `0`.
+  - `pnpm lint` (`eslint .`, including architecture boundaries and kebab-case/no-barrel rules) — exit code `0`.
+  - `pnpm test` (`vitest run`) — `25 passed (25)` test files, `194 passed (194)` tests (including 57 WCAG AA/token/spacing assertions and 36 `src/shared/ui` tests covering every component).
+  - `pnpm spec:validate` (`openspec validate --all --strict --no-interactive`) — `4 passed, 0 failed` (including `complete-shared-ui-components`).
+  - `pnpm skills:check` — passed.
+- `pnpm test:coverage` — passed (`All files`: `94.99%` statements, `90.41%` branches, `93.37%` functions, `94.93%` lines; `shared/ui`: `97.71%` statements, `92.55%` branches, `100%` functions, `97.67%` lines).
+- `pnpm build` (`pnpm typecheck && vite build`) — passed (`✓ built in 755ms`).
+
+## Related artifacts
+
+- Proposal: `openspec/changes/complete-shared-ui-components/proposal.md`
+- Specification: `openspec/changes/complete-shared-ui-components/specs/shared-ui-states/spec.md`
+- Design: `openspec/changes/complete-shared-ui-components/design.md`
+- Tasks: `openspec/changes/complete-shared-ui-components/tasks.md`
+- Related ADR: `docs/adr/0001-design-system.md` (ADR-0001)
+- Design specification: `/DESIGN.md`
+
+## Usage
+
+Import shared primitives directly by concrete file path (no barrels):
+
+- `@/shared/ui/data-table` (`DataTable`)
+- `@/shared/ui/empty-state` (`EmptyState`)
+- `@/shared/ui/loading-state` (`LoadingState`)
+
+Preview them live at `http://localhost:5173/prototype/design-system` after running `pnpm dev` inside `pta-web/`.
+
+## Implementation notes
+
+Not applicable.
