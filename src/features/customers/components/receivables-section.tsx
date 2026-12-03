@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Badge } from "@/shared/ui/badge";
 import type { BadgeTone } from "@/shared/ui/badge";
 import { Card } from "@/shared/ui/card";
+import { DataTable, type DataTableColumn } from "@/shared/ui/data-table";
 import { SelectField } from "@/shared/ui/select-field";
 import { TextField } from "@/shared/ui/text-field";
 
@@ -15,6 +16,7 @@ import type { Receivable, ReceivableStatus } from "../types/customer";
 
 export type ReceivablesSectionProps = {
   receivables: readonly Receivable[];
+  loading?: boolean;
 };
 
 const receivableStatusMeta: Record<
@@ -32,6 +34,35 @@ const receivableFilterOptions = [
   { value: "OVERDUE", label: "Vencido" },
   { value: "PAID", label: "Pago" },
 ] as const;
+
+const receivableColumns: readonly DataTableColumn<Receivable>[] = [
+  {
+    id: "documentNumber",
+    header: "Número do título",
+    tone: "mono",
+    render: (receivable) => receivable.documentNumber,
+  },
+  {
+    id: "dueDate",
+    header: "Vencimento",
+    render: (receivable) => formatDueDate(receivable.dueDate),
+  },
+  {
+    id: "amount",
+    header: "Valor",
+    align: "right",
+    tone: "numeric",
+    render: (receivable) => formatBrl(receivable.amountCents),
+  },
+  {
+    id: "status",
+    header: "Situação",
+    render: (receivable) => {
+      const badge = receivableStatusMeta[receivable.status];
+      return <Badge tone={badge.tone}>{badge.label}</Badge>;
+    },
+  },
+];
 
 function isReceivableStatusFilter(
   value: string,
@@ -62,7 +93,10 @@ function SearchIcon() {
   );
 }
 
-export function ReceivablesSection({ receivables }: ReceivablesSectionProps) {
+export function ReceivablesSection({
+  receivables,
+  loading = false,
+}: ReceivablesSectionProps) {
   const [statusFilter, setStatusFilter] = useState<"ALL" | ReceivableStatus>(
     "ALL",
   );
@@ -101,74 +135,17 @@ export function ReceivablesSection({ receivables }: ReceivablesSectionProps) {
         />
       </div>
 
-      <p role="status" className="text-ink-muted mt-4 text-[13px] font-medium">
-        {receivableCountLabel}
-      </p>
-
-      {filteredReceivables.length === 0 ? (
-        <p className="border-border bg-surface-elevated text-ink-muted mt-4 rounded-md border border-dashed p-6 text-center text-sm">
-          Nenhum título encontrado para os filtros selecionados.
-        </p>
-      ) : (
-        <div className="border-border mt-4 overflow-x-auto rounded-md border">
-          <table className="w-full border-collapse text-left">
-            <caption className="sr-only">Títulos do cliente</caption>
-            <thead className="bg-surface-header border-border border-b">
-              <tr>
-                <th
-                  scope="col"
-                  className="text-ink-subtle px-4.5 py-2.5 text-xs font-bold tracking-[0.06em] uppercase"
-                >
-                  Número do título
-                </th>
-                <th
-                  scope="col"
-                  className="text-ink-subtle px-4.5 py-2.5 text-xs font-bold tracking-[0.06em] uppercase"
-                >
-                  Vencimento
-                </th>
-                <th
-                  scope="col"
-                  className="text-ink-subtle px-4.5 py-2.5 text-right text-xs font-bold tracking-[0.06em] uppercase"
-                >
-                  Valor
-                </th>
-                <th
-                  scope="col"
-                  className="text-ink-subtle px-4.5 py-2.5 text-xs font-bold tracking-[0.06em] uppercase"
-                >
-                  Situação
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredReceivables.map((receivable) => {
-                const badge = receivableStatusMeta[receivable.status];
-
-                return (
-                  <tr
-                    key={receivable.id}
-                    className="border-border-subtle ds-row-interactive border-t transition-[background-color,box-shadow]"
-                  >
-                    <td className="text-ink px-4.5 py-3 font-mono text-[13px] font-semibold">
-                      {receivable.documentNumber}
-                    </td>
-                    <td className="text-ink px-4.5 py-3 text-sm">
-                      {formatDueDate(receivable.dueDate)}
-                    </td>
-                    <td className="font-display text-ink-strong px-4.5 py-3 text-right text-base font-bold tabular-nums">
-                      {formatBrl(receivable.amountCents)}
-                    </td>
-                    <td className="px-4.5 py-3">
-                      <Badge tone={badge.tone}>{badge.label}</Badge>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <DataTable
+        className="mt-4"
+        caption="Títulos do cliente"
+        columns={receivableColumns}
+        rows={filteredReceivables}
+        getRowKey={(receivable) => receivable.id}
+        countLabel={receivableCountLabel}
+        loading={loading}
+        loadingMessage="Carregando títulos..."
+        emptyDescription="Nenhum título encontrado para os filtros selecionados."
+      />
     </Card>
   );
 }
