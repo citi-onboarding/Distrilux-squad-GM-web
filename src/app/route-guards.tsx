@@ -12,23 +12,13 @@ import {
   type AuthenticatedUser,
   type UserRole,
 } from "@/features/auth/types/auth";
-import { Spinner } from "@/shared/ui/spinner";
+import { LoadingState } from "@/shared/ui/loading-state";
 
 import { useApiClient } from "./api-client";
 import { PortalShell } from "./portal-shell";
 
 function SessionLoadingView() {
-  return (
-    <main className="ds-canvas flex min-h-screen items-center justify-center px-4">
-      <div
-        role="status"
-        className="border-border bg-surface text-ink-secondary flex items-center gap-3 rounded-xl border px-6 py-4 text-sm font-medium"
-      >
-        <Spinner size="sm" />
-        <span>Verificando sessão...</span>
-      </div>
-    </main>
-  );
+  return <LoadingState variant="page" message="Verificando sessão..." />;
 }
 
 export function RootRedirectRoute() {
