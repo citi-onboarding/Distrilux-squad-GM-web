@@ -26,15 +26,15 @@ The top bar covers every screen, so it shows `oldestSuccessAt`, the rule ADR-002
 
 ### 3. A third indicator state
 
-`SyncStatus` gains a `pending` state with the text "Aguardando a primeira sincronização com o ERP", used when `oldestSuccessAt` is null. If the ERP is also unavailable, the offline state wins. Alternative rejected: hiding the indicator, which would look the same as a broken status request.
+`SyncStatus` gains a `pending` state with the text "Aguardando a primeira sincronização com o ERP", used when `oldestSuccessAt` is null, even if the ERP is also unavailable, because there is no time of the data to show. Alternative rejected: hiding the indicator, which would look the same as a broken status request.
 
 ### 4. No indicator when the status fails
 
 When the status request fails, the shell renders no indicator and no warning instead of a stale or invented time. The screens keep working; the query retries on its normal schedule.
 
-### 5. Refresh every minute
+### 5. Refresh every minute, without fast retries
 
-Both queries use a 60-second `refetchInterval`. The API decides `stale` with its own clock, so a one-minute refresh keeps the warning at most one minute late. The status query is shared by the top bar and the warning through the same query key, so each screen makes one request.
+Both queries use a 60-second `refetchInterval` and no immediate retry: a failed request simply waits for the next refresh, so a broken status never blocks or delays the screen. The API decides `stale` with its own clock, so a one-minute refresh keeps the warning at most one minute late. The status query is shared by the top bar and the warning through the same query key, so each screen makes one request.
 
 ### 6. Times in America/Recife
 

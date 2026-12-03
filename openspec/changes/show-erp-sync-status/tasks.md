@@ -5,11 +5,11 @@
 
 ## 2. Red
 
-- [ ] 2.1 Developer writes unit tests for the `erp-sync` API functions and schemas with MSW: status and runs parsed, invalid responses rejected
-- [ ] 2.2 Developer writes unit tests for the formatting: `HH:MM` in America/Recife, resource names joined in Portuguese, run results, modes, and error labels
-- [ ] 2.3 Developer writes component tests for the outdated-data warning and the runs list: stale, several stale, never synchronized, fresh, no resources, runs listed, failed resource, no run today, runs unavailable
-- [ ] 2.4 Developer writes routing tests: the top bar synchronized, ERP down, never synchronized, and status unavailable; the warning on Clientes and its absence on Usuários; the Synchronization screen for an administrator and access denied for a seller without a runs request
-- [ ] 2.5 Developer adds a Playwright test with axe for the top bar and the Synchronization screen
+- [x] 2.1 Developer writes unit tests for the `erp-sync` API functions and schemas with MSW: status and runs parsed, invalid responses rejected
+- [x] 2.2 Developer writes unit tests for the formatting: `HH:MM` in America/Recife, resource names joined in Portuguese, run results, modes, and error labels
+- [x] 2.3 Developer writes component tests for the outdated-data warning and the runs list: stale, several stale, never synchronized, fresh, no resources, runs listed, failed resource, no run today, runs unavailable
+- [x] 2.4 Developer writes routing tests: the top bar synchronized, ERP down, never synchronized, and status unavailable; the warning on Clientes and its absence on Usuários; the Synchronization screen for an administrator and access denied for a seller without a runs request
+- [x] 2.5 Developer adds a Playwright test with axe for the top bar and the Synchronization screen
 - [ ] 2.6 Run the new tests and confirm they fail for the expected reason
 
 ## 3. Green
