@@ -66,8 +66,15 @@ test("shows the ERP outage and today's runs to the administrator without WCAG 2.
   await expect(
     page.getByRole("heading", { level: 1, name: "Sincronização com o ERP" }),
   ).toBeVisible();
+  // The shell renders the indicator twice (mobile header and desktop top bar);
+  // only the one for the current viewport is visible.
   await expect(
-    page.getByText("ERP fora do ar · dados das 09:00").first(),
+    page
+      .getByText("ERP fora do ar · dados das 09:00")
+      .filter({ visible: true }),
+  ).toHaveCount(1);
+  await expect(
+    page.getByText(/O ERP está fora do ar\. Você está vendo os últimos dados/),
   ).toBeVisible();
   const list = page.getByRole("list", { name: "Sincronizações de hoje" });
   await expect(list.getByRole("listitem")).toHaveCount(1);
