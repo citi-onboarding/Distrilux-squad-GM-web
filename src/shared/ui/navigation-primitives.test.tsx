@@ -114,6 +114,47 @@ describe("layout, navigation, and overlay primitives", () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
+  it("moves focus into Dialog on open and restores focus to trigger on close", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <div>
+        <button type="button">Abrir modal</button>
+        <Dialog open={false} onClose={() => undefined} title="Confirmar envio">
+          <p>Conteúdo</p>
+        </Dialog>
+      </div>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Abrir modal" });
+    trigger.focus();
+    expect(trigger).toHaveFocus();
+
+    rerender(
+      <div>
+        <button type="button">Abrir modal</button>
+        <Dialog open onClose={() => undefined} title="Confirmar envio">
+          <p>Conteúdo</p>
+        </Dialog>
+      </div>,
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Confirmar envio" });
+    expect(dialog).toHaveFocus();
+
+    await user.keyboard("{Escape}");
+
+    rerender(
+      <div>
+        <button type="button">Abrir modal</button>
+        <Dialog open={false} onClose={() => undefined} title="Confirmar envio">
+          <p>Conteúdo</p>
+        </Dialog>
+      </div>,
+    );
+
+    expect(trigger).toHaveFocus();
+  });
+
   it("renders Timeline entries with transitions, timestamps, and optional notes", () => {
     render(
       <Timeline
