@@ -69,6 +69,20 @@
   --radius-lg: 12px;
   --radius-xl: 14px;
   --radius-full: 9999px;
+
+  /* Prototype layout and rhythm spacing tokens */
+  --spacing-page-x-sm: 16px;
+  --spacing-page-x: 32px;
+  --spacing-page-y: 28px;
+  --spacing-page-bottom: 64px;
+  --spacing-section: 24px;
+  --spacing-card: 20px;
+  --spacing-card-lg: 24px;
+  --spacing-field: 16px;
+  --spacing-sidebar: 248px;
+  --spacing-topbar: 64px;
+  --spacing-content-max: 1360px;
+  --spacing-control: 40px;
 }
 
 @layer base {
@@ -304,6 +318,26 @@
     opacity: 0;
     animation: ds-ping 2s ease-out infinite;
   }
+
+  .ds-skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--color-surface-muted) 25%,
+      var(--color-surface-hover) 50%,
+      var(--color-surface-muted) 75%
+    );
+    background-size: 200% 100%;
+    animation: ds-shimmer 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes ds-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 @keyframes ds-spin {
@@ -337,7 +371,8 @@
 @media (prefers-reduced-motion: reduce) {
   .ds-fade,
   .ds-spin,
-  .ds-live::after {
+  .ds-live::after,
+  .ds-skeleton {
     animation: none;
   }
 
