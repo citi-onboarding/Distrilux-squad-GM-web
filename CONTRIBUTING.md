@@ -28,8 +28,8 @@ denied.
 Clone the repository and install the locked dependencies:
 
 ```bash
-git clone https://github.com/CITi-UFPE/Distrilux-squad-GM.git
-cd Distrilux-squad-GM/pta-web
+git clone https://github.com/citi-onboarding/Distrilux-squad-GM-web.git
+cd Distrilux-squad-GM-web
 pnpm install --frozen-lockfile
 cp .env.example .env.local
 ```

@@ -64,7 +64,7 @@ Implement the prototype-aligned **Entrar** screen (`/entrar`), server-backed coo
 - Specification: `openspec/changes/web-authentication-and-role-routing/specs/auth/spec.md`
 - Design: `openspec/changes/web-authentication-and-role-routing/design.md`
 - Tasks: `openspec/changes/web-authentication-and-role-routing/tasks.md`
-- Related ADRs: `docs/adr/0001-design-system.md` (Web ADR-0001), `../pta-api/docs/adr/0001-authentication-and-session-strategy.md` (API ADR-0001)
+- Related ADRs: `docs/adr/0001-design-system.md` (Web ADR-0001), [`docs/adr/0001-authentication-and-session-strategy.md`](https://github.com/citi-onboarding/Distrilux-squad-GM-api/blob/develop/docs/adr/0001-authentication-and-session-strategy.md) (API ADR-0001)
 
 ## Usage
 

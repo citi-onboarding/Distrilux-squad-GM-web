@@ -1,5 +1,7 @@
 # Distrilux
 
+> Related repositories: [Distrilux-squad-GM-api](https://github.com/citi-onboarding/Distrilux-squad-GM-api) (back end and REST API) · [Distrilux-squad-GM-mobile](https://github.com/citi-onboarding/Distrilux-squad-GM-mobile) (mobile app).
+
 A scalable foundation for React single-page applications that consume external APIs. The repository enforces architectural boundaries while providing routing, server-state management, testing, CI, and production-ready static delivery.
 
 ## Included
@@ -22,6 +24,20 @@ A scalable foundation for React single-page applications that consume external A
 - Node.js 22.12 or later
 - pnpm 12 or later (enable it with `corepack enable`)
 - Docker for container validation
+
+## How to run locally
+
+1. Install the dependencies and create the environment file:
+   ```bash
+   pnpm install --frozen-lockfile
+   cp .env.example .env.local
+   ```
+   `.env.example` already points `VITE_API_URL=http://localhost:3001` at the API ([Distrilux-squad-GM-api](https://github.com/citi-onboarding/Distrilux-squad-GM-api)).
+2. Start the development server:
+   ```bash
+   pnpm dev
+   ```
+   The web application is available at `http://localhost:5173`.
 
 ## Local setup
 
