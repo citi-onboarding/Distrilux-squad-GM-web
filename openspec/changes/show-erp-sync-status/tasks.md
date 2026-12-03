@@ -10,7 +10,7 @@
 - [x] 2.3 Developer writes component tests for the outdated-data warning and the runs list: stale, several stale, never synchronized, fresh, no resources, runs listed, failed resource, no run today, runs unavailable
 - [x] 2.4 Developer writes routing tests: the top bar synchronized, ERP down, never synchronized, and status unavailable; the warning on Clientes and its absence on Usuários; the Synchronization screen for an administrator and access denied for a seller without a runs request
 - [x] 2.5 Developer adds a Playwright test with axe for the top bar and the Synchronization screen
-- [ ] 2.6 Run the new tests and confirm they fail for the expected reason
+- [x] 2.6 Run the new tests and confirm they fail for the expected reason
 
 ## 3. Green
 
@@ -21,10 +21,10 @@
 ## 4. Refactor
 
 - [x] 4.1 Tidy names and remove duplication without changing behavior
-- [ ] 4.2 Rerun the affected tests and confirm they stay green
+- [x] 4.2 Rerun the affected tests and confirm they stay green
 
 ## 5. Consolidation
 
-- [ ] 5.1 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e`
-- [ ] 5.2 Write `docs/changes/show-erp-sync-status.md` from the template with the real validation output, and add it to the index
-- [ ] 5.3 Run `openspec validate show-erp-sync-status --strict`
+- [x] 5.1 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e`
+- [x] 5.2 Write `docs/changes/show-erp-sync-status.md` from the template with the real validation output, and add it to the index
+- [x] 5.3 Run `openspec validate show-erp-sync-status --strict`
