@@ -93,6 +93,11 @@ describe("feedback primitives", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "ERP fora do ar · dados das 13:02",
     );
+
+    rerender(<SyncStatus status="pending" />);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Aguardando a primeira sincronização com o ERP",
+    );
   });
 
   it("renders Toast only when a message exists and supports dismissal", async () => {

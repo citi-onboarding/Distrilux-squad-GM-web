@@ -9,13 +9,18 @@ import {
   type AuthenticatedUser,
   type PortalSectionId,
 } from "@/features/auth/types/auth";
+import { useErpSyncStatusQuery } from "@/features/erp-sync/api/erp-sync-queries";
+import { getSyncIndicator } from "@/features/erp-sync/lib/format-erp-sync";
 import { AppShell, type AppShellNavItem } from "@/shared/ui/app-shell";
 import type { SyncStatusState } from "@/shared/ui/sync-status";
+
+import { useApiClient } from "./api-client";
 
 export type PortalShellProps = {
   authenticatedUser?: AuthenticatedUser;
   onSignOut?: () => void;
   signOutDisabled?: boolean;
+  /** Sample indicator for the prototype pages without a session. */
   syncStatus?: SyncStatusState;
   syncedAt?: string;
   children: ReactNode;
@@ -161,6 +166,17 @@ function buildPrototypeNavItems(currentPath: string): AppShellNavItem[] {
   ];
 }
 
+type SyncStatusProps = { syncStatus?: SyncStatusState; syncedAt?: string };
+
+// No indicator at all when the status could not be loaded (no wrong time).
+function toSyncStatusProps(
+  indicator: ReturnType<typeof getSyncIndicator>,
+): SyncStatusProps {
+  if (!indicator) return {};
+  if (indicator.status === "pending") return { syncStatus: "pending" };
+  return { syncStatus: indicator.status, syncedAt: indicator.syncedAt };
+}
+
 export function PortalShell({
   authenticatedUser,
   onSignOut,
@@ -170,6 +186,14 @@ export function PortalShell({
   children,
 }: PortalShellProps) {
   const location = useLocation();
+  const apiClient = useApiClient();
+  // Signed-in screens show the real ERP synchronization state.
+  const statusQuery = useErpSyncStatusQuery(apiClient, {
+    enabled: Boolean(authenticatedUser),
+  });
+  const syncProps = authenticatedUser
+    ? toSyncStatusProps(getSyncIndicator(statusQuery.data))
+    : { syncStatus, syncedAt };
 
   const navItems = authenticatedUser
     ? buildAuthenticatedNavItems(authenticatedUser, location.pathname)
@@ -192,8 +216,7 @@ export function PortalShell({
   return (
     <AppShell
       dateLabel="Terça-feira, 1 de dezembro de 2026"
-      syncStatus={syncStatus}
-      syncedAt={syncedAt}
+      {...syncProps}
       offlineNotice="O ERP está fora do ar. Você está vendo os últimos dados sincronizados; novas consultas serão tentadas automaticamente."
       navItems={navItems}
       user={shellUser}
