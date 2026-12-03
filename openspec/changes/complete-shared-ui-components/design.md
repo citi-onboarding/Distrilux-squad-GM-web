@@ -33,10 +33,14 @@ The base dark navy and electric gold tokens and 21 primitives already exist on `
 - `EmptyState` offers `variant="card"` (centered dark navy card for empty pages/queues) and `variant="inline"` (dashed elevated surface for empty filtered tables or drafts).
 - `LoadingState` offers `variant="page"` (full-canvas centered loader for route/session guards), `variant="section"` (dark navy card with `Spinner`, message, and reduced-motion-safe `.ds-skeleton` bars), and `variant="inline"` (compact row).
 
-### Zero-dependency focus restoration in `Dialog`
+### Zero-dependency focus management and Tab trapping in `Dialog`
 
-On open, `Dialog` stores `document.activeElement`, focuses the dialog panel (`tabIndex={-1}`) so keyboard navigation starts inside the modal, and restores focus to the saved element on unmount/close.
+On open, `Dialog` stores `document.activeElement`, focuses the dialog panel (`tabIndex={-1}`) so keyboard navigation starts inside the modal, traps `Tab` and `Shift+Tab` between the first and last focusable controls inside the panel, and restores focus to the saved element on unmount/close. `onClose` is stored in a ref (`onCloseRef`) so the focus effect only depends on `[open]` and never resets focus to the dialog container when parent components re-render on controlled field input changes.
+
+### Screen-reader guidance for navigable `DataTable` rows (S2-07 note)
+
+When a future screen (such as the S2-07 customer list) navigates from a table row to a detail view, prefer placing an explicit `<Link>` inside the primary cell (for example, the customer name) so screen readers announce the full row content and link semantics natively, keeping row-level `onClick` strictly as a pointer shortcut rather than relying on `tabIndex={0}` + `aria-label` on `<tr>`.
 
 ## Risks / Trade-offs
 
-- [Simple native modal focus management vs full focus trap library] → Covers open/close focus entry, restoration, and `Escape` cleanly without adding dependencies; Radix Dialog remains the documented path (ADR-0001) if nested modals are ever needed.
+- [Simple native modal focus management vs full focus trap library] → Covers open/close focus entry, stable focus during controlled-input re-renders, `Tab`/`Shift+Tab` wrapping, restoration, and `Escape` cleanly without adding dependencies; Radix Dialog remains the documented path (ADR-0001) if nested modals are ever needed.

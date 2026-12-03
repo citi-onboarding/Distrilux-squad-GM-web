@@ -21,7 +21,7 @@ Complete the DistriLux web design system so every upcoming sprint screen (`S2-05
   - `DataTable` (`data-table.tsx`): native semantic `<table>` with `sr-only` caption, uppercase `<th scope="col">` headers, `mono` and right-aligned `numeric` column tones, keyboard-operable interactive rows (`tabIndex={0}`, `Enter`/`Space`, gold left accent hover), polite `role="status"` count announcement, built-in `LoadingState`, and built-in `EmptyState`.
   - `EmptyState` (`empty-state.tsx`): `card` and `inline` variants with optional icon medallion, title, explanatory description, and action slot.
   - `LoadingState` (`loading-state.tsx`): `page`, `section` (with optional `.ds-skeleton` bars), and `inline` variants exposing `role="status"`, `aria-live="polite"`, and `aria-busy="true"`.
-- Enhanced `Dialog` (`dialog.tsx`) to move keyboard focus into the modal upon opening and restore focus to the triggering element upon closing.
+- Enhanced `Dialog` (`dialog.tsx`) to move keyboard focus into the modal upon opening, preserve focus inside controlled inputs when parent components re-render with inline `onClose` callbacks (`onCloseRef` with `[open]` effect dependency), trap `Tab`/`Shift+Tab` inside the modal while open, and restore focus to the triggering element upon closing.
 - Refactored all existing web screens to use the standardized components: `src/app/route-guards.tsx` (`SessionLoadingView` → `LoadingState`), `src/features/customers/components/receivables-section.tsx` (`DataTable` + `EmptyState`), and `src/app/routes/design-system-showcase-page.tsx` (interactive `DataTable` / `LoadingState` / `EmptyState` showcase).
 - Updated `/DESIGN.md` with the semantic spacing token table and new component specifications.
 
@@ -29,7 +29,7 @@ Complete the DistriLux web design system so every upcoming sprint screen (`S2-05
 
 - Every screen and table shares identical loading announcements (`role="status"`, `aria-busy="true"`), empty states in Brazilian Portuguese, and keyboard-accessible dark navy table styling.
 - Interactive table rows respond to pointer click, `Enter`, and `Space`, showing the 2 px solid gold `:focus-visible` outline.
-- Opening and closing a modal dialog preserves keyboard focus continuity without losing the user's position.
+- Opening and closing a modal dialog preserves keyboard focus continuity without losing the user's position, keeps focus inside controlled fields while typing across parent re-renders, and traps `Tab`/`Shift+Tab` inside the active modal.
 
 ## Impact
 
@@ -70,4 +70,14 @@ Preview them live at `http://localhost:5173/prototype/design-system` after runni
 
 ## Implementation notes
 
-Not applicable.
+### Review fix TDD evidence (`Dialog` controlled input focus & `Tab` trap)
+
+- **Red (before `onCloseRef` + `Tab` trap in `src/shared/ui/dialog.tsx`):**
+  - `src/shared/ui/navigation-primitives.test.tsx > keeps focus inside a controlled input in Dialog when parent re-renders with inline onClose` failed with `Expected the element to have value: abc`, `Received: a` because `[open, onClose]` re-ran the effect on every keystroke and moved focus back to the dialog container.
+  - `src/shared/ui/navigation-primitives.test.tsx > traps Tab and Shift+Tab focus within Dialog` failed with `Expected element with focus: <button aria-label="Fechar janela">`, `Received element with focus: <body>` because `Tab` escaped the modal.
+- **Green (after storing `onClose` in `onCloseRef` with `[open]` dependency and trapping `Tab`/`Shift+Tab` in `dialog.tsx`):**
+  - `pnpm exec vitest run src/shared/ui/navigation-primitives.test.tsx` passed (`13 passed (13)`), confirming the controlled input keeps focus and reaches `"abc"` and `Tab`/`Shift+Tab` wraps cleanly between the first and last focusable elements inside `Dialog`.
+
+### Follow-up note for S2-07 (`DataTable` clickable rows)
+
+When the S2-07 customer list adds navigation from rows to the customer profile, prefer placing a native `<Link>` in the primary cell (customer name) so screen readers preserve full cell content and announce link semantics, treating row click only as a pointer shortcut rather than putting `tabIndex={0}` and `aria-label` on `<tr>`.

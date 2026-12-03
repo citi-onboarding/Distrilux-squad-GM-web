@@ -47,9 +47,19 @@ Screens and sections waiting for asynchronous data SHALL display a standardized 
 
 ### Requirement: Modal keyboard focus management
 
-Opening a modal dialog SHALL move keyboard focus inside the dialog, and closing it SHALL return focus to the control that opened it.
+Opening a modal dialog SHALL move keyboard focus inside the dialog, keep focus stable on interactive fields across parent re-renders, trap `Tab` and `Shift+Tab` navigation within the dialog while open, and return focus to the control that opened it upon closing.
 
 #### Scenario: Focus enters modal on open and returns on close
 
 - **WHEN** the user opens a dialog from a trigger button and closes it with Escape
 - **THEN** focus moves inside the dialog while open and returns to the trigger button after closing
+
+#### Scenario: Typing in a controlled field inside the dialog preserves focus
+
+- **WHEN** a parent component renders a dialog with an inline `onClose` callback and a controlled input inside it, and the user clicks the input and types `"abc"`
+- **THEN** the input retains focus throughout typing and its value equals `"abc"`
+
+#### Scenario: Tab and Shift+Tab wrap inside the open dialog
+
+- **WHEN** the user presses `Tab` from the last focusable element inside an open dialog or `Shift+Tab` from the first focusable element
+- **THEN** focus wraps to the first or last focusable element inside the dialog without escaping to background controls

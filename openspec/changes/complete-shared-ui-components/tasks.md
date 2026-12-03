@@ -7,13 +7,13 @@
 ## 2. Red
 
 - [x] 2.1 Developer updates `src/shared/styles/design-tokens.test.ts` to assert all semantic prototype spacing tokens and reduced-motion skeleton rules
-- [x] 2.2 Developer writes rendering and behavior tests for `DataTable` (`src/shared/ui/data-table.test.tsx`), `EmptyState` (`src/shared/ui/empty-state.test.tsx`), `LoadingState` (`src/shared/ui/loading-state.test.tsx`), and `Dialog` focus restoration
+- [x] 2.2 Developer writes rendering and behavior tests for `DataTable` (`src/shared/ui/data-table.test.tsx`), `EmptyState` (`src/shared/ui/empty-state.test.tsx`), `LoadingState` (`src/shared/ui/loading-state.test.tsx`), and `Dialog` focus restoration, controlled-input focus stability, and `Tab`/`Shift+Tab` trapping
 - [x] 2.3 Run the new tests and confirm they fail before implementation
 
 ## 3. Green
 
 - [x] 3.1 Add semantic spacing tokens and `.ds-skeleton` animation (with `prefers-reduced-motion` guard) to `src/shared/styles/globals.css`
-- [x] 3.2 Implement `DataTable`, `EmptyState`, `LoadingState`, and `Dialog` focus management in `src/shared/ui/`
+- [x] 3.2 Implement `DataTable`, `EmptyState`, `LoadingState`, and `Dialog` focus management (`onCloseRef` + `Tab`/`Shift+Tab` focus trap) in `src/shared/ui/`
 - [x] 3.3 Adopt `LoadingState`, `EmptyState`, and `DataTable` in `src/app/route-guards.tsx`, `src/features/customers/components/receivables-section.tsx`, and `src/app/routes/design-system-showcase-page.tsx`
 - [x] 3.4 Run all unit tests and confirm they pass
 

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -153,6 +154,98 @@ describe("layout, navigation, and overlay primitives", () => {
     );
 
     expect(trigger).toHaveFocus();
+  });
+
+  it("keeps focus inside a controlled input in Dialog when parent re-renders with inline onClose", async () => {
+    const user = userEvent.setup();
+
+    function ControlledDialogHarness() {
+      const [open, setOpen] = useState(true);
+      const [reason, setReason] = useState("");
+
+      return (
+        <div>
+          <button type="button" onClick={() => setOpen(true)}>
+            Abrir recusa
+          </button>
+          <Dialog
+            open={open}
+            onClose={() => setOpen(false)}
+            title="Recusar pedido"
+          >
+            <label htmlFor="refusal-reason">Motivo da recusa</label>
+            <input
+              id="refusal-reason"
+              type="text"
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+            />
+          </Dialog>
+        </div>
+      );
+    }
+
+    render(<ControlledDialogHarness />);
+
+    const input = screen.getByLabelText("Motivo da recusa");
+    await user.click(input);
+    await user.type(input, "abc");
+
+    expect(input).toHaveValue("abc");
+    expect(input).toHaveFocus();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("traps Tab and Shift+Tab focus within Dialog", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <div>
+        <button type="button">Ação externa</button>
+        <Dialog
+          open
+          onClose={() => undefined}
+          title="Justificativa"
+          footer={
+            <>
+              <button type="button">Cancelar</button>
+              <button type="button">Confirmar</button>
+            </>
+          }
+        >
+          <label htmlFor="dialog-note">Observação</label>
+          <input id="dialog-note" type="text" />
+        </Dialog>
+      </div>,
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Justificativa" });
+    const closeButton = screen.getByRole("button", { name: "Fechar janela" });
+    const noteInput = screen.getByLabelText("Observação");
+    const cancelButton = screen.getByRole("button", { name: "Cancelar" });
+    const confirmButton = screen.getByRole("button", { name: "Confirmar" });
+
+    expect(dialog).toHaveFocus();
+
+    await user.tab({ shift: true });
+    expect(confirmButton).toHaveFocus();
+
+    await user.tab();
+    expect(closeButton).toHaveFocus();
+
+    await user.tab({ shift: true });
+    expect(confirmButton).toHaveFocus();
+
+    await user.tab({ shift: true });
+    expect(cancelButton).toHaveFocus();
+
+    await user.tab({ shift: true });
+    expect(noteInput).toHaveFocus();
+
+    await user.tab({ shift: true });
+    expect(closeButton).toHaveFocus();
   });
 
   it("renders Timeline entries with transitions, timestamps, and optional notes", () => {
