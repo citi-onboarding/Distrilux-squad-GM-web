@@ -39,6 +39,8 @@ const ERROR_LABELS = new Map<string, string>([
   ["not-configured", "Chave do ERP não configurada"],
   ["rejected", "Pedido recusado pelo ERP"],
   ["invalid-response", "Resposta inválida do ERP"],
+  // Recorded by the API when the portal database failed during a run.
+  ["storage", "Falha no banco do portal"],
 ]);
 
 /** `HH:MM` in America/Recife for an absolute ISO time. */
