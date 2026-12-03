@@ -43,4 +43,4 @@
 - [x] 7.2 Developer writes tests: the `storage` error is labeled "Falha no banco do portal"
 - [x] 7.3 Run the new tests and confirm they fail for the expected reason
 - [x] 7.4 Add the label
-- [ ] 7.5 Run the affected tests and `pnpm verify`, and update the change summary
+- [x] 7.5 Run the affected tests and `pnpm verify`, and update the change summary
