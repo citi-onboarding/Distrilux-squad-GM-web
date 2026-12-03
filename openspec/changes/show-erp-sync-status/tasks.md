@@ -28,3 +28,11 @@
 - [x] 5.1 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e`
 - [x] 5.2 Write `docs/changes/show-erp-sync-status.md` from the template with the real validation output, and add it to the index
 - [x] 5.3 Run `openspec validate show-erp-sync-status --strict`
+
+## 6. Review fix: no refresh timer
+
+- [x] 6.1 Update the spec and the design: refresh on screen open and tab focus, at most once a minute, never on a timer (`pta-api` ADR-0001, decision 2)
+- [x] 6.2 Developer writes tests: the status and runs queries have no refresh timer and refresh on focus at most once a minute; an idle screen makes no further status request; returning to the tab requests the status again
+- [x] 6.3 Run the new tests and confirm they fail for the expected reason
+- [x] 6.4 Remove the timer and enable the refresh on focus
+- [ ] 6.5 Run the affected tests, `pnpm verify`, and `pnpm test:e2e`, and update the change summary

@@ -32,9 +32,13 @@ The top bar covers every screen, so it shows `oldestSuccessAt`, the rule ADR-002
 
 When the status request fails, the shell renders no indicator and no warning instead of a stale or invented time. The screens keep working; the query retries on its normal schedule.
 
-### 5. Refresh every minute, without fast retries
+### 5. Refresh on screen open and tab focus, never on a timer
 
-Both queries use a 60-second `refetchInterval` and no immediate retry: a failed request simply waits for the next refresh, so a broken status never blocks or delays the screen. The API decides `stale` with its own clock, so a one-minute refresh keeps the warning at most one minute late. The status query is shared by the top bar and the warning through the same query key, so each screen makes one request.
+`pta-api` sessions expire after 8 hours without activity, and every authenticated request extends them (ADR-0001, decision 2). A timer that requested the status every minute would keep the session of an unattended computer alive forever. So both queries are refreshed only when a screen opens (`refetchOnMount`) and when the user returns to the tab (`refetchOnWindowFocus`), at most once a minute (`staleTime` of 60 seconds), with no `refetchInterval`. They have no immediate retry either: a failed request waits for the next screen or focus, so a broken status never blocks the screen. The status query is shared by the top bar and the warning through the same query key, so each screen makes one request.
+
+Alternatives rejected: a 60-second `refetchInterval`, found in the self-review to defeat the inactivity expiration; and a status request that does not extend the session, which would change the session rule of ADR-0001 for every client and needs a team decision.
+
+Trade-off: a user who stays on one screen without interacting sees an ERP outage only after opening another screen or returning to the tab.
 
 ### 6. Times in America/Recife
 
@@ -59,7 +63,7 @@ Error kinds come from the API's `ErpErrorKind`. Unknown kinds are shown as "Erro
 
 ## Risks / Trade-offs
 
-- [The top bar adds one request per minute per open tab] → The status reads only indexed rows and is shared through the query cache.
+- [The top bar requests the status on each screen and tab return] → At most once a minute; the status reads only indexed rows and is shared through the query cache.
 - [The prototype pages without a session keep the sample indicator] → They are demos, outside the signed-in portal.
 
 ## Migration Plan

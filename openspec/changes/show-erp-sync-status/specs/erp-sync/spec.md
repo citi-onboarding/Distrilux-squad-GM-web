@@ -6,7 +6,7 @@ Show how fresh the ERP data is on every signed-in screen, warn when a screen's d
 
 ### Requirement: Synchronization indicator in the top bar
 
-Every signed-in portal screen SHALL show the ERP synchronization state in its top bar, read from the synchronization status and refreshed at least once a minute. Times SHALL be shown as `HH:MM` in America/Recife time. The indicator MUST show "Sincronizado com o ERP às HH:MM", with the oldest of the last successful synchronizations, when the ERP is available. It MUST show "ERP fora do ar · dados das HH:MM", together with the notice that the user is seeing the last synchronized data, when the status says the ERP is unavailable. Before any successful synchronization of every resource, it MUST show "Aguardando a primeira sincronização com o ERP". When the status cannot be loaded, the indicator MUST NOT be shown, so no time that may be wrong is displayed.
+Every signed-in portal screen SHALL show the ERP synchronization state in its top bar, read from the synchronization status when a screen opens and again when the user returns to the browser tab, at most once a minute. The status MUST NOT be requested on a timer, because every authenticated request extends the session and a timer would keep an idle session alive (`pta-api` ADR-0001, decision 2). Times SHALL be shown as `HH:MM` in America/Recife time. The indicator MUST show "Sincronizado com o ERP às HH:MM", with the oldest of the last successful synchronizations, when the ERP is available. It MUST show "ERP fora do ar · dados das HH:MM", together with the notice that the user is seeing the last synchronized data, when the status says the ERP is unavailable. Before any successful synchronization of every resource, it MUST show "Aguardando a primeira sincronização com o ERP". When the status cannot be loaded, the indicator MUST NOT be shown, so no time that may be wrong is displayed.
 
 #### Scenario: Synchronized
 
@@ -22,6 +22,16 @@ Every signed-in portal screen SHALL show the ERP synchronization state in its to
 
 - **WHEN** a resource has never been synchronized
 - **THEN** the top bar shows "Aguardando a primeira sincronização com o ERP"
+
+#### Scenario: Idle screen does not keep the session alive
+
+- **WHEN** a signed-in user leaves a screen open without opening another screen or returning to the tab
+- **THEN** the portal makes no further status request
+
+#### Scenario: Status refreshed when the user returns
+
+- **WHEN** the user returns to the browser tab more than one minute after the last status request
+- **THEN** the portal requests the status again and updates the top bar
 
 #### Scenario: Status unavailable
 
@@ -59,7 +69,7 @@ Each portal section SHALL declare the ERP resources it shows: Clientes, Painel d
 
 ### Requirement: Today's synchronization runs for the administrator
 
-The Synchronization screen SHALL list the runs that started today, most recent first, refreshed at least once a minute. Each run MUST show its start time (`HH:MM` in America/Recife time), its duration in seconds, and its result as "Sucesso", "Parcial", or "Falhou". For customers, products, and receivables, each run MUST show the mode ("Completa", "Incremental", or "—"), the records read, changed, and rejected, and the error in Portuguese: "ERP fora do ar" (`unavailable`), "Limite de uso do ERP" (`rate-limited`), "Chave do ERP recusada" (`authentication`), "Chave do ERP não configurada" (`not-configured`), "Pedido recusado pelo ERP" (`rejected`), "Resposta inválida do ERP" (`invalid-response`), or "Erro desconhecido" for any other value. With no run today, the screen MUST say "Nenhuma sincronização hoje.", and when the runs cannot be loaded it MUST say "Não foi possível carregar as sincronizações." The screen is reachable only by administrators.
+The Synchronization screen SHALL list the runs that started today, most recent first, read when the screen opens and again when the user returns to the browser tab, at most once a minute and never on a timer. Each run MUST show its start time (`HH:MM` in America/Recife time), its duration in seconds, and its result as "Sucesso", "Parcial", or "Falhou". For customers, products, and receivables, each run MUST show the mode ("Completa", "Incremental", or "—"), the records read, changed, and rejected, and the error in Portuguese: "ERP fora do ar" (`unavailable`), "Limite de uso do ERP" (`rate-limited`), "Chave do ERP recusada" (`authentication`), "Chave do ERP não configurada" (`not-configured`), "Pedido recusado pelo ERP" (`rejected`), "Resposta inválida do ERP" (`invalid-response`), or "Erro desconhecido" for any other value. With no run today, the screen MUST say "Nenhuma sincronização hoje.", and when the runs cannot be loaded it MUST say "Não foi possível carregar as sincronizações." The screen is reachable only by administrators.
 
 #### Scenario: Runs listed
 

@@ -1,8 +1,8 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { focusManager, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { AuthenticatedUser } from "@/features/auth/types/auth";
 import { createApiClient } from "@/shared/lib/api/create-client";
@@ -100,10 +100,13 @@ function setup({
   user,
   status = statusBody(),
   statusFails = false,
+  laterStatus,
 }: {
   user: AuthenticatedUser;
   status?: ReturnType<typeof statusBody>;
   statusFails?: boolean;
+  /** Returned from the second status request on. */
+  laterStatus?: ReturnType<typeof statusBody>;
 }) {
   const calls = { status: 0, runs: 0 };
   server.use(
@@ -118,7 +121,9 @@ function setup({
           { status: 500 },
         );
       }
-      return HttpResponse.json(status);
+      return HttpResponse.json(
+        calls.status > 1 && laterStatus ? laterStatus : status,
+      );
     }),
     http.get(`${API_BASE_URL}/api/v1/erp-sync/runs`, () => {
       calls.runs += 1;
@@ -281,5 +286,49 @@ describe("ERP sync status in the portal", () => {
       }),
     ).toBeInTheDocument();
     expect(calls.runs).toBe(0);
+  });
+
+  describe("refresh without keeping an idle session alive", () => {
+    afterEach(() => {
+      focusManager.setFocused(undefined);
+      vi.useRealTimers();
+    });
+
+    it("makes no further status request while the screen stays idle", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const calls = setup({ user: SELLER });
+      renderAt("/clientes");
+      await screen.findAllByText("Sincronizado com o ERP às 11:50");
+      const afterOpening = calls.status;
+
+      await vi.advanceTimersByTimeAsync(5 * 60_000);
+
+      expect(calls.status).toBe(afterOpening);
+    });
+
+    it("requests the status again when the user returns to the tab after a minute", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const calls = setup({
+        user: SELLER,
+        laterStatus: statusBody({
+          oldest: "2026-11-30T12:00:00Z",
+          erpUnavailable: true,
+        }),
+      });
+      renderAt("/clientes");
+      await screen.findAllByText("Sincronizado com o ERP às 11:50");
+      const afterOpening = calls.status;
+
+      await vi.advanceTimersByTimeAsync(61_000);
+      expect(calls.status).toBe(afterOpening);
+
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+
+      expect(
+        (await screen.findAllByText("ERP fora do ar · dados das 09:00")).length,
+      ).toBeGreaterThan(0);
+      expect(calls.status).toBe(afterOpening + 1);
+    });
   });
 });
