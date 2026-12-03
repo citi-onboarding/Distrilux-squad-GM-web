@@ -69,7 +69,7 @@ Each portal section SHALL declare the ERP resources it shows: Clientes, Painel d
 
 ### Requirement: Today's synchronization runs for the administrator
 
-The Synchronization screen SHALL list the runs that started today, most recent first, read when the screen opens and again when the user returns to the browser tab, at most once a minute and never on a timer. Each run MUST show its start time (`HH:MM` in America/Recife time), its duration in seconds, and its result as "Sucesso", "Parcial", or "Falhou". For customers, products, and receivables, each run MUST show the mode ("Completa", "Incremental", or "—"), the records read, changed, and rejected, and the error in Portuguese: "ERP fora do ar" (`unavailable`), "Limite de uso do ERP" (`rate-limited`), "Chave do ERP recusada" (`authentication`), "Chave do ERP não configurada" (`not-configured`), "Pedido recusado pelo ERP" (`rejected`), "Resposta inválida do ERP" (`invalid-response`), or "Erro desconhecido" for any other value. With no run today, the screen MUST say "Nenhuma sincronização hoje.", and when the runs cannot be loaded it MUST say "Não foi possível carregar as sincronizações." The screen is reachable only by administrators.
+The Synchronization screen SHALL list the runs that started today, most recent first, read when the screen opens and again when the user returns to the browser tab, at most once a minute and never on a timer. Each run MUST show its start time (`HH:MM` in America/Recife time), its duration in seconds, and its result as "Sucesso", "Parcial", or "Falhou". For customers, products, and receivables, each run MUST show the mode ("Completa", "Incremental", or "—"), the records read, changed, and rejected, and the error in Portuguese: "ERP fora do ar" (`unavailable`), "Limite de uso do ERP" (`rate-limited`), "Chave do ERP recusada" (`authentication`), "Chave do ERP não configurada" (`not-configured`), "Pedido recusado pelo ERP" (`rejected`), "Resposta inválida do ERP" (`invalid-response`), "Falha no banco do portal" (`storage`, when the portal database could not be read or written), or "Erro desconhecido" for any other value. With no run today, the screen MUST say "Nenhuma sincronização hoje.", and when the runs cannot be loaded it MUST say "Não foi possível carregar as sincronizações." The screen is reachable only by administrators.
 
 #### Scenario: Runs listed
 
@@ -80,6 +80,11 @@ The Synchronization screen SHALL list the runs that started today, most recent f
 
 - **WHEN** a partial run failed for receivables with the error `unavailable`
 - **THEN** the run shows "Parcial" and the receivables entry shows "ERP fora do ar"
+
+#### Scenario: Portal database failure
+
+- **WHEN** a run failed for customers with the error `storage`
+- **THEN** the customers entry shows "Falha no banco do portal"
 
 #### Scenario: No run today
 

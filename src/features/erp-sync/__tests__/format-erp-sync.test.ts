@@ -83,6 +83,7 @@ describe("run labels", () => {
     ["not-configured", "Chave do ERP não configurada"],
     ["rejected", "Pedido recusado pelo ERP"],
     ["invalid-response", "Resposta inválida do ERP"],
+    ["storage", "Falha no banco do portal"],
     ["brand-new", "Erro desconhecido"],
   ])("labels the error %s as %s", (kind, label) => {
     expect(errorKindLabel(kind)).toBe(label);

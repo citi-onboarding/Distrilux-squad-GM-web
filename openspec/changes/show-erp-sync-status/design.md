@@ -59,7 +59,7 @@ The real screens of S2-05 to S2-08 render the same warning with their own resour
 
 ### 8. Error labels
 
-Error kinds come from the API's `ErpErrorKind`. Unknown kinds are shown as "Erro desconhecido" so a new kind never breaks the screen; the schema accepts any string for `errorKind`.
+Error kinds come from the API's `ErpErrorKind`, plus `storage`, which the API records when the portal database could not be read or written during a run. Unknown kinds are shown as "Erro desconhecido" so a new kind never breaks the screen; the schema accepts any string for `errorKind`.
 
 ## Risks / Trade-offs
 

@@ -36,3 +36,11 @@
 - [x] 6.3 Run the new tests and confirm they fail for the expected reason
 - [x] 6.4 Remove the timer and enable the refresh on focus
 - [x] 6.5 Run the affected tests, `pnpm verify`, and `pnpm test:e2e`, and update the change summary
+
+## 7. Review fix: portal database error
+
+- [x] 7.1 Update the spec, the design, and the proposal: label the API's `storage` error as "Falha no banco do portal"; the proposal no longer says "refreshed every minute"
+- [x] 7.2 Developer writes tests: the `storage` error is labeled "Falha no banco do portal"
+- [x] 7.3 Run the new tests and confirm they fail for the expected reason
+- [x] 7.4 Add the label
+- [ ] 7.5 Run the affected tests and `pnpm verify`, and update the change summary

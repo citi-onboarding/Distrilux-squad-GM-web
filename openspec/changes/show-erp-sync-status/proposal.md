@@ -4,7 +4,7 @@ Every ERP-backed screen must tell the user how fresh its data is, and that the E
 
 ## What Changes
 
-- Replace the fixed top bar text of signed-in screens with the real state, refreshed every minute:
+- Replace the fixed top bar text of signed-in screens with the real state, refreshed when a screen opens and when the user returns to the tab, at most once a minute, never on a timer:
   - "Sincronizado com o ERP às HH:MM", with the oldest last successful synchronization in America/Recife time;
   - "ERP fora do ar · dados das HH:MM", with the existing offline notice, when the last run failed for every resource;
   - "Aguardando a primeira sincronização com o ERP" before any successful synchronization;
