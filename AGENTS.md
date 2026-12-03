@@ -12,6 +12,7 @@
 - Use TanStack Query for remote server state. Do not duplicate query results in a client-state store.
 - Validate external API responses with Zod at the feature endpoint boundary.
 - Use `parseWallClock` or `parseAbsolute` for API date strings; do not parse ambiguous ISO strings directly.
+- Follow the design system in `/DESIGN.md` (`docs/adr/0001-design-system.md`): use the semantic Tailwind tokens in `src/shared/styles/globals.css` and shared accessible primitives in `src/shared/ui`, keep all user-facing screen copy in Brazilian Portuguese (`pt-BR`, while code, comments, docs, and test names remain in English), and preserve WCAG 2.1 AA contrast and labelled fields.
 
 ## Browser and security boundaries
 
