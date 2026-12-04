@@ -54,6 +54,16 @@ Two sentences of the plan were adapted for the client, who will read them: Usuá
 
 A `401` from `POST /api/v1/auth/login` always shows "E-mail ou senha incorretos.", so the screen does not depend on the server's text or language. Other failures keep the existing connection message.
 
+### 8. Forget the previous session's data (review fix)
+
+Only the signed-in user (`["auth", …]`) survives a change of session. On **Sair**, on a `401` of a portal request, and on a successful sign-in, every other query is removed from the cache, so a screen never shows data loaded for another person before its own request returns (the default `staleTime` is 60 seconds). Nothing is cached per user yet, but S2-07 adds the seller's portfolio (RN-08).
+
+Rejected: keying every query by user id, which every future feature would have to remember.
+
+### 9. No outdated-data warning on a Sprint 3 area (review fix)
+
+A Sprint 3 area shows no ERP data, so a warning that "os dados podem estar desatualizados" would only confuse the client. The section keeps its resources in `PORTAL_SECTION_ERP_RESOURCES` for when the real screen arrives; while it is a Sprint 3 area the warning is given no resources.
+
 ## Risks / Trade-offs
 
 - [The remembered screen is visible in the address bar] → It is only a portal path chosen by the user; no personal data is put in the URL.

@@ -13,18 +13,24 @@ import { ApiClientProvider } from "./api-client-provider";
 import { routes } from "./router";
 import {
   API_BASE_URL,
-  freshSyncStatusHandler,
+  FRESH_SYNC_STATUS,
   TEST_USERS,
 } from "./testing/portal-fixtures";
 
 const USERS = TEST_USERS;
 
-function renderAs(role: AuthenticatedUser["papel"], path: string) {
+function renderAs(
+  role: AuthenticatedUser["papel"],
+  path: string,
+  syncStatus: object = FRESH_SYNC_STATUS,
+) {
   server.use(
     http.get(`${API_BASE_URL}/api/v1/auth/me`, () =>
       HttpResponse.json({ user: USERS[role] }),
     ),
-    freshSyncStatusHandler(),
+    http.get(`${API_BASE_URL}/api/v1/erp-sync/status`, () =>
+      HttpResponse.json(syncStatus),
+    ),
   );
   const queryClient = createQueryClient();
   const apiClient = createApiClient({
@@ -131,4 +137,31 @@ describe("areas that arrive in Sprint 3", () => {
       expect(screen.queryByText("Chega na Sprint 3")).not.toBeInTheDocument();
     },
   );
+
+  it("shows no outdated-data warning on an area that shows no data yet", async () => {
+    renderAs("GERENTE", "/painel", {
+      ...FRESH_SYNC_STATUS,
+      resources: FRESH_SYNC_STATUS.resources.map((resource) => ({
+        ...resource,
+        lastSuccessAt: "2026-11-30T12:00:00.000Z",
+        stale: true,
+      })),
+      oldestSuccessAt: "2026-11-30T12:00:00.000Z",
+    });
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Painel do comercial",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Chega na Sprint 3").length).toBeGreaterThan(0);
+    // The status has loaded: the top bar shows its time.
+    expect(
+      (await screen.findAllByText("Sincronizado com o ERP às 09:00")).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.queryByText(/podem estar desatualizados/),
+    ).not.toBeInTheDocument();
+  });
 });

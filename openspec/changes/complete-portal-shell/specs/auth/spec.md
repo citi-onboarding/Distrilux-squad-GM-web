@@ -134,6 +134,25 @@ When the API rejects a request of a signed-in user with HTTP `401` because the s
 - **WHEN** a user whose session expired reopens `/pedidos` and `GET /api/v1/auth/me` answers HTTP `401`
 - **THEN** the application opens `/entrar` carrying `/pedidos` as the requested screen
 
+### Requirement: Screen data of the previous session is forgotten
+
+When the user signs out with **Sair**, when the session expires, and when someone signs in, the web application SHALL forget every screen data it kept from the previous session, keeping only the signed-in user, so that a person who signs in on the same browser never sees data loaded for someone else (RN-08). The session MUST live only in the HTTP-only cookie, never in web storage.
+
+#### Scenario: Data forgotten on Sair
+
+- **WHEN** a signed-in seller with screen data loaded activates **Sair**
+- **THEN** that screen data is no longer kept by the application
+
+#### Scenario: Data forgotten when the session expires
+
+- **WHEN** a request of a signed-in seller with screen data loaded is rejected with HTTP `401`
+- **THEN** that screen data is no longer kept by the application and `/entrar` opens
+
+#### Scenario: Data forgotten when someone signs in
+
+- **WHEN** screen data is still kept on `/entrar` and a manager signs in
+- **THEN** that screen data is no longer kept by the application and the manager's home opens
+
 ## REMOVED Requirements
 
 ### Requirement: Per-role home landing after login and session hydration

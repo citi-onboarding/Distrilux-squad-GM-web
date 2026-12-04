@@ -16,6 +16,8 @@ The `auth` spec also still lists the Sprint 1 routes (`/financeiro`, `/admin`), 
 - Triagem de documentos, Clientes em risco, Painel do comercial, Contratos e avisos, Fila do financeiro, Usuários, and Carga do histórico show "Chega na Sprint 3" with one sentence on what the area will do, from the Sprint 2 plan. Clientes and Pedidos keep "Área provisória", because they arrive in this sprint (S2-07, S2-08, S2-11); Sincronização com o ERP is already real (S2-03).
 - The sign-in error is always "E-mail ou senha incorretos." for a rejected sign-in, without saying which field is wrong.
 - The access-denied action reads "Ir para o início".
+- The data of the previous session is forgotten on **Sair**, when the session expires, and when someone signs in, so a person signing in on the same browser never sees another person's data (review fix, ahead of the customer screens of S2-07).
+- Areas that still show "Chega na Sprint 3" show no outdated-data warning, since they show no ERP data yet (review fix).
 
 In scope: the return to the requested screen, the Sprint 3 state, the two texts, the corrected `auth` routes, and their tests.
 
@@ -35,7 +37,9 @@ None.
 ### Modified Capabilities
 
 - `auth`: fixed sign-in error, correct role landing routes, return to the requested screen after sign-in and after an expired session, "Ir para o início", and no remembered screen after **Sair**.
-- `portal-navigation`: the "Chega na Sprint 3" state of the areas that arrive in Sprint 3.
+- `auth`: forgetting the previous session's screen data.
+- `portal-navigation`: the "Chega na Sprint 3" state of the areas that arrive in Sprint 3, without the outdated-data warning.
+- `erp-sync`: no outdated-data warning on an area that still shows "Chega na Sprint 3"; the never-synchronized scenario moves from Clientes em risco to Pedidos.
 
 ## Impact
 

@@ -106,7 +106,7 @@ function renderAppAt(initialPath: string) {
     </QueryClientProvider>,
   );
 
-  return { router };
+  return { router, queryClient };
 }
 
 async function signIn(email: string, password = PASSWORD) {
@@ -151,6 +151,9 @@ describe("return to the requested screen", () => {
       await screen.findByRole("heading", { level: 1, name: "Meus pedidos" }),
     ).toBeInTheDocument();
     expect(location(router)).toBe("/pedidos");
+    // The session lives only in the HTTP-only cookie (ADR-0001).
+    expect(window.localStorage).toHaveLength(0);
+    expect(window.sessionStorage).toHaveLength(0);
   });
 
   it("lands on the role home when the requested screen belongs to another role", async () => {
@@ -246,5 +249,53 @@ describe("Sair", () => {
       await screen.findByRole("heading", { level: 1, name: "Clientes" }),
     ).toBeInTheDocument();
     expect(location(router)).toBe("/clientes");
+  });
+});
+
+describe("data of the previous user", () => {
+  // Stands for any screen data, such as a seller's portfolio (RN-08).
+  const SCREEN_DATA_KEY = ["portal-data", "carteira"] as const;
+
+  it("is forgotten on Sair", async () => {
+    setupSession({ user: SELLER });
+    const user = userEvent.setup();
+    const { queryClient } = renderAppAt("/pedidos");
+    await screen.findByRole("heading", { level: 1, name: "Meus pedidos" });
+    queryClient.setQueryData(SCREEN_DATA_KEY, ["C0003"]);
+
+    await user.click(screen.getByRole("button", { name: "Sair" }));
+
+    await screen.findByRole("heading", { level: 2, name: "Entrar" });
+    expect(queryClient.getQueryData(SCREEN_DATA_KEY)).toBeUndefined();
+  });
+
+  it("is forgotten when the session expires", async () => {
+    const session = setupSession({ user: SELLER });
+    const { queryClient } = renderAppAt("/pedidos");
+    await screen.findByRole("heading", { level: 1, name: "Meus pedidos" });
+    queryClient.setQueryData(SCREEN_DATA_KEY, ["C0003"]);
+
+    session.expired = true;
+    await queryClient.refetchQueries({ queryKey: ["erp-sync", "status"] });
+
+    await screen.findByRole("heading", { level: 2, name: "Entrar" });
+    expect(queryClient.getQueryData(SCREEN_DATA_KEY)).toBeUndefined();
+  });
+
+  it("is forgotten when someone signs in", async () => {
+    setupSession();
+    const { queryClient } = renderAppAt("/entrar");
+    await screen.findByRole("heading", { level: 2, name: "Entrar" });
+    queryClient.setQueryData(SCREEN_DATA_KEY, ["C0003"]);
+
+    await signIn(MANAGER.email);
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Painel do comercial",
+      }),
+    ).toBeInTheDocument();
+    expect(queryClient.getQueryData(SCREEN_DATA_KEY)).toBeUndefined();
   });
 });
