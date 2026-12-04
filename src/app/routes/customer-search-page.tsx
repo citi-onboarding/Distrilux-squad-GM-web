@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import type { AuthenticatedUser } from "@/features/auth/types/auth";
 import { useCustomersQuery } from "@/features/customers/api/customers-queries";
 import { CustomerResultsTable } from "@/features/customers/components/customer-results-table";
-import { CustomerProfileProblem } from "@/features/customers/components/customer-profile-view";
+import { CustomerLoadProblem } from "@/features/customers/components/customer-load-problem";
 import { customerProfilePath } from "@/features/customers/lib/customer-paths";
 import { useErpSyncStatusQuery } from "@/features/erp-sync/api/erp-sync-queries";
 import { StaleDataWarning } from "@/features/erp-sync/components/stale-data-warning";
@@ -104,7 +104,7 @@ export function CustomerSearchPage({ user }: { user: AuthenticatedUser }) {
       />
 
       {customersQuery.isError ? (
-        <CustomerProfileProblem
+        <CustomerLoadProblem
           message="Não foi possível carregar os clientes."
           retry={() => void customersQuery.refetch()}
         />

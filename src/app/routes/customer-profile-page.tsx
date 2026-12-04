@@ -1,10 +1,8 @@
 import { useParams } from "react-router-dom";
 
 import { useCustomerProfileQuery } from "@/features/customers/api/customers-queries";
-import {
-  CustomerProfileProblem,
-  CustomerProfileView,
-} from "@/features/customers/components/customer-profile-view";
+import { CustomerLoadProblem } from "@/features/customers/components/customer-load-problem";
+import { CustomerProfileView } from "@/features/customers/components/customer-profile-view";
 import { useErpSyncStatusQuery } from "@/features/erp-sync/api/erp-sync-queries";
 import { StaleDataWarning } from "@/features/erp-sync/components/stale-data-warning";
 import { ApiError } from "@/shared/lib/api/errors";
@@ -33,12 +31,12 @@ export function CustomerProfilePage() {
     const refusal = refusalMessage(profileQuery.error);
     content =
       refusal === null ? (
-        <CustomerProfileProblem
+        <CustomerLoadProblem
           message="Não foi possível carregar este cliente."
           retry={() => void profileQuery.refetch()}
         />
       ) : (
-        <CustomerProfileProblem message={refusal} />
+        <CustomerLoadProblem message={refusal} />
       );
   } else {
     content = <CustomerProfileView profile={profileQuery.data} />;

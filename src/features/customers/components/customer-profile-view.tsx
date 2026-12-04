@@ -221,31 +221,3 @@ export function CustomerProfileView({ profile }: { profile: CustomerProfile }) {
     </div>
   );
 }
-
-export function CustomerProfileProblem({
-  message,
-  retry,
-}: {
-  message: string;
-  retry?: () => void;
-}) {
-  return (
-    <EmptyState
-      description={message}
-      action={
-        retry ? (
-          <Button variant="primary" onClick={retry}>
-            Tentar novamente
-          </Button>
-        ) : (
-          <Link
-            to="/clientes"
-            className="text-brand hover:text-brand-light font-semibold"
-          >
-            Voltar para Clientes
-          </Link>
-        )
-      }
-    />
-  );
-}
