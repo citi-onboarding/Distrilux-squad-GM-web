@@ -25,5 +25,5 @@
 
 ## 5. Consolidation
 
-- [ ] 5.1 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e`
-- [ ] 5.2 Write `docs/changes/add-customer-search-and-profile-screens.md` from the template with the real validation output, and add it to the index
+- [x] 5.1 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e`
+- [x] 5.2 Write `docs/changes/add-customer-search-and-profile-screens.md` from the template with the real validation output, and add it to the index
