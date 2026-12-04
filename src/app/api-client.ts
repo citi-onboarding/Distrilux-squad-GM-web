@@ -27,8 +27,8 @@ export function createAppApiClient(config: AppApiClientConfig = {}): ApiClient {
  * The application's client: a 401 on any portal request means the session
  * ended (`pta-api` ADR-0001), so the cached user and the session's data are
  * cleared and the protected routes send the user to sign-in, keeping the
- * screen. A 401 of the sign-in
- * itself and of `/me` is handled by their own queries.
+ * screen. A 401 of the sign-in itself and of `/me` is handled by their own
+ * queries.
  */
 export function createPortalApiClient(
   queryClient: QueryClient,
