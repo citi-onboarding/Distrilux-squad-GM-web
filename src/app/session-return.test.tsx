@@ -12,42 +12,22 @@ import { server } from "@/shared/testing/msw/server";
 import { createPortalApiClient } from "./api-client";
 import { ApiClientProvider } from "./api-client-provider";
 import { routes } from "./router";
+import {
+  API_BASE_URL,
+  FRESH_SYNC_STATUS,
+  TEST_USERS,
+} from "./testing/portal-fixtures";
 
-const API_BASE_URL = "http://localhost:3001";
 const PASSWORD = "DistriluxDev#2026";
 
-const SELLER: AuthenticatedUser = {
-  id: "00000000-0000-4000-8000-000000000010",
-  nome: "Patrícia Lins",
-  email: "patricia.lins@distrilux.dev",
-  papel: "VENDEDOR",
-  vendedorErp: "Patrícia Lins",
-};
-
-const MANAGER: AuthenticatedUser = {
-  id: "00000000-0000-4000-8000-000000000020",
-  nome: "Fernanda Cavalcanti",
-  email: "fernanda.cavalcanti@distrilux.dev",
-  papel: "GERENTE",
-  vendedorErp: null,
-};
+const SELLER = TEST_USERS.VENDEDOR;
+const MANAGER = TEST_USERS.GERENTE;
 
 const UNAUTHORIZED = {
   status: 401,
   title: "Unauthorized",
   detail: "Sessão ausente ou inválida.",
   message: "Sessão ausente ou inválida.",
-};
-
-const SYNC_STATUS = {
-  resources: ["customers", "products", "receivables"].map((resource) => ({
-    resource,
-    lastSuccessAt: "2026-11-30T14:50:00.000Z",
-    stale: false,
-  })),
-  oldestSuccessAt: "2026-11-30T14:50:00.000Z",
-  lastRun: null,
-  erpUnavailable: false,
 };
 
 /**
@@ -104,7 +84,7 @@ function setupSession({
     http.get(`${API_BASE_URL}/api/v1/erp-sync/status`, () =>
       state.expired
         ? HttpResponse.json(UNAUTHORIZED, { status: 401 })
-        : HttpResponse.json(SYNC_STATUS),
+        : HttpResponse.json(FRESH_SYNC_STATUS),
     ),
   );
 

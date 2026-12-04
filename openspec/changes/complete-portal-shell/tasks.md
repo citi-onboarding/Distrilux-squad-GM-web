@@ -17,12 +17,12 @@
 - [x] 3.2 Keep `voltar` in the protected route redirect, read it on sign-in and in the public sign-in route, and keep **Sair** without it
 - [x] 3.3 Move the `401` handling into an exported helper of `src/app` used by the providers and the tests
 - [x] 3.4 Add the Sprint 3 availability to the sections and the upcoming state to the provisional page; fix the sign-in error and the access-denied action texts
-- [ ] 3.5 Run the new tests and confirm they pass
+- [x] 3.5 Run the new tests and confirm they pass
 
 ## 4. Refactor
 
-- [ ] 4.1 Tidy names and remove duplication without changing behavior
-- [ ] 4.2 Rerun the affected tests and confirm they stay green
+- [x] 4.1 Tidy names and remove duplication without changing behavior
+- [x] 4.2 Rerun the affected tests and confirm they stay green
 
 ## 5. Consolidation
 

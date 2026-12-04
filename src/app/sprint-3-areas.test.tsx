@@ -11,57 +11,20 @@ import { server } from "@/shared/testing/msw/server";
 
 import { ApiClientProvider } from "./api-client-provider";
 import { routes } from "./router";
+import {
+  API_BASE_URL,
+  freshSyncStatusHandler,
+  TEST_USERS,
+} from "./testing/portal-fixtures";
 
-const API_BASE_URL = "http://localhost:3001";
-
-const USERS: Record<AuthenticatedUser["papel"], AuthenticatedUser> = {
-  VENDEDOR: {
-    id: "00000000-0000-4000-8000-000000000010",
-    nome: "Patrícia Lins",
-    email: "patricia.lins@distrilux.dev",
-    papel: "VENDEDOR",
-    vendedorErp: "Patrícia Lins",
-  },
-  GERENTE: {
-    id: "00000000-0000-4000-8000-000000000020",
-    nome: "Fernanda Cavalcanti",
-    email: "fernanda.cavalcanti@distrilux.dev",
-    papel: "GERENTE",
-    vendedorErp: null,
-  },
-  FINANCEIRO: {
-    id: "00000000-0000-4000-8000-000000000021",
-    nome: "Sérgio Barros",
-    email: "sergio.barros@distrilux.dev",
-    papel: "FINANCEIRO",
-    vendedorErp: null,
-  },
-  ADMINISTRADOR: {
-    id: "00000000-0000-4000-8000-000000000030",
-    nome: "Lucas Moura",
-    email: "lucas.moura@distrilux.dev",
-    papel: "ADMINISTRADOR",
-    vendedorErp: null,
-  },
-};
+const USERS = TEST_USERS;
 
 function renderAs(role: AuthenticatedUser["papel"], path: string) {
   server.use(
     http.get(`${API_BASE_URL}/api/v1/auth/me`, () =>
       HttpResponse.json({ user: USERS[role] }),
     ),
-    http.get(`${API_BASE_URL}/api/v1/erp-sync/status`, () =>
-      HttpResponse.json({
-        resources: ["customers", "products", "receivables"].map((resource) => ({
-          resource,
-          lastSuccessAt: "2026-11-30T14:50:00.000Z",
-          stale: false,
-        })),
-        oldestSuccessAt: "2026-11-30T14:50:00.000Z",
-        lastRun: null,
-        erpUnavailable: false,
-      }),
-    ),
+    freshSyncStatusHandler(),
   );
   const queryClient = createQueryClient();
   const apiClient = createApiClient({

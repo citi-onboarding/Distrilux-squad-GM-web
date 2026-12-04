@@ -1,21 +1,12 @@
 import type { ReactNode } from "react";
-import {
-  Navigate,
-  useLocation,
-  useNavigate,
-  useSearchParams,
-} from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
 import {
   useCurrentUserQuery,
   useLogoutMutation,
 } from "@/features/auth/api/auth-queries";
 import { AccessDeniedView } from "@/features/auth/components/access-denied-view";
-import {
-  buildSignInPath,
-  RETURN_ROUTE_PARAM,
-  resolveSignInDestination,
-} from "@/features/auth/lib/return-route";
+import { buildSignInPath } from "@/features/auth/lib/return-route";
 import {
   getHomeRouteForRole,
   hasRequiredRole,
@@ -26,6 +17,7 @@ import { LoadingState } from "@/shared/ui/loading-state";
 
 import { useApiClient } from "./api-client";
 import { PortalShell } from "./portal-shell";
+import { useSignInDestination } from "./use-sign-in-destination";
 
 function SessionLoadingView() {
   return <LoadingState variant="page" message="Verificando sessão..." />;
@@ -55,22 +47,14 @@ export type PublicOnlyLoginRouteProps = {
 export function PublicOnlyLoginRoute({ children }: PublicOnlyLoginRouteProps) {
   const apiClient = useApiClient();
   const sessionQuery = useCurrentUserQuery(apiClient);
-  const [searchParams] = useSearchParams();
+  const signInDestination = useSignInDestination();
 
   if (sessionQuery.isPending) {
     return <SessionLoadingView />;
   }
 
   if (sessionQuery.data) {
-    return (
-      <Navigate
-        to={resolveSignInDestination(
-          sessionQuery.data.papel,
-          searchParams.get(RETURN_ROUTE_PARAM),
-        )}
-        replace
-      />
-    );
+    return <Navigate to={signInDestination(sessionQuery.data.papel)} replace />;
   }
 
   return <>{children}</>;

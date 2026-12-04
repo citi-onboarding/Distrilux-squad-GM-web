@@ -1,15 +1,12 @@
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { useLoginMutation } from "@/features/auth/api/auth-queries";
 import { LoginForm } from "@/features/auth/components/login-form";
-import {
-  RETURN_ROUTE_PARAM,
-  resolveSignInDestination,
-} from "@/features/auth/lib/return-route";
 import type { LoginCredentials } from "@/features/auth/types/auth";
 import { ApiError } from "@/shared/lib/api/errors";
 
 import { useApiClient } from "../api-client";
+import { useSignInDestination } from "../use-sign-in-destination";
 
 function resolveLoginErrorMessage(error: unknown): string | null {
   if (!error) {
@@ -27,19 +24,13 @@ function resolveLoginErrorMessage(error: unknown): string | null {
 export function LoginPage() {
   const apiClient = useApiClient();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const signInDestination = useSignInDestination();
   const loginMutation = useLoginMutation(apiClient);
 
   function handleSubmit(credentials: LoginCredentials) {
     loginMutation.mutate(credentials, {
       onSuccess: (user) => {
-        void navigate(
-          resolveSignInDestination(
-            user.papel,
-            searchParams.get(RETURN_ROUTE_PARAM),
-          ),
-          { replace: true },
-        );
+        void navigate(signInDestination(user.papel), { replace: true });
       },
     });
   }
