@@ -2,7 +2,7 @@
 
 ### Requirement: Areas that arrive in Sprint 3 say what comes and when
 
-Every portal area that is in a role menu but only arrives in Sprint 3 SHALL open and show the badge and heading `"Chega na Sprint 3"` with one sentence on what the area will do, so the client sees the whole product. The areas and sentences are: Triagem de documentos, "O agente lê os PDFs dos clientes."; Clientes em risco, "Lista de risco e registro da ligação." for `VENDEDOR` and "Clientes com risco alto e quem ligou." for `GERENTE`; Painel do comercial, "Faturamento da semana, atrasos e evolução mensal."; Contratos e avisos, "Contratos e avisos de renovação."; Fila do financeiro, "Aprovar ou recusar pedidos barrados."; Usuários, "Cadastrar acessos. Nesta sprint, os acessos são criados pela equipe."; Carga do histórico, "Os dados do histórico já entram no banco; a tela do relatório vem depois.". These areas show no ERP data yet, so they MUST NOT show the outdated-data warning. Clientes and Pedidos, which arrive in Sprint 2, MUST keep the `"Área provisória"` state, and Sincronização com o ERP MUST keep its real screen.
+Every portal area that is in a role menu but only arrives in Sprint 3 SHALL open and show the badge and heading `"Chega na Sprint 3"` with one sentence on what the area will do, so the client sees the whole product. The areas and sentences are: Triagem de documentos, "O agente lê os PDFs dos clientes."; Clientes em risco, "Lista de risco e registro da ligação." for `VENDEDOR` and "Clientes com risco alto e quem ligou." for `GERENTE`; Painel do comercial, "Faturamento da semana, atrasos e evolução mensal."; Contratos e avisos, "Contratos e avisos de renovação."; Fila do financeiro, "Aprovar ou recusar pedidos barrados."; Usuários, "Cadastrar acessos. Nesta sprint, os acessos são criados pela equipe."; Carga do histórico, "Os dados do histórico já entram no banco; a tela do relatório vem depois.". These areas show no ERP data yet, so they MUST NOT show the outdated-data warning. Areas that arrive in Sprint 2 (Clientes and Pedidos) MUST NOT show `"Chega na Sprint 3"`: they show the `"Área provisória"` state until their screens arrive (S2-07, S2-08, S2-11), and Sincronização com o ERP MUST keep its real screen.
 
 #### Scenario: Salesperson opens Clientes em risco
 
@@ -26,7 +26,7 @@ Every portal area that is in a role menu but only arrives in Sprint 3 SHALL open
 
 #### Scenario: Areas of this sprint keep the provisional state
 
-- **WHEN** an authenticated `VENDEDOR` opens `/pedidos` or an authenticated `FINANCEIRO` opens `/clientes`
+- **WHEN** an authenticated `VENDEDOR` or `FINANCEIRO` opens `/pedidos` before its screen arrives
 - **THEN** the page shows `"Área provisória"` and does not show `"Chega na Sprint 3"`
 
 #### Scenario: Sprint 3 area fits the phone and passes the accessibility audit

@@ -124,7 +124,7 @@ describe("areas that arrive in Sprint 3", () => {
 
   it.each([
     { role: "VENDEDOR" as const, path: "/pedidos", title: "Meus pedidos" },
-    { role: "FINANCEIRO" as const, path: "/clientes", title: "Clientes" },
+    { role: "FINANCEIRO" as const, path: "/pedidos", title: "Pedidos" },
   ])(
     "$role keeps the provisional state on $path, which arrives in this sprint",
     async ({ role, path, title }) => {
