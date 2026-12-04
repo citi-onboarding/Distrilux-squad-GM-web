@@ -426,7 +426,7 @@ describe("application router, role menus, and portal shell", () => {
       ).toBeInTheDocument();
 
       const backLink = screen.getByRole("link", {
-        name: /voltar para minha página inicial/i,
+        name: "Ir para o início",
       });
       expect(backLink).toHaveAttribute("href", ownHomePath);
     },

@@ -5,10 +5,10 @@
 
 ## 2. Red
 
-- [ ] 2.1 Developer writes unit tests for the return address: accepted portal screens with sub-path and query, rejected external, protocol-relative, backslash, encoded, unknown, and empty values, and the role decision after sign-in
-- [ ] 2.2 Developer writes routing tests: the fixed sign-in error with a different server text; `voltar` kept when a signed-out visitor opens a protected screen; sign-in returns to the requested screen, to the role home for another role's screen and for addresses outside the portal; a signed-in user opening `/entrar?voltar=…`; the finance and administrator homes (`/fila`, `/usuarios`); expiry while on a screen (`401` on a request) and on reopening (`/me` `401`); **Sair** without `voltar`; "Ir para o início"
-- [ ] 2.3 Developer writes routing tests for the "Chega na Sprint 3" state of every Sprint 3 area, the per-role sentence of Clientes em risco, and "Área provisória" on Clientes and Pedidos
-- [ ] 2.4 Developer adds a Playwright test with axe for a Sprint 3 area at desktop and `390 px`
+- [x] 2.1 Developer writes unit tests for the return address: accepted portal screens with sub-path and query, rejected external, protocol-relative, backslash, encoded, unknown, and empty values, and the role decision after sign-in
+- [x] 2.2 Developer writes routing tests: the fixed sign-in error with a different server text; `voltar` kept when a signed-out visitor opens a protected screen; sign-in returns to the requested screen, to the role home for another role's screen and for addresses outside the portal; a signed-in user opening `/entrar?voltar=…`; the finance and administrator homes (`/fila`, `/usuarios`); expiry while on a screen (`401` on a request) and on reopening (`/me` `401`); **Sair** without `voltar`; "Ir para o início"
+- [x] 2.3 Developer writes routing tests for the "Chega na Sprint 3" state of every Sprint 3 area, the per-role sentence of Clientes em risco, and "Área provisória" on Clientes and Pedidos
+- [x] 2.4 Developer adds a Playwright test with axe for a Sprint 3 area at desktop and `390 px`
 - [ ] 2.5 Run the new tests and confirm they fail for the expected reason
 
 ## 3. Green

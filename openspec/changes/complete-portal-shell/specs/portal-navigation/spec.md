@@ -21,7 +21,7 @@ Every portal area that is in a role menu but only arrives in Sprint 3 SHALL open
 
 #### Scenario: Areas of this sprint keep the provisional state
 
-- **WHEN** an authenticated `VENDEDOR` opens `/clientes` or `/pedidos`
+- **WHEN** an authenticated `VENDEDOR` opens `/pedidos` or an authenticated `FINANCEIRO` opens `/clientes`
 - **THEN** the page shows `"Área provisória"` and does not show `"Chega na Sprint 3"`
 
 #### Scenario: Sprint 3 area fits the phone and passes the accessibility audit
