@@ -1,11 +1,21 @@
 import type { ReactNode } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import {
+  Navigate,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 
 import {
   useCurrentUserQuery,
   useLogoutMutation,
 } from "@/features/auth/api/auth-queries";
 import { AccessDeniedView } from "@/features/auth/components/access-denied-view";
+import {
+  buildSignInPath,
+  RETURN_ROUTE_PARAM,
+  resolveSignInDestination,
+} from "@/features/auth/lib/return-route";
 import {
   getHomeRouteForRole,
   hasRequiredRole,
@@ -45,6 +55,7 @@ export type PublicOnlyLoginRouteProps = {
 export function PublicOnlyLoginRoute({ children }: PublicOnlyLoginRouteProps) {
   const apiClient = useApiClient();
   const sessionQuery = useCurrentUserQuery(apiClient);
+  const [searchParams] = useSearchParams();
 
   if (sessionQuery.isPending) {
     return <SessionLoadingView />;
@@ -52,7 +63,13 @@ export function PublicOnlyLoginRoute({ children }: PublicOnlyLoginRouteProps) {
 
   if (sessionQuery.data) {
     return (
-      <Navigate to={getHomeRouteForRole(sessionQuery.data.papel)} replace />
+      <Navigate
+        to={resolveSignInDestination(
+          sessionQuery.data.papel,
+          searchParams.get(RETURN_ROUTE_PARAM),
+        )}
+        replace
+      />
     );
   }
 
@@ -70,6 +87,7 @@ export function ProtectedRoleRoute({
 }: ProtectedRoleRouteProps) {
   const apiClient = useApiClient();
   const navigate = useNavigate();
+  const location = useLocation();
   const sessionQuery = useCurrentUserQuery(apiClient);
   const logoutMutation = useLogoutMutation(apiClient);
 
@@ -80,7 +98,15 @@ export function ProtectedRoleRoute({
   const user = sessionQuery.data;
 
   if (!user) {
-    return <Navigate to="/entrar" replace />;
+    // Sair is deliberate: it never remembers the screen. An ended session
+    // (or a signed-out visit) keeps it, to return there after sign-in.
+    const signingOut = logoutMutation.isPending || logoutMutation.isSuccess;
+    return (
+      <Navigate
+        to={signingOut ? "/entrar" : buildSignInPath(location)}
+        replace
+      />
+    );
   }
 
   function handleSignOut() {

@@ -1,6 +1,7 @@
 import type {
   AuthenticatedUser,
   PortalSectionId,
+  UserRole,
 } from "@/features/auth/types/auth";
 import type { ErpSyncResource } from "@/features/erp-sync/types/erp-sync";
 
@@ -20,6 +21,41 @@ export const PORTAL_SECTION_ERP_RESOURCES: Record<
   carga: [],
   sync: [],
 };
+
+/**
+ * Whether a section is real, provisional (it arrives in this sprint), or
+ * arrives in Sprint 3, with the sentence of the Sprint 2 plan.
+ */
+export type PortalSectionAvailability =
+  { kind: "provisional" } | { kind: "sprint3"; description: string };
+
+const SPRINT_3_DESCRIPTIONS: Partial<
+  Record<PortalSectionId, string | Partial<Record<UserRole, string>>>
+> = {
+  importar: "O agente lê os PDFs dos clientes.",
+  risco: {
+    VENDEDOR: "Lista de risco e registro da ligação.",
+    GERENTE: "Clientes com risco alto e quem ligou.",
+  },
+  painel: "Faturamento da semana, atrasos e evolução mensal.",
+  contratos: "Contratos e avisos de renovação.",
+  fila: "Aprovar ou recusar pedidos barrados.",
+  usuarios:
+    "Cadastrar acessos. Nesta sprint, os acessos são criados pela equipe.",
+  carga:
+    "Os dados do histórico já entram no banco; a tela do relatório vem depois.",
+};
+
+export function getPortalSectionAvailability(
+  sectionId: PortalSectionId,
+  role: UserRole,
+): PortalSectionAvailability {
+  const entry = SPRINT_3_DESCRIPTIONS[sectionId];
+  const description = typeof entry === "string" ? entry : entry?.[role];
+  return description
+    ? { kind: "sprint3", description }
+    : { kind: "provisional" };
+}
 
 export type PortalSectionCopy = {
   kicker: string;

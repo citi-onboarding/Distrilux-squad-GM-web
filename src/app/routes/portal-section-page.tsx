@@ -10,6 +10,7 @@ import { StaleDataWarning } from "@/features/erp-sync/components/stale-data-warn
 
 import { useApiClient } from "../api-client";
 import {
+  getPortalSectionAvailability,
   getPortalSectionCopy,
   PORTAL_SECTION_ERP_RESOURCES,
 } from "../portal-sections";
@@ -26,6 +27,8 @@ export function PortalSectionPage({ sectionId, user }: PortalSectionPageProps) {
   const statusQuery = useErpSyncStatusQuery(apiClient);
   const copy = getPortalSectionCopy(sectionId, user);
   const isRoleHome = getHomeRouteForRole(user.papel) === `/${sectionId}`;
+  const availability = getPortalSectionAvailability(sectionId, user.papel);
+  const isSprint3 = availability.kind === "sprint3";
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -41,8 +44,13 @@ export function PortalSectionPage({ sectionId, user }: PortalSectionPageProps) {
           title={copy.title}
           subtitle={copy.subtitle}
           badgeLabel={
-            isRoleHome ? "Página inicial provisória" : "Área provisória"
+            isSprint3
+              ? "Chega na Sprint 3"
+              : isRoleHome
+                ? "Página inicial provisória"
+                : "Área provisória"
           }
+          upcoming={isSprint3 ? availability.description : undefined}
           userName={user.nome}
           roleLabel={PORTAL_ROLE_LABELS[user.papel]}
           vendedorErp={user.vendedorErp}
