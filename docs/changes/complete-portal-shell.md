@@ -71,6 +71,7 @@ Run on `feat/s2-05-portal-shell` on 2026-12-04:
 - `pnpm build` (before the review fixes) → built; Vite still warns that the main chunk is above its 500 kB advice limit.
 - `pnpm test:e2e` (after the review fixes) → `11 passed`, including the two new tests (a Sprint 3 area without WCAG 2.1 A/AA violations on desktop and at 390 px without horizontal overflow).
 - `openspec validate complete-portal-shell --strict` → valid.
+- Manual verification on 2026-12-04, with `pnpm dev` against the local `pta-api` in Docker (rebuilt image) and the seed users: wrong password shows "E-mail ou senha incorretos."; a signed-out visit to `/pedidos` goes to `/entrar?voltar=%2Fpedidos` and the seller returns to Meus pedidos after sign-in; `/usuarios` as a seller shows "Você não tem acesso a esta página" with "Ir para o início" back to Clientes; Clientes em risco shows "Chega na Sprint 3" with the seller's sentence; after **Sair** the manager lands on the Painel do comercial, a Sprint 3 area without the outdated-data warning; deleting the local sessions (simulated expiry) on `/contratos` sends the manager to `/entrar?voltar=…` and back after sign-in; `/entrar?voltar=https://example.com` stays in the portal; a Sprint 3 area at 390 px has no horizontal scroll; the administrator's Sincronização keeps its real screen, with "Nenhuma sincronização hoje." because the local API has no `ERP_API_KEY` and the sync is disabled.
 
 ## Related artifacts
 
