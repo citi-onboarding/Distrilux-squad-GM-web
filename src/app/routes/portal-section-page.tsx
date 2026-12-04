@@ -34,7 +34,8 @@ export function PortalSectionPage({ sectionId, user }: PortalSectionPageProps) {
     <div className="flex min-w-0 flex-col gap-4">
       <StaleDataWarning
         status={statusQuery.data}
-        resources={PORTAL_SECTION_ERP_RESOURCES[sectionId]}
+        // A Sprint 3 area shows no ERP data yet, so it has nothing to warn about.
+        resources={isSprint3 ? [] : PORTAL_SECTION_ERP_RESOURCES[sectionId]}
       />
       {sectionId === "sync" ? (
         <SyncRunsSection />

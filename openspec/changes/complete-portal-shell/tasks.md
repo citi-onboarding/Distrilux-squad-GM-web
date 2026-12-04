@@ -34,6 +34,6 @@
 
 - [x] 6.1 Update the specs, the proposal, and the design: the session lives only in the cookie, the previous session's data is forgotten, and Sprint 3 areas show no outdated-data warning
 - [x] 6.2 Developer writes tests: no web storage after sign-in; screen data forgotten on Sair, on expiry, and on sign-in; no warning on a Sprint 3 area with stale data
-- [ ] 6.3 Run the new tests and confirm they fail for the expected reason (the web storage test documents existing behavior and passes)
-- [ ] 6.4 Forget the screen data on sign-out, expiry, and sign-in, and give Sprint 3 areas no warning resources
+- [x] 6.3 Run the new tests and confirm they fail for the expected reason (the web storage test documents existing behavior and passes)
+- [x] 6.4 Forget the screen data on sign-out, expiry, and sign-in, and give Sprint 3 areas no warning resources
 - [ ] 6.5 Run the affected tests, `pnpm verify`, and `pnpm test:e2e`, and update the change summary and the PR description

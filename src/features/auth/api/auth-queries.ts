@@ -3,6 +3,7 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  type QueryClient,
 } from "@tanstack/react-query";
 
 import type { ApiClient } from "@/shared/lib/api/create-client";
@@ -19,6 +20,16 @@ export const authQueryKeys = {
   all: ["auth"] as const,
   me: () => ["auth", "me"] as const,
 };
+
+/**
+ * Removes every cached query but the signed-in user's, so the next person on
+ * this browser never sees data loaded in another session (RN-08).
+ */
+export function forgetPreviousSessionData(queryClient: QueryClient) {
+  queryClient.removeQueries({
+    predicate: (query) => query.queryKey[0] !== authQueryKeys.all[0],
+  });
+}
 
 export function currentUserQueryOptions(client: ApiClient) {
   return queryOptions({
@@ -40,6 +51,7 @@ export function useLoginMutation(client: ApiClient) {
     mutationFn: (credentials: LoginCredentials) =>
       loginWithCredentials(client, credentials),
     onSuccess: (user: AuthenticatedUser) => {
+      forgetPreviousSessionData(queryClient);
       queryClient.setQueryData(authQueryKeys.me(), user);
     },
   });
@@ -61,6 +73,7 @@ export function useLogoutMutation(client: ApiClient) {
     },
     onSuccess: async () => {
       queryClient.setQueryData(authQueryKeys.me(), null);
+      forgetPreviousSessionData(queryClient);
       await queryClient.cancelQueries({ queryKey: authQueryKeys.me() });
     },
   });

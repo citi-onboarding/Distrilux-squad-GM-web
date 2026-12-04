@@ -1,7 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createContext, useContext } from "react";
 
-import { authQueryKeys } from "@/features/auth/api/auth-queries";
+import {
+  authQueryKeys,
+  forgetPreviousSessionData,
+} from "@/features/auth/api/auth-queries";
 
 import { createBrowserApiClient } from "@/shared/lib/api/client";
 import type {
@@ -22,8 +25,9 @@ export function createAppApiClient(config: AppApiClientConfig = {}): ApiClient {
 
 /**
  * The application's client: a 401 on any portal request means the session
- * ended (`pta-api` ADR-0001), so the cached user is cleared and the protected
- * routes send the user to sign-in, keeping the screen. A 401 of the sign-in
+ * ended (`pta-api` ADR-0001), so the cached user and the session's data are
+ * cleared and the protected routes send the user to sign-in, keeping the
+ * screen. A 401 of the sign-in
  * itself and of `/me` is handled by their own queries.
  */
 export function createPortalApiClient(
@@ -38,6 +42,7 @@ export function createPortalApiClient(
         !response.url.includes("/api/v1/auth/me")
       ) {
         queryClient.setQueryData(authQueryKeys.me(), null);
+        forgetPreviousSessionData(queryClient);
       }
     },
   });
