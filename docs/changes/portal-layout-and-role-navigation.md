@@ -1,11 +1,11 @@
 ---
 change_id: portal-layout-and-role-navigation
 date: 2026-12-02
-status: in-progress
+status: shipped
 owners: [Distrilux-squad-GM]
 tags: [web, layout, navigation, responsive, accessibility]
 related_adrs: [ADR-0001]
-openspec_change: openspec/changes/portal-layout-and-role-navigation/
+openspec_change: openspec/changes/archive/2026-12-04-portal-layout-and-role-navigation/
 ---
 
 # Portal layout with prototype role menus, 390 px responsiveness, and not-found page
@@ -49,10 +49,10 @@ Align the DistriLux web portal layout with the usability prototype and design sy
 
 ## Related artifacts
 
-- Proposal: [proposal.md](../../openspec/changes/portal-layout-and-role-navigation/proposal.md)
-- Specification: [spec.md](../../openspec/changes/portal-layout-and-role-navigation/specs/portal-navigation/spec.md)
-- Design: [design.md](../../openspec/changes/portal-layout-and-role-navigation/design.md)
-- Tasks: [tasks.md](../../openspec/changes/portal-layout-and-role-navigation/tasks.md)
+- Proposal: [proposal.md](../../openspec/changes/archive/2026-12-04-portal-layout-and-role-navigation/proposal.md)
+- Specification: [spec.md](../../openspec/specs/portal-navigation/spec.md)
+- Design: [design.md](../../openspec/changes/archive/2026-12-04-portal-layout-and-role-navigation/design.md)
+- Tasks: [tasks.md](../../openspec/changes/archive/2026-12-04-portal-layout-and-role-navigation/tasks.md)
 - Design System ADR: [0001-design-system.md](../adr/0001-design-system.md)
 
 ## Usage
