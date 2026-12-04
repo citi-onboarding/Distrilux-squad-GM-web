@@ -17,6 +17,7 @@ import {
   freshSyncStatusHandler,
   TEST_USERS,
 } from "./testing/portal-fixtures";
+import { emptyCustomersHandler } from "./testing/customer-fixtures";
 
 const USERS = TEST_USERS;
 
@@ -68,6 +69,7 @@ function setupAuthMock(initialUser: AuthenticatedUser | null = null) {
     }),
     // The portal shell reads the ERP sync status on every signed-in screen.
     freshSyncStatusHandler(),
+    emptyCustomersHandler(),
     http.get(`${API_BASE_URL}/api/v1/erp-sync/runs`, () =>
       HttpResponse.json({ runs: [] }),
     ),

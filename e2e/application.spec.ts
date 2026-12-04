@@ -85,6 +85,13 @@ test("renders /entrar, authenticated portal shell, and 404 at 390px without hori
     }),
   );
 
+  await page.route("**/api/v1/customers?*", (route) =>
+    route.fulfill({
+      status: 200,
+      json: { customers: [], total: 0, page: 1, pageSize: 50 },
+    }),
+  );
+
   await page.goto("/clientes");
   await expect(
     page.getByRole("heading", { level: 1, name: "Clientes" }),

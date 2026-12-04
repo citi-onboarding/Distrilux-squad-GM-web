@@ -13,10 +13,10 @@
 
 ## 3. Green
 
-- [ ] 3.1 Implement the schemas, the API functions, and the queries in `features/customers/api`
-- [ ] 3.2 Implement the search screen and the profile screen in `features/customers/components`
-- [ ] 3.3 Add `/clientes/:code` and replace the provisional Clientes page in the router
-- [ ] 3.4 Run the new tests and confirm they pass
+- [x] 3.1 Implement the schemas, the API functions, and the queries in `features/customers/api`
+- [x] 3.2 Implement the search screen and the profile screen in `features/customers/components`
+- [x] 3.3 Add `/clientes/:code` and replace the provisional Clientes page in the router
+- [x] 3.4 Run the new tests and confirm they pass
 
 ## 4. Refactor
 

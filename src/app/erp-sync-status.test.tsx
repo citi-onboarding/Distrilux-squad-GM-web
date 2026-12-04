@@ -9,6 +9,8 @@ import { createApiClient } from "@/shared/lib/api/create-client";
 import { createQueryClient } from "@/shared/lib/query/create-query-client";
 import { server } from "@/shared/testing/msw/server";
 
+import { emptyCustomersHandler } from "./testing/customer-fixtures";
+
 import { ApiClientProvider } from "./api-client-provider";
 import { routes } from "./router";
 
@@ -129,6 +131,7 @@ function setup({
       calls.runs += 1;
       return HttpResponse.json({ runs: RUNS });
     }),
+    emptyCustomersHandler(),
   );
   return calls;
 }

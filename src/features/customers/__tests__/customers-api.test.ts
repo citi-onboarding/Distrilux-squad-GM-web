@@ -1,4 +1,4 @@
-import { http, HttpResponse } from "msw";
+import { http, HttpResponse, type JsonBodyType } from "msw";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -12,9 +12,13 @@ import { server } from "@/shared/testing/msw/server";
 import { fetchCustomerProfile, fetchCustomers } from "../api/customers-api";
 
 const API_BASE_URL = "http://localhost:3001";
-const client = createApiClient({ baseUrl: API_BASE_URL });
+// Built per test: the client keeps the `fetch` it sees when created, and MSW
+// only replaces `fetch` once the server starts listening.
+function newClient() {
+  return createApiClient({ baseUrl: API_BASE_URL });
+}
 
-function captureRequests(path: string, body: unknown) {
+function captureRequests(path: string, body: JsonBodyType) {
   const urls: URL[] = [];
   server.use(
     http.get(`${API_BASE_URL}${path}`, ({ request }) => {
@@ -29,7 +33,10 @@ describe("customers API", () => {
   it("sends the search text and the page", async () => {
     const urls = captureRequests("/api/v1/customers", customerListBody());
 
-    const page = await fetchCustomers(client, { busca: "atacado", pagina: 2 });
+    const page = await fetchCustomers(newClient(), {
+      busca: "atacado",
+      pagina: 2,
+    });
 
     expect(urls[0]?.searchParams.get("q")).toBe("atacado");
     expect(urls[0]?.searchParams.get("page")).toBe("2");
@@ -40,7 +47,7 @@ describe("customers API", () => {
   it("sends no q when there is no search text", async () => {
     const urls = captureRequests("/api/v1/customers", customerListBody());
 
-    await fetchCustomers(client, { busca: "", pagina: 1 });
+    await fetchCustomers(newClient(), { busca: "", pagina: 1 });
 
     expect(urls[0]?.searchParams.has("q")).toBe(false);
     expect(urls[0]?.searchParams.get("page")).toBe("1");
@@ -49,7 +56,7 @@ describe("customers API", () => {
   it("encodes the customer code in the path", async () => {
     const urls = captureRequests("/api/v1/customers/*", ACTIVE_PROFILE);
 
-    const profile = await fetchCustomerProfile(client, "C 01/2");
+    const profile = await fetchCustomerProfile(newClient(), "C 01/2");
 
     expect(urls[0]?.pathname).toBe("/api/v1/customers/C%2001%2F2");
     expect(profile.credit.availableCents).toBe(3430000);
@@ -61,9 +68,9 @@ describe("customers API", () => {
       credit: { ...ACTIVE_PROFILE.credit, limitCents: 50000.5 },
     });
 
-    await expect(fetchCustomerProfile(client, "C0001")).rejects.toBeInstanceOf(
-      ApiContractError,
-    );
+    await expect(
+      fetchCustomerProfile(newClient(), "C0001"),
+    ).rejects.toBeInstanceOf(ApiContractError);
   });
 
   it("keeps the status of a refused profile", async () => {
@@ -76,7 +83,7 @@ describe("customers API", () => {
       ),
     );
 
-    const failure = fetchCustomerProfile(client, "C0009");
+    const failure = fetchCustomerProfile(newClient(), "C0009");
 
     await expect(failure).rejects.toBeInstanceOf(ApiError);
     await expect(failure).rejects.toMatchObject({ status: 403 });
