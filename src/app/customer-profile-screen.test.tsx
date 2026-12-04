@@ -1,0 +1,272 @@
+import { QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { describe, expect, it } from "vitest";
+
+import type { UserRole } from "@/features/auth/types/auth";
+import { createApiClient } from "@/shared/lib/api/create-client";
+import { createQueryClient } from "@/shared/lib/query/create-query-client";
+import { server } from "@/shared/testing/msw/server";
+
+import { ApiClientProvider } from "./api-client-provider";
+import { routes } from "./router";
+import {
+  ACTIVE_PROFILE,
+  BLOCKED_MESSAGE,
+  BLOCKED_PROFILE,
+  emptyCustomersHandler,
+} from "./testing/customer-fixtures";
+import {
+  API_BASE_URL,
+  FRESH_SYNC_STATUS,
+  TEST_USERS,
+} from "./testing/portal-fixtures";
+
+type ProfileAnswer = () => Response;
+
+function renderProfile(
+  role: UserRole,
+  path: string,
+  answer: ProfileAnswer = () => HttpResponse.json(ACTIVE_PROFILE),
+  syncStatus: object = FRESH_SYNC_STATUS,
+) {
+  const requests: URL[] = [];
+  server.use(
+    http.get(`${API_BASE_URL}/api/v1/auth/me`, () =>
+      HttpResponse.json({ user: TEST_USERS[role] }),
+    ),
+    http.get(`${API_BASE_URL}/api/v1/erp-sync/status`, () =>
+      HttpResponse.json(syncStatus),
+    ),
+    emptyCustomersHandler(),
+    http.get(`${API_BASE_URL}/api/v1/customers/:code`, ({ request }) => {
+      requests.push(new URL(request.url));
+      return answer();
+    }),
+  );
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <ApiClientProvider
+        client={createApiClient({
+          baseUrl: API_BASE_URL,
+          credentials: "include",
+        })}
+      >
+        <RouterProvider router={router} />
+      </ApiClientProvider>
+    </QueryClientProvider>,
+  );
+  return { router, requests };
+}
+
+function problem(status: number, detail: string) {
+  return () => HttpResponse.json({ status, detail }, { status });
+}
+
+async function findProfileHeading(name = ACTIVE_PROFILE.legalName) {
+  return screen.findByRole("heading", { level: 1, name });
+}
+
+function mainArea() {
+  return screen.getByRole("main");
+}
+
+describe("customer profile", () => {
+  it("identifies the customer with the time of the data", async () => {
+    const { requests } = renderProfile("VENDEDOR", "/clientes/C0001");
+
+    await findProfileHeading();
+    const main = mainArea();
+
+    expect(requests[0]?.pathname).toBe("/api/v1/customers/C0001");
+    expect(within(main).getByText("Ativo")).toBeInTheDocument();
+    expect(within(main).getByText("C0001")).toBeInTheDocument();
+    expect(within(main).getByText("12.345.678/0001-90")).toBeInTheDocument();
+    expect(within(main).getByText("Supermercado")).toBeInTheDocument();
+    expect(within(main).getByText("Recife/PE")).toBeInTheDocument();
+    expect(within(main).getByText("Patrícia Lins")).toBeInTheDocument();
+    expect(
+      within(main).getByText("Dados de 04/12/2026 18:49"),
+    ).toBeInTheDocument();
+    expect(
+      within(main).getByRole("link", { name: "Clientes" }),
+    ).toHaveAttribute("href", "/clientes");
+  });
+
+  it("says when the data was never synchronized", async () => {
+    renderProfile("GERENTE", "/clientes/C0001", () =>
+      HttpResponse.json({ ...ACTIVE_PROFILE, dataAsOf: null }),
+    );
+
+    await findProfileHeading();
+
+    expect(
+      screen.getByText("Dados ainda não sincronizados com o ERP."),
+    ).toBeInTheDocument();
+  });
+
+  it("breaks the credit down in reais", async () => {
+    renderProfile("FINANCEIRO", "/clientes/C0001");
+
+    await findProfileHeading();
+    const credit = screen.getByRole("region", { name: "Limite disponível" });
+
+    expect(within(credit).getByText("R$ 50.000,00")).toBeInTheDocument();
+    expect(within(credit).getByText("R$ 12.500,00")).toBeInTheDocument();
+    expect(within(credit).getByText("R$ 3.200,00")).toBeInTheDocument();
+    expect(within(credit).getByText("R$ 34.300,00")).toBeInTheDocument();
+  });
+
+  it("lists the overdue receivables", async () => {
+    renderProfile("VENDEDOR", "/clientes/C0001");
+
+    await findProfileHeading();
+    const table = screen.getByRole("table", { name: /títulos vencidos/i });
+    const row = within(table).getByRole("row", { name: /48211/ });
+
+    expect(within(row).getByText("2/3")).toBeInTheDocument();
+    expect(within(row).getByText("20/11/2026")).toBeInTheDocument();
+    expect(within(row).getByText("14")).toBeInTheDocument();
+    expect(within(row).getByText("R$ 3.200,00")).toBeInTheDocument();
+  });
+
+  it("says when there is no overdue receivable", async () => {
+    renderProfile("VENDEDOR", "/clientes/C0003", () =>
+      HttpResponse.json(BLOCKED_PROFILE),
+    );
+
+    await findProfileHeading(BLOCKED_PROFILE.legalName);
+
+    expect(screen.getByText("Nenhum título vencido.")).toBeInTheDocument();
+  });
+
+  it("shows the empty portal orders and the Sprint 3 blocks", async () => {
+    renderProfile("VENDEDOR", "/clientes/C0001");
+
+    await findProfileHeading();
+
+    expect(
+      screen.getByText("Nenhum pedido no portal ainda."),
+    ).toBeInTheDocument();
+    const risk = screen.getByRole("region", { name: "Risco de perda" });
+    const calls = screen.getByRole("region", { name: "Ligações" });
+    expect(within(risk).getByText("Chega na Sprint 3")).toBeInTheDocument();
+    expect(within(calls).getByText("Chega na Sprint 3")).toBeInTheDocument();
+  });
+
+  it("opens a new order for a customer that can order", async () => {
+    renderProfile("VENDEDOR", "/clientes/C0001");
+
+    await findProfileHeading();
+
+    expect(screen.getByRole("link", { name: "Novo pedido" })).toHaveAttribute(
+      "href",
+      "/pedidos/novo?cliente=C0001",
+    );
+  });
+
+  it("disables a new order with the reason from the API", async () => {
+    renderProfile("VENDEDOR", "/clientes/C0003", () =>
+      HttpResponse.json(BLOCKED_PROFILE),
+    );
+
+    await findProfileHeading(BLOCKED_PROFILE.legalName);
+    const button = screen.getByRole("button", { name: "Novo pedido" });
+
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription(BLOCKED_MESSAGE);
+    expect(screen.getByText(BLOCKED_MESSAGE)).toBeVisible();
+    expect(
+      screen.queryByRole("link", { name: "Novo pedido" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("refuses a customer of another portfolio", async () => {
+    renderProfile(
+      "VENDEDOR",
+      "/clientes/C0009",
+      problem(403, "Este registro é de outra carteira."),
+    );
+
+    expect(
+      await screen.findByText("Este registro é de outra carteira."),
+    ).toBeInTheDocument();
+    expect(
+      within(mainArea()).getByRole("link", { name: "Voltar para Clientes" }),
+    ).toHaveAttribute("href", "/clientes");
+    expect(
+      screen.queryByRole("button", { name: "Tentar novamente" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("says when the code is unknown", async () => {
+    renderProfile(
+      "GERENTE",
+      "/clientes/C9999",
+      problem(404, "Cliente não encontrado."),
+    );
+
+    expect(
+      await screen.findByText("Cliente não encontrado."),
+    ).toBeInTheDocument();
+    expect(
+      within(mainArea()).getByRole("link", { name: "Voltar para Clientes" }),
+    ).toHaveAttribute("href", "/clientes");
+  });
+
+  it("offers a retry when the profile fails", async () => {
+    const user = userEvent.setup();
+    let calls = 0;
+    renderProfile("VENDEDOR", "/clientes/C0001", () => {
+      calls += 1;
+      return calls === 1
+        ? HttpResponse.json({ status: 500 }, { status: 500 })
+        : HttpResponse.json(ACTIVE_PROFILE);
+    });
+
+    expect(
+      await screen.findByText("Não foi possível carregar este cliente."),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Tentar novamente" }));
+
+    await findProfileHeading();
+    expect(calls).toBe(2);
+  });
+
+  it("warns when the customer data is outdated", async () => {
+    renderProfile("VENDEDOR", "/clientes/C0001", undefined, {
+      ...FRESH_SYNC_STATUS,
+      resources: FRESH_SYNC_STATUS.resources.map((resource) =>
+        resource.resource === "receivables"
+          ? {
+              ...resource,
+              lastSuccessAt: "2026-11-30T12:00:00.000Z",
+              stale: true,
+            }
+          : resource,
+      ),
+      oldestSuccessAt: "2026-11-30T12:00:00.000Z",
+    });
+
+    await findProfileHeading();
+
+    expect(
+      screen.getByText(
+        "Os dados de títulos podem estar desatualizados. Última sincronização às 09:00.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("denies the profile to a role outside Clientes", async () => {
+    const { requests } = renderProfile("ADMINISTRADOR", "/clientes/C0001");
+
+    expect(
+      await screen.findByText("Você não tem acesso a esta página"),
+    ).toBeInTheDocument();
+    expect(requests).toHaveLength(0);
+  });
+});

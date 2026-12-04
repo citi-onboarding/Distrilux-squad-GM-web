@@ -1,0 +1,146 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+// Fictional data only.
+const MANAGER = {
+  id: "00000000-0000-4000-8000-000000000020",
+  nome: "Fernanda Cavalcanti",
+  email: "fernanda.cavalcanti@distrilux.dev",
+  papel: "GERENTE",
+  vendedorErp: null,
+};
+
+const CUSTOMERS = [
+  {
+    code: "C0001",
+    legalName: "Atacado Boa Vista Ltda",
+    cnpj: "12345678000190",
+    city: "Recife",
+    state: "PE",
+    sellerName: "Patrícia Lins",
+    status: "ATIVO",
+    availableCents: 3430000,
+  },
+  {
+    code: "C0003",
+    legalName: "Mercadinho Sol Nascente Ltda",
+    cnpj: "98765432000110",
+    city: "Olinda",
+    state: "PE",
+    sellerName: "Patrícia Lins",
+    status: "BLOQUEADO",
+    availableCents: null,
+  },
+];
+
+const BLOCKED_PROFILE = {
+  code: "C0003",
+  legalName: "Mercadinho Sol Nascente Ltda",
+  cnpj: "98765432000110",
+  city: "Olinda",
+  state: "PE",
+  segment: "Supermercado",
+  sellerName: "Patrícia Lins",
+  status: "BLOQUEADO",
+  credit: {
+    limitCents: 5000000,
+    openCents: 1250000,
+    overdueCents: 320000,
+    availableCents: 3430000,
+    canOrder: false,
+    orderBlock: {
+      reason: "customer-blocked",
+      message:
+        "Cliente bloqueado no ERP. Novos pedidos ficam indisponíveis até o financeiro liberar o cadastro.",
+    },
+  },
+  overdueReceivables: [
+    {
+      number: 48211,
+      installment: "2/3",
+      dueOn: "2026-11-20",
+      daysOverdue: 14,
+      amountCents: 320000,
+    },
+  ],
+  portalOrders: [],
+  dataAsOf: "2026-12-04T21:49:00.000Z",
+};
+
+async function mockApi(page: Page) {
+  await page.route("**/api/v1/auth/me", (route) =>
+    route.fulfill({ status: 200, json: { user: MANAGER } }),
+  );
+  await page.route("**/api/v1/erp-sync/status", (route) =>
+    route.fulfill({
+      status: 200,
+      json: {
+        resources: ["customers", "products", "receivables"].map((resource) => ({
+          resource,
+          lastSuccessAt: "2026-11-30T14:50:00.000Z",
+          stale: false,
+        })),
+        oldestSuccessAt: "2026-11-30T14:50:00.000Z",
+        lastRun: null,
+        erpUnavailable: false,
+      },
+    }),
+  );
+  await page.route("**/api/v1/customers?*", (route) =>
+    route.fulfill({
+      status: 200,
+      json: { customers: CUSTOMERS, total: 2, page: 1, pageSize: 50 },
+    }),
+  );
+  await page.route("**/api/v1/customers/C0003", (route) =>
+    route.fulfill({ status: 200, json: BLOCKED_PROFILE }),
+  );
+}
+
+async function expectNoAccessibilityViolations(page: Page) {
+  const accessibility = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(accessibility.violations).toEqual([]);
+}
+
+async function expectNoHorizontalOverflow(page: Page) {
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth >
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(false);
+}
+
+for (const viewport of [
+  { name: "desktop", width: 1280, height: 800 },
+  { name: "390px", width: 390, height: 844 },
+]) {
+  test(`searches customers and opens a profile at ${viewport.name} without WCAG 2.1 A/AA violations`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await mockApi(page);
+
+    await page.goto("/clientes");
+    await expect(
+      page.getByRole("table", { name: /clientes/i }).getByText("C0003"),
+    ).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+    await expectNoHorizontalOverflow(page);
+
+    await page.getByRole("link", { name: "C0003" }).click();
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Mercadinho Sol Nascente Ltda",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Novo pedido" }),
+    ).toBeDisabled();
+    await expectNoAccessibilityViolations(page);
+    await expectNoHorizontalOverflow(page);
+  });
+}

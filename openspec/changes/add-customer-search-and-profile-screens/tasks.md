@@ -5,10 +5,10 @@
 
 ## 2. Red
 
-- [ ] 2.1 Developer writes unit tests for the response schemas and the API functions (path, query, encoded code, integer cents)
-- [ ] 2.2 Developer writes screen tests for the search: list per role (Vendedor column), search by Enter and Buscar kept in the address, pages, empty results, loading, error with retry, row opens the profile
-- [ ] 2.3 Developer writes screen tests for the profile: identification and status, credit breakdown, overdue receivables and their empty state, portal orders empty, data time and never synchronized, Sprint 3 blocks, Novo pedido enabled and disabled with the reason, another portfolio, unknown code, error with retry, outdated-data warning
-- [ ] 2.4 Developer adds a Playwright test with axe for the search and the profile at desktop and `390 px`
+- [x] 2.1 Developer writes unit tests for the response schemas and the API functions (path, query, encoded code, integer cents)
+- [x] 2.2 Developer writes screen tests for the search: list per role (Vendedor column), search by Enter and Buscar kept in the address, pages, empty results, loading, error with retry, row opens the profile
+- [x] 2.3 Developer writes screen tests for the profile: identification and status, credit breakdown, overdue receivables and their empty state, portal orders empty, data time and never synchronized, Sprint 3 blocks, Novo pedido enabled and disabled with the reason, another portfolio, unknown code, error with retry, outdated-data warning
+- [x] 2.4 Developer adds a Playwright test with axe for the search and the profile at desktop and `390 px`
 - [ ] 2.5 Run the new tests and confirm they fail for the expected reason
 
 ## 3. Green
