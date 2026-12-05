@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 
 import { formatBrl } from "@/shared/lib/format-money";
 import { Badge } from "@/shared/ui/badge";
@@ -7,6 +7,7 @@ import { DataTable } from "@/shared/ui/data-table";
 
 import type { DraftItem } from "../api/orders-schemas";
 import { parseWholeQuantity } from "../lib/order-format";
+import { QuantityField } from "./quantity-field";
 
 function QuantityCell({
   item,
@@ -19,8 +20,6 @@ function QuantityCell({
 }) {
   const [text, setText] = useState(String(item.quantity));
   const [invalid, setInvalid] = useState(false);
-  const fieldId = useId();
-  const errorId = useId();
   // Enter and then leaving the field must not send the same value twice.
   const committed = useRef(item.quantity);
 
@@ -46,27 +45,16 @@ function QuantityCell({
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <label htmlFor={fieldId} className="sr-only">
-        Quantidade de {item.description} no pedido
-      </label>
-      <input
-        id={fieldId}
-        type="text"
-        inputMode="numeric"
+      <QuantityField
+        label={`Quantidade de ${item.description} no pedido`}
         value={text}
+        onChange={setText}
+        invalid={invalid}
         disabled={disabled}
-        onChange={(event) => setText(event.target.value)}
+        compact
         onBlur={commit}
         onKeyDown={handleKeyDown}
-        aria-invalid={invalid || undefined}
-        aria-describedby={invalid ? errorId : undefined}
-        className="ds-input text-ink border-border-strong bg-surface-input min-h-9 w-20 rounded-md border px-2 text-right text-sm tabular-nums"
       />
-      {invalid ? (
-        <p id={errorId} className="text-danger text-xs font-medium">
-          Use número inteiro maior que zero.
-        </p>
-      ) : null}
     </div>
   );
 }

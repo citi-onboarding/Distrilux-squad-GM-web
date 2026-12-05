@@ -12,6 +12,7 @@ import type { Draft } from "@/features/orders/api/orders-schemas";
 import { DraftItemsTable } from "@/features/orders/components/draft-items-table";
 import { DraftSummary } from "@/features/orders/components/draft-summary";
 import { ProductResults } from "@/features/orders/components/product-results";
+import { refusalDetail } from "@/features/orders/lib/api-refusal";
 import { formatSavedTime } from "@/features/orders/lib/order-format";
 import { ApiError } from "@/shared/lib/api/errors";
 import { Banner } from "@/shared/ui/banner";
@@ -29,21 +30,6 @@ const LINK_CLASSES = "text-brand hover:text-brand-light font-semibold";
 
 function profilePath(code: string): string {
   return `/clientes/${encodeURIComponent(code)}`;
-}
-
-/** The Portuguese message of a refusal (`detail` of the Problem Details), if any. */
-function refusalDetail(error: unknown): string | null {
-  if (!(error instanceof ApiError)) return null;
-  const body = error.body;
-  if (
-    typeof body === "object" &&
-    body !== null &&
-    "detail" in body &&
-    typeof body.detail === "string"
-  ) {
-    return body.detail;
-  }
-  return null;
 }
 
 function useDebounced(value: string, delayMs: number): string {

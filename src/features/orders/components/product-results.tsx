@@ -6,10 +6,8 @@ import { Button } from "@/shared/ui/button";
 import type { AddItemBody } from "../api/orders-api";
 import type { Product } from "../api/orders-schemas";
 import { parseWholeQuantity } from "../lib/order-format";
+import { QuantityField } from "./quantity-field";
 
-const INPUT_CLASSES =
-  "ds-input text-ink border-border-strong bg-surface-input min-h-10 w-24 rounded-md border px-3 text-sm tabular-nums";
-const INVALID_QUANTITY = "Use número inteiro maior que zero.";
 const MAX_METERS = 999_999;
 
 type Mode = "rolls" | "meters";
@@ -27,7 +25,6 @@ function ProductResult({
   const [mode, setMode] = useState<Mode>("rolls");
   const [invalid, setInvalid] = useState(false);
   const fieldId = useId();
-  const errorId = useId();
   const soldInRolls = product.metersPerRoll !== null;
   const inMeters = soldInRolls && mode === "meters";
 
@@ -84,31 +81,15 @@ function ProductResult({
             ))}
           </fieldset>
         ) : null}
-        <label htmlFor={fieldId} className="sr-only">
-          {inMeters ? "Metros de " : "Quantidade de "}
-          {product.description}
-        </label>
-        <input
-          id={fieldId}
-          type="text"
-          inputMode="numeric"
+        <QuantityField
+          label={`${inMeters ? "Metros de" : "Quantidade de"} ${product.description}`}
           value={text}
-          onChange={(event) => setText(event.target.value)}
-          aria-invalid={invalid || undefined}
-          aria-describedby={invalid ? errorId : undefined}
-          className={INPUT_CLASSES}
+          onChange={setText}
+          invalid={invalid}
         />
         <Button type="submit" variant="primary" size="sm" disabled={disabled}>
           Adicionar
         </Button>
-        {invalid ? (
-          <p
-            id={errorId}
-            className="text-danger w-full text-[13px] font-medium"
-          >
-            {INVALID_QUANTITY}
-          </p>
-        ) : null}
       </form>
     </li>
   );
