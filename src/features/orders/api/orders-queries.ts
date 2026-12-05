@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import {
   queryOptions,
   useMutation,
@@ -87,4 +88,40 @@ export function useDraftChangeMutation(client: ApiClient, draft: Draft) {
       );
     },
   });
+}
+
+/**
+ * Sends one change at a time: another change while one is saving is not sent
+ * ("busy"). `whenSaved` answers the outcome of the change being saved, if any,
+ * so leaving can wait for it.
+ */
+export function useDraftChanges(client: ApiClient, draft: Draft) {
+  const mutation = useDraftChangeMutation(client, draft);
+  const saving = useRef<Promise<ChangeOutcome> | null>(null);
+
+  function send(change: DraftChange): Promise<ChangeOutcome> {
+    if (saving.current !== null) return Promise.resolve("busy");
+    const outcome = mutation
+      .mutateAsync(change)
+      .then(
+        (): ChangeOutcome => "saved",
+        (): ChangeOutcome => "failed",
+      )
+      .finally(() => {
+        saving.current = null;
+      });
+    saving.current = outcome;
+    return outcome;
+  }
+
+  function whenSaved(): Promise<ChangeOutcome | null> {
+    return saving.current ?? Promise.resolve(null);
+  }
+
+  return {
+    send,
+    whenSaved,
+    isPending: mutation.isPending,
+    error: mutation.isError ? mutation.error : null,
+  };
 }

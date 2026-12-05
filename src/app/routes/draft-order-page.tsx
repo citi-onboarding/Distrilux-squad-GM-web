@@ -1,12 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import type { AddItemBody } from "@/features/orders/api/orders-api";
 import {
-  type ChangeOutcome,
-  type DraftChange,
   MIN_PRODUCT_SEARCH_LENGTH,
-  useDraftChangeMutation,
+  useDraftChanges,
   useDraftQuery,
   useProductSearchQuery,
 } from "@/features/orders/api/orders-queries";
@@ -86,33 +84,17 @@ function ProductSearch({
 function DraftEditor({ draft }: { draft: Draft }) {
   const apiClient = useApiClient();
   const navigate = useNavigate();
-  const change = useDraftChangeMutation(apiClient, draft);
-  // One change at a time; leaving waits for it.
-  const saving = useRef<Promise<ChangeOutcome> | null>(null);
-  const refusal = change.isError
-    ? (refusalDetail(change.error) ?? "Não foi possível salvar a alteração.")
-    : null;
+  const changes = useDraftChanges(apiClient, draft);
+  const refusal =
+    changes.error === null
+      ? null
+      : (refusalDetail(changes.error) ??
+        "Não foi possível salvar a alteração.");
   const full = draft.itemCount >= draft.maxItems;
-
-  function send(next: DraftChange): Promise<ChangeOutcome> {
-    if (saving.current !== null) return Promise.resolve("busy");
-    const outcome = change
-      .mutateAsync(next)
-      .then(
-        (): ChangeOutcome => "saved",
-        (): ChangeOutcome => "failed",
-      )
-      .finally(() => {
-        saving.current = null;
-      });
-    saving.current = outcome;
-    return outcome;
-  }
 
   // A quantity left for this button is saved first; if it fails, the screen stays.
   async function saveAndLeave() {
-    const pending = saving.current;
-    if (pending !== null && (await pending) === "failed") return;
+    if ((await changes.whenSaved()) === "failed") return;
     void navigate(profilePath(draft.customer.code));
   }
 
@@ -123,7 +105,7 @@ function DraftEditor({ draft }: { draft: Draft }) {
         backTo={profilePath(draft.customer.code)}
         title={`Novo pedido · ${draft.customer.legalName}`}
         subtitle={
-          change.isPending
+          changes.isPending
             ? "Salvando..."
             : `Rascunho #${String(draft.id)} salvo automaticamente às ${formatSavedTime(draft.savedAt)}`
         }
@@ -150,8 +132,8 @@ function DraftEditor({ draft }: { draft: Draft }) {
               ) : null}
               {refusal ? <Banner tone="danger">{refusal}</Banner> : null}
               <ProductSearch
-                busy={change.isPending}
-                onAdd={(body) => void send({ kind: "add", body })}
+                busy={changes.isPending}
+                onAdd={(body) => void changes.send({ kind: "add", body })}
               />
             </div>
           </Card>
@@ -162,12 +144,12 @@ function DraftEditor({ draft }: { draft: Draft }) {
           >
             <DraftItemsTable
               items={draft.items}
-              busy={change.isPending}
+              busy={changes.isPending}
               onChangeQuantity={(productCode, quantity) =>
-                send({ kind: "change", productCode, quantity })
+                changes.send({ kind: "change", productCode, quantity })
               }
               onRemove={(productCode) =>
-                void send({ kind: "remove", productCode })
+                void changes.send({ kind: "remove", productCode })
               }
             />
           </Card>
