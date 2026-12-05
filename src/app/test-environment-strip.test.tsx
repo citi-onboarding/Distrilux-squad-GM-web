@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AuthenticatedUser } from "@/features/auth/types/auth";
 import { server } from "@/shared/testing/msw/server";
 
+import { emptyCustomersHandler } from "./testing/customer-fixtures";
 import {
   API_BASE_URL,
   freshSyncStatusHandler,
@@ -30,6 +31,8 @@ function mockSession(user: AuthenticatedUser | null) {
           ),
     ),
     freshSyncStatusHandler(),
+    // Signed-in sellers land on Clientes, which searches customers.
+    emptyCustomersHandler(),
     http.get(`${API_BASE_URL}/api/v1/erp-sync/runs`, () =>
       HttpResponse.json({ runs: [] }),
     ),
