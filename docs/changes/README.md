@@ -36,6 +36,7 @@ to date as the change evolves.
 | [adopt-design-system](adopt-design-system.md)                                 | Adopt DistriLux design system and rebuild the customer profile prototype        | shipped     | [ADR-0001](../adr/0001-design-system.md)                                                                                       |
 | [show-erp-sync-status](show-erp-sync-status.md)                               | Real ERP sync state, outdated-data warnings, and Synchronization screen         | shipped     | —                                                                                                                              |
 | [complete-portal-shell](complete-portal-shell.md)                             | Return to the requested screen and Sprint 3 areas (S2-05)                       | in-progress | —                                                                                                                              |
+| [show-test-environment-and-date](show-test-environment-and-date.md)           | Test environment strip and today's date in the top bar (S2-01)                  | in-progress | —                                                                                                                              |
 | [standalone-repository-split](standalone-repository-split.md)                 | Standalone repository split                                                     | shipped     | [ADR-0005](https://github.com/citi-onboarding/Distrilux-squad-GM-api/blob/develop/docs/adr/0005-one-repository-per-project.md) |
 
 <!--

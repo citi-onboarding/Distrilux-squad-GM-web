@@ -17,8 +17,8 @@
 
 ## 4. Consolidation
 
-- [ ] 4.1 Document `VITE_APP_ENVIRONMENT` in `.env.example`
-- [ ] 4.2 Reverse proofs: break each rule on purpose, one at a time, and confirm the target test fails
-- [ ] 4.3 Run `pnpm format:check`, `pnpm verify`, `pnpm build`, `pnpm test:e2e`, and `pnpm test:coverage`
-- [ ] 4.4 Write `docs/changes/show-test-environment-and-date.md`, evaluate the ADR (none expected), and update the changes index
-- [ ] 4.5 Review the branch and prepare the pull request text
+- [x] 4.1 Document `VITE_APP_ENVIRONMENT` in `.env.example`
+- [x] 4.2 Reverse proofs: break each rule on purpose, one at a time, and confirm the target test fails
+- [x] 4.3 Run `pnpm format:check`, `pnpm verify`, `pnpm build`, `pnpm test:e2e`, and `pnpm test:coverage`
+- [x] 4.4 Write `docs/changes/show-test-environment-and-date.md`, evaluate the ADR (none expected), and update the changes index
+- [x] 4.5 Review the branch and prepare the pull request text

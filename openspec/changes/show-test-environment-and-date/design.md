@@ -40,12 +40,13 @@ A function in `src/shared/lib/datetime.ts` formats a given instant as the Recife
 - `env` tests: default, accepted values, rejected value.
 - Strip: shown for `test`, absent for `development` and `production`, and present on `/entrar` and on a signed-in screen when the app runs with `test`.
 - Date: fake clock with `vi.setSystemTime` for today, the Recife date near midnight UTC, and the new day after midnight on the next draw.
+- Every machine runs the tests in UTC (`test.env.TZ` in `vite.config.ts`), like CI. A developer machine in -03:00 would otherwise hide a date that ignores America/Recife.
 
 ## Risks / Trade-offs
 
 - [A tab left open across midnight keeps the old date until the next draw] → accepted; any navigation or reload fixes it.
 - [`VITE_APP_ENVIRONMENT` set on the wrong Vercel project] → the strip appears in production or disappears from test. Mitigation: the deploy pull request documents the variable per project in the README.
-- [The strip takes vertical space on small screens] → one short line; the 390 px layout is checked in the tests.
+- [The strip takes vertical space on small screens] → one short sentence (two lines at 390 px), checked by hand on a `test` build: no horizontal scroll.
 
 ## Migration Plan
 
