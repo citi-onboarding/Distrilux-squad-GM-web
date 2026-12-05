@@ -138,3 +138,29 @@ for (const viewport of [
     expect(overflow).toBe(false);
   });
 }
+
+for (const width of [1100, 1280]) {
+  test(`keeps the order columns apart at ${String(width)}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await mockApi(page);
+
+    await page.goto("/pedidos/novo?cliente=C0004");
+    const items = page.getByRole("region", { name: "Itens do pedido (2/50)" });
+    const adding = page.getByRole("region", { name: "Adicionar produto" });
+    const summary = page.getByRole("region", { name: "Resumo do pedido" });
+    await expect(items).toBeVisible();
+
+    const right = await summary.boundingBox();
+    expect(right).not.toBeNull();
+    for (const card of [items, adding]) {
+      const left = await card.boundingBox();
+      expect(left).not.toBeNull();
+      // The items table scrolls inside its card instead of running under the summary.
+      expect((left?.x ?? 0) + (left?.width ?? 0)).toBeLessThanOrEqual(
+        (right?.x ?? 0) + 1,
+      );
+    }
+  });
+}
