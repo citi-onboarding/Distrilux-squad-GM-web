@@ -2,12 +2,12 @@
 
 ### Requirement: Customer search screen
 
-`/clientes` SHALL show the customer search for `VENDEDOR`, `GERENTE`, and `FINANCEIRO`, reading `GET /api/v1/customers`. It SHALL have one labelled field with the placeholder `"Buscar por nome, código ou CNPJ (com ou sem pontuação)"` and a **Buscar** button; the search SHALL run when the user presses Enter or **Buscar**, not while typing, and the search text and page SHALL be kept in the address as `busca` and `pagina`. The results table SHALL show Código, Razão social, CNPJ formatted as `00.000.000/0000-00`, Cidade/UF, Status in text, and Limite disponível in reais; the Vendedor column SHALL be shown to `GERENTE` and `FINANCEIRO` and hidden from `VENDEDOR`. A `VENDEDOR` SHALL read `"Mostrando só a sua carteira."`; the other roles SHALL read `"Clientes de todas as carteiras."`. Each customer SHALL open its profile at `/clientes/<code>`.
+`/clientes` SHALL show the customer search for `VENDEDOR`, `GERENTE`, and `FINANCEIRO`, reading `GET /api/v1/customers`. It SHALL have one labelled field with the placeholder `"Buscar por nome, código ou CNPJ (com ou sem pontuação)"` and a **Buscar** button; the search SHALL run when the user presses Enter or **Buscar**, not while typing, and the search text and page SHALL be kept in the address as `busca` and `pagina`. The search text SHALL hold at most 100 characters, the limit the API accepts, both when typed and when read from the address. The results table SHALL show Código, Razão social, CNPJ formatted as `00.000.000/0000-00`, Cidade/UF, Status in text, and Limite disponível in reais; the Vendedor column SHALL be shown to `GERENTE` and `FINANCEIRO` and hidden from `VENDEDOR`. A `VENDEDOR` SHALL read `"Mostrando só a sua carteira."`; the other roles SHALL read `"Clientes de todas as carteiras."`. Each customer SHALL open its profile at `/clientes/<code>`.
 
 #### Scenario: Seller sees their portfolio
 
 - **WHEN** an authenticated `VENDEDOR` opens `/clientes`
-- **THEN** the screen reads "Mostrando só a sua carteira.", lists the customers returned by the API with code, legal name, formatted CNPJ, city/state, status, and available credit in reais, and shows no Vendedor column
+- **THEN** the screen reads "Mostrando só a sua carteira.", shows the search field with the placeholder "Buscar por nome, código ou CNPJ (com ou sem pontuação)", lists the customers returned by the API with code, legal name, formatted CNPJ, city/state, status, and available credit in reais, and shows no Vendedor column
 
 #### Scenario: Manager sees every portfolio
 
@@ -18,6 +18,11 @@
 
 - **WHEN** the user types `"12.345.678/0001-90"` and presses Enter, or types `"atacado"` and presses **Buscar**
 - **THEN** the screen requests `GET /api/v1/customers?q=<text>&page=1`, the address carries `busca=<text>`, and no request is sent while typing
+
+#### Scenario: Search text limited to 100 characters
+
+- **WHEN** the user types 120 characters in the field and presses Enter, or opens `/clientes` with a `busca` of 120 characters
+- **THEN** the field holds the first 100 characters and the screen requests the search with those 100 characters
 
 #### Scenario: Search kept after reload and back
 
@@ -133,6 +138,11 @@ The profile SHALL show `"Este registro é de outra carteira."` when the API answ
 
 - **WHEN** `GET /api/v1/customers/C0003` fails with a server error
 - **THEN** the screen shows "Não foi possível carregar este cliente." and **Tentar novamente** repeats the request
+
+#### Scenario: Profile loading
+
+- **WHEN** `GET /api/v1/customers/C0003` has not answered yet
+- **THEN** the screen shows "Carregando cliente..."
 
 ### Requirement: Accessible customer screens
 

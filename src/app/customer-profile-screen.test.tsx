@@ -1,7 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
@@ -24,7 +24,7 @@ import {
   TEST_USERS,
 } from "./testing/portal-fixtures";
 
-type ProfileAnswer = () => Response;
+type ProfileAnswer = () => Response | Promise<Response>;
 
 function renderProfile(
   role: UserRole,
@@ -235,6 +235,17 @@ describe("customer profile", () => {
 
     await findProfileHeading();
     expect(calls).toBe(2);
+  });
+
+  it("shows a loading state while the profile loads", async () => {
+    renderProfile("VENDEDOR", "/clientes/C0001", async () => {
+      await delay("infinite");
+      return HttpResponse.json(ACTIVE_PROFILE);
+    });
+
+    expect(
+      await screen.findByText("Carregando cliente..."),
+    ).toBeInTheDocument();
   });
 
   it("warns when the customer data is outdated", async () => {

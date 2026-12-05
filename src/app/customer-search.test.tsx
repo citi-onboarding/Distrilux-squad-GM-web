@@ -77,6 +77,10 @@ describe("customer search", () => {
     expect(
       screen.getByText("Mostrando só a sua carteira."),
     ).toBeInTheDocument();
+    expect(searchField()).toHaveAttribute(
+      "placeholder",
+      "Buscar por nome, código ou CNPJ (com ou sem pontuação)",
+    );
     expect(
       within(table).queryByRole("columnheader", { name: "Vendedor" }),
     ).not.toBeInTheDocument();
@@ -149,6 +153,30 @@ describe("customer search", () => {
     await waitFor(() =>
       expect(requests.at(-1)?.searchParams.get("q")).toBe("atacado"),
     );
+  });
+
+  it("keeps at most 100 typed characters, the API limit", async () => {
+    const user = userEvent.setup();
+    const { requests } = renderSearch("VENDEDOR", "/clientes");
+    await findResults();
+
+    await user.type(searchField(), `${"a".repeat(120)}{Enter}`);
+
+    expect(searchField()).toHaveValue("a".repeat(100));
+    await waitFor(() =>
+      expect(requests.at(-1)?.searchParams.get("q")).toBe("a".repeat(100)),
+    );
+  });
+
+  it("cuts a longer search from the address to 100 characters", async () => {
+    const { requests } = renderSearch(
+      "VENDEDOR",
+      `/clientes?busca=${"b".repeat(120)}`,
+    );
+    await findResults();
+
+    expect(searchField()).toHaveValue("b".repeat(100));
+    expect(requests[0]?.searchParams.get("q")).toBe("b".repeat(100));
   });
 
   it("restores the search and the page from the address", async () => {
