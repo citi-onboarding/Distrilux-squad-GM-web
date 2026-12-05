@@ -190,7 +190,7 @@ Every change SHALL be saved by the API at once; the screen SHALL show `"Salvando
 
 ### Requirement: Accessible order screen
 
-The order screen SHALL have no automated accessibility violations at desktop width and at `390 px`, without horizontal scroll of the page; every field SHALL be labelled and the items table SHALL have a caption. While a change is being saved, the fields and buttons of the screen SHALL keep the keyboard focus (marked as unavailable, not disabled) and SHALL send nothing, and the keyboard focus SHALL stay on a quantity field of the table after its new quantity is saved.
+The order screen SHALL have no automated accessibility violations at desktop width and at `390 px`, without horizontal scroll of the page; every field SHALL be labelled and the items table SHALL have a caption. While a change is being saved, the quantity fields and the **Adicionar** and **Remover** buttons SHALL keep the keyboard focus (marked as unavailable, not disabled) and SHALL send nothing, and the keyboard focus SHALL stay on a quantity field of the table after its new quantity is saved.
 
 #### Scenario: Automated accessibility scan
 

@@ -13,16 +13,19 @@ import {
 import { QuantityField } from "./quantity-field";
 
 const MAX_METERS = 999_999;
+const BUSY_BUTTON_CLASSES =
+  "aria-disabled:cursor-not-allowed aria-disabled:opacity-45";
 
 type Mode = "rolls" | "meters";
 
 function ProductResult({
   product,
-  disabled,
+  busy,
   onAdd,
 }: {
   product: Product;
-  disabled: boolean;
+  /** A change is being saved: Adicionar keeps the focus but sends nothing. */
+  busy: boolean;
   onAdd: (body: AddItemBody) => void;
 }) {
   const [text, setText] = useState("1");
@@ -46,6 +49,7 @@ function ProductResult({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const value = parseWholeQuantity(text, inMeters ? MAX_METERS : undefined);
     if (value === null) {
       setInvalid(true);
@@ -110,7 +114,13 @@ function ProductResult({
           highlighted={inMeters}
           hint={preview}
         />
-        <Button type="submit" variant="primary" size="sm" disabled={disabled}>
+        <Button
+          type="submit"
+          variant="primary"
+          size="sm"
+          aria-disabled={busy || undefined}
+          className={BUSY_BUTTON_CLASSES}
+        >
           Adicionar
         </Button>
       </form>
@@ -121,14 +131,14 @@ function ProductResult({
 export type ProductResultsProps = {
   products: readonly Product[];
   total: number;
-  disabled: boolean;
+  busy: boolean;
   onAdd: (body: AddItemBody) => void;
 };
 
 export function ProductResults({
   products,
   total,
-  disabled,
+  busy,
   onAdd,
 }: ProductResultsProps) {
   if (products.length === 0) {
@@ -141,7 +151,7 @@ export function ProductResults({
           <ProductResult
             key={product.code}
             product={product}
-            disabled={disabled}
+            busy={busy}
             onAdd={onAdd}
           />
         ))}

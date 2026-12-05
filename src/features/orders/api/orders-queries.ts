@@ -56,7 +56,10 @@ export function useProductSearchQuery(client: ApiClient, q: string) {
   });
 }
 
-type DraftChange =
+/** What happened to a change: saved, refused or failed, or not sent while another is saving. */
+export type ChangeOutcome = "saved" | "failed" | "busy";
+
+export type DraftChange =
   | { kind: "add"; body: AddItemBody }
   | { kind: "change"; productCode: string; quantity: number }
   | { kind: "remove"; productCode: string };

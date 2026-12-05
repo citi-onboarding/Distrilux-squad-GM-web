@@ -1,45 +1,52 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 
 import { formatBrl } from "@/shared/lib/format-money";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { DataTable } from "@/shared/ui/data-table";
 
+import type { ChangeOutcome } from "../api/orders-queries";
 import type { DraftItem } from "../api/orders-schemas";
 import { parseWholeQuantity, quantityUnitLabel } from "../lib/order-format";
 import { QuantityField } from "./quantity-field";
 
 function QuantityCell({
   item,
-  disabled,
+  busy,
   onChange,
 }: {
   item: DraftItem;
-  disabled: boolean;
-  onChange: (quantity: number) => void;
+  busy: boolean;
+  onChange: (quantity: number) => Promise<ChangeOutcome>;
 }) {
   const [text, setText] = useState(String(item.quantity));
   const [invalid, setInvalid] = useState(false);
-  // Enter and then leaving the field must not send the same value twice.
-  const committed = useRef(item.quantity);
+  // The field follows the saved quantity without being recreated, so it keeps the focus.
+  const [shownQuantity, setShownQuantity] = useState(item.quantity);
+  if (shownQuantity !== item.quantity) {
+    setShownQuantity(item.quantity);
+    setText(String(item.quantity));
+    setInvalid(false);
+  }
 
-  function commit() {
+  async function commit() {
     const value = parseWholeQuantity(text);
     if (value === null) {
       setInvalid(true);
       return;
     }
     setInvalid(false);
-    if (value !== committed.current) {
-      committed.current = value;
-      onChange(value);
-    }
+    // Enter and then leaving the field: the saved quantity already matches.
+    if (value === item.quantity) return;
+    const outcome = await onChange(value);
+    // A refused or failed save leaves the saved quantity, which the field shows again.
+    if (outcome === "failed") setText(String(item.quantity));
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Enter") {
       event.preventDefault();
-      commit();
+      void commit();
     }
   }
 
@@ -51,9 +58,9 @@ function QuantityCell({
         onChange={setText}
         invalid={invalid}
         unit={quantityUnitLabel(item.unit, item.metersPerRoll)}
-        disabled={disabled}
+        readOnly={busy}
         compact
-        onBlur={commit}
+        onBlur={() => void commit()}
         onKeyDown={handleKeyDown}
       />
     </div>
@@ -62,14 +69,18 @@ function QuantityCell({
 
 export type DraftItemsTableProps = {
   items: readonly DraftItem[];
-  disabled: boolean;
-  onChangeQuantity: (productCode: string, quantity: number) => void;
+  /** A change is being saved: fields and buttons keep the focus but send nothing. */
+  busy: boolean;
+  onChangeQuantity: (
+    productCode: string,
+    quantity: number,
+  ) => Promise<ChangeOutcome>;
   onRemove: (productCode: string) => void;
 };
 
 export function DraftItemsTable({
   items,
-  disabled,
+  busy,
   onChangeQuantity,
   onRemove,
 }: DraftItemsTableProps) {
@@ -111,12 +122,10 @@ export function DraftItemsTable({
           id: "quantity",
           header: "Qtd",
           align: "right",
-          // A new server quantity resets the field.
           render: (item) => (
             <QuantityCell
-              key={item.quantity}
               item={item}
-              disabled={disabled}
+              busy={busy}
               onChange={(quantity) =>
                 onChangeQuantity(item.productCode, quantity)
               }
@@ -138,9 +147,12 @@ export function DraftItemsTable({
             <Button
               variant="ghost"
               size="sm"
-              disabled={disabled}
+              aria-disabled={busy || undefined}
+              className="aria-disabled:cursor-not-allowed aria-disabled:opacity-45"
               aria-label={`Remover ${item.description}`}
-              onClick={() => onRemove(item.productCode)}
+              onClick={() => {
+                if (!busy) onRemove(item.productCode);
+              }}
             >
               Remover
             </Button>

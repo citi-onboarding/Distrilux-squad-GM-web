@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import type { AddItemBody } from "@/features/orders/api/orders-api";
 import {
+  type ChangeOutcome,
+  type DraftChange,
   MIN_PRODUCT_SEARCH_LENGTH,
   useDraftChangeMutation,
   useDraftQuery,
@@ -42,10 +44,10 @@ function useDebounced(value: string, delayMs: number): string {
 }
 
 function ProductSearch({
-  disabled,
+  busy,
   onAdd,
 }: {
-  disabled: boolean;
+  busy: boolean;
   onAdd: (body: AddItemBody) => void;
 }) {
   const apiClient = useApiClient();
@@ -71,7 +73,7 @@ function ProductSearch({
         <ProductResults
           products={searchQuery.data.products}
           total={searchQuery.data.total}
-          disabled={disabled}
+          busy={busy}
           onAdd={onAdd}
         />
       ) : (
@@ -85,10 +87,34 @@ function DraftEditor({ draft }: { draft: Draft }) {
   const apiClient = useApiClient();
   const navigate = useNavigate();
   const change = useDraftChangeMutation(apiClient, draft);
+  // One change at a time; leaving waits for it.
+  const saving = useRef<Promise<ChangeOutcome> | null>(null);
   const refusal = change.isError
     ? (refusalDetail(change.error) ?? "Não foi possível salvar a alteração.")
     : null;
   const full = draft.itemCount >= draft.maxItems;
+
+  function send(next: DraftChange): Promise<ChangeOutcome> {
+    if (saving.current !== null) return Promise.resolve("busy");
+    const outcome = change
+      .mutateAsync(next)
+      .then(
+        (): ChangeOutcome => "saved",
+        (): ChangeOutcome => "failed",
+      )
+      .finally(() => {
+        saving.current = null;
+      });
+    saving.current = outcome;
+    return outcome;
+  }
+
+  // A quantity left for this button is saved first; if it fails, the screen stays.
+  async function saveAndLeave() {
+    const pending = saving.current;
+    if (pending !== null && (await pending) === "failed") return;
+    void navigate(profilePath(draft.customer.code));
+  }
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
@@ -124,8 +150,8 @@ function DraftEditor({ draft }: { draft: Draft }) {
               ) : null}
               {refusal ? <Banner tone="danger">{refusal}</Banner> : null}
               <ProductSearch
-                disabled={change.isPending}
-                onAdd={(body) => change.mutate({ kind: "add", body })}
+                busy={change.isPending}
+                onAdd={(body) => void send({ kind: "add", body })}
               />
             </div>
           </Card>
@@ -136,12 +162,12 @@ function DraftEditor({ draft }: { draft: Draft }) {
           >
             <DraftItemsTable
               items={draft.items}
-              disabled={change.isPending}
+              busy={change.isPending}
               onChangeQuantity={(productCode, quantity) =>
-                change.mutate({ kind: "change", productCode, quantity })
+                send({ kind: "change", productCode, quantity })
               }
               onRemove={(productCode) =>
-                change.mutate({ kind: "remove", productCode })
+                void send({ kind: "remove", productCode })
               }
             />
           </Card>
@@ -151,9 +177,7 @@ function DraftEditor({ draft }: { draft: Draft }) {
           <DraftSummary
             draft={draft}
             actions={
-              <Button
-                onClick={() => void navigate(profilePath(draft.customer.code))}
-              >
+              <Button onClick={() => void saveAndLeave()}>
                 Salvar rascunho e sair
               </Button>
             }

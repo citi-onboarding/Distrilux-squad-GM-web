@@ -13,7 +13,8 @@ export type QuantityFieldProps = {
   highlighted?: boolean;
   /** Extra description read with the field, such as the conversion preview. */
   hint?: string | null;
-  disabled?: boolean;
+  /** While saving: keeps the keyboard focus, unlike a disabled field. */
+  readOnly?: boolean;
   compact?: boolean;
   onBlur?: () => void;
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
@@ -31,7 +32,7 @@ export function QuantityField({
   unit,
   highlighted = false,
   hint = null,
-  disabled = false,
+  readOnly = false,
   compact = false,
   onBlur,
   onKeyDown,
@@ -58,13 +59,13 @@ export function QuantityField({
           type="text"
           inputMode="numeric"
           value={value}
-          disabled={disabled}
+          readOnly={readOnly}
           onChange={(event) => onChange(event.target.value)}
           onBlur={onBlur}
           onKeyDown={onKeyDown}
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
-          className={`ds-input text-ink rounded-md border text-sm tabular-nums ${tone} ${
+          className={`ds-input text-ink rounded-md border text-sm tabular-nums read-only:opacity-60 ${tone} ${
             compact
               ? "min-h-9 w-28 pr-12 pl-2 text-right"
               : "min-h-10 w-32 pr-14 pl-3"

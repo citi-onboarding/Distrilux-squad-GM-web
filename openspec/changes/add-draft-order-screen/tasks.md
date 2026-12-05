@@ -38,6 +38,6 @@
 ## 7. Review fixes (impartial review before the PR)
 
 - [x] 7.1 Specify the focus kept while saving and after a quantity is saved, nothing sent twice, the quantity put back when saving fails, and leaving only after the change being saved is saved
-- [ ] 7.2 Developer writes the tests and confirms they fail
+- [x] 7.2 Developer writes the tests and confirms they fail
 - [ ] 7.3 Implement them and confirm the tests pass
 - [ ] 7.4 Rerun the gates and record the fixes in the change summary
