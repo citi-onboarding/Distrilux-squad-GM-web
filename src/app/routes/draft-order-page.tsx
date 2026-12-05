@@ -104,7 +104,8 @@ function DraftEditor({ draft }: { draft: Draft }) {
       />
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="grid min-w-0 gap-6">
+        {/* grid-cols-1 keeps each card within the column, so the items table scrolls inside it. */}
+        <div className="grid min-w-0 grid-cols-1 gap-6">
           <Card title="Adicionar produto" titleStyle="kicker">
             <div className="grid gap-3">
               {full ? (
