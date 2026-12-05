@@ -39,5 +39,5 @@
 
 - [x] 7.1 Specify the focus kept while saving and after a quantity is saved, nothing sent twice, the quantity put back when saving fails, and leaving only after the change being saved is saved
 - [x] 7.2 Developer writes the tests and confirms they fail
-- [ ] 7.3 Implement them and confirm the tests pass
-- [ ] 7.4 Rerun the gates and record the fixes in the change summary
+- [x] 7.3 Implement them and confirm the tests pass
+- [x] 7.4 Rerun the gates and record the fixes in the change summary
