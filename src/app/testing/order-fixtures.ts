@@ -1,0 +1,279 @@
+import { delay, http, HttpResponse } from "msw";
+
+import { API_BASE_URL } from "./portal-fixtures";
+
+/** Fictional catalog of the usability prototype; no real data. */
+export const CATALOG = [
+  {
+    code: "P00002",
+    description: "Cabo flexível 2,5mm² 750V",
+    unit: "RL",
+    listPriceCents: 29_900,
+    metersPerRoll: 100,
+    active: true,
+  },
+  {
+    code: "P00030",
+    description: "Fita LED 5m 12V",
+    unit: "RL",
+    listPriceCents: 7_900,
+    metersPerRoll: 5,
+    active: true,
+  },
+  {
+    code: "P00047",
+    description: "Tomada 2P+T 10A branca",
+    unit: "UN",
+    listPriceCents: 1_290,
+    metersPerRoll: null,
+    active: true,
+  },
+  {
+    code: "P00050",
+    description: "Interruptor paralelo",
+    unit: "UN",
+    listPriceCents: 1_550,
+    metersPerRoll: null,
+    active: true,
+  },
+] as const;
+
+type CatalogProduct =
+  | (typeof CATALOG)[number]
+  | {
+      code: string;
+      description: string;
+      unit: string;
+      listPriceCents: number;
+      metersPerRoll: number | null;
+      active: boolean;
+    };
+
+export const CUSTOMER = {
+  code: "C0004",
+  legalName: "Distribuidora Casa Forte EIRELI",
+};
+export const BLOCKED_MESSAGE =
+  "Cliente bloqueado no ERP. Novos pedidos ficam indisponíveis até o financeiro liberar o cadastro.";
+
+export interface FakeOrdersApiOptions {
+  /** Lines already in the draft when the screen opens. */
+  lines?: { productCode: string; quantity: number }[];
+  availableCents?: number;
+  catalog?: CatalogProduct[];
+  /** Answer for opening the draft instead of the fake draft (403, 404, 409, 500). */
+  openStatus?: number;
+  openDetail?: string;
+  /** How many openings fail with 500 before the draft opens. */
+  openFailures?: number;
+  /** Times of the last save, one per save; the first is the opening. */
+  savedTimes?: string[];
+  /** Delay of item changes, to see "Salvando...". */
+  changeDelayMs?: number;
+}
+
+export interface RecordedRequest {
+  method: string;
+  path: string;
+  search: URLSearchParams;
+  body: unknown;
+}
+
+/** A small stand-in for the pta-api draft routes: MSW only simulates HTTP. */
+export function createFakeOrdersApi({
+  lines = [],
+  availableCents = 22_257_568,
+  catalog = [...CATALOG],
+  openStatus,
+  openDetail,
+  openFailures = 0,
+  savedTimes = [
+    "2026-12-05T13:15:00.000Z",
+    "2026-12-05T13:20:00.000Z",
+    "2026-12-05T13:25:00.000Z",
+  ],
+  changeDelayMs = 0,
+}: FakeOrdersApiOptions = {}) {
+  const requests: RecordedRequest[] = [];
+  let draftLines = lines.map((line) => ({ ...line }));
+  let saves = 0;
+  let failuresLeft = openFailures;
+
+  function product(code: string) {
+    return catalog.find((p) => p.code === code);
+  }
+
+  function draft(conversion: object | null = null) {
+    const items = draftLines.map((line) => {
+      const p = product(line.productCode);
+      const unitPriceCents = p?.listPriceCents ?? 0;
+      return {
+        productCode: line.productCode,
+        description: p?.description ?? "Produto fora do catálogo",
+        unit: p?.unit ?? "",
+        unitPriceCents,
+        quantity: line.quantity,
+        subtotalCents: unitPriceCents * line.quantity,
+        metersPerRoll: p?.metersPerRoll ?? null,
+        active: p?.active ?? false,
+      };
+    });
+    const totalCents = items.reduce((sum, item) => sum + item.subtotalCents, 0);
+    const after = availableCents - totalCents;
+    return {
+      id: 1,
+      status: "RASCUNHO",
+      customer: CUSTOMER,
+      items,
+      itemCount: items.length,
+      maxItems: 50,
+      totalCents,
+      credit: {
+        availableCents,
+        availableAfterCents: after,
+        exceedsByCents: after < 0 ? -after : 0,
+        canOrder: true,
+        orderBlock: null,
+      },
+      savedAt: savedTimes[Math.min(saves, savedTimes.length - 1)],
+      conversion,
+    };
+  }
+
+  function problem(status: number, detail: string) {
+    return HttpResponse.json({ status, detail }, { status });
+  }
+
+  async function record(request: Request) {
+    const url = new URL(request.url);
+    const text =
+      request.method === "GET" || request.method === "DELETE"
+        ? ""
+        : await request.text();
+    requests.push({
+      method: request.method,
+      path: url.pathname,
+      search: url.searchParams,
+      body: text === "" ? undefined : (JSON.parse(text) as unknown),
+    });
+  }
+
+  const handlers = [
+    http.get(`${API_BASE_URL}/api/v1/products`, async ({ request }) => {
+      await record(request);
+      const q = (
+        new URL(request.url).searchParams.get("q") ?? ""
+      ).toLowerCase();
+      const found = catalog.filter(
+        (p) =>
+          p.active &&
+          (p.description.toLowerCase().includes(q) ||
+            p.code.toLowerCase().includes(q)),
+      );
+      return HttpResponse.json({
+        products: found.slice(0, 20).map(({ active: _active, ...p }) => p),
+        total: found.length,
+        page: 1,
+        pageSize: 20,
+      });
+    }),
+    http.post(`${API_BASE_URL}/api/v1/orders`, async ({ request }) => {
+      await record(request);
+      if (openStatus !== undefined)
+        return problem(openStatus, openDetail ?? "Falha.");
+      if (failuresLeft > 0) {
+        failuresLeft -= 1;
+        return problem(500, "Falha.");
+      }
+      return HttpResponse.json(draft(), {
+        status: lines.length > 0 ? 200 : 201,
+      });
+    }),
+    http.post(`${API_BASE_URL}/api/v1/orders/1/items`, async ({ request }) => {
+      await record(request);
+      await delay(changeDelayMs);
+      const body = requests.at(-1)?.body as {
+        productCode: string;
+        quantity?: number;
+        meters?: number;
+      };
+      const p = product(body.productCode);
+      if (!p?.active)
+        return problem(422, "Produto inativo ou fora do catálogo.");
+      let quantity = body.quantity ?? 0;
+      let conversion: object | null = null;
+      if (body.meters !== undefined) {
+        if (p.metersPerRoll === null)
+          return problem(422, "Este produto não é vendido em rolo.");
+        quantity = Math.ceil(body.meters / p.metersPerRoll);
+        const held = quantity * p.metersPerRoll;
+        conversion = {
+          productCode: p.code,
+          meters: body.meters,
+          rolls: quantity,
+          metersInRolls: held,
+          notice:
+            held === body.meters
+              ? `${String(body.meters)} m são ${String(quantity)} rolos.`
+              : `${String(body.meters)} m viram ${String(quantity)} rolos (${String(held)} m).`,
+        };
+      }
+      const existing = draftLines.find((line) => line.productCode === p.code);
+      if ((existing?.quantity ?? 0) + quantity > 9_999) {
+        return problem(422, "A quantidade de um item vai de 1 a 9.999.");
+      }
+      if (!existing && draftLines.length >= 50) {
+        return problem(422, "O pedido já tem 50 itens, o máximo permitido.");
+      }
+      draftLines = existing
+        ? draftLines.map((line) =>
+            line === existing
+              ? { ...line, quantity: line.quantity + quantity }
+              : line,
+          )
+        : [...draftLines, { productCode: p.code, quantity }];
+      saves += 1;
+      return HttpResponse.json(draft(conversion));
+    }),
+    http.patch(
+      `${API_BASE_URL}/api/v1/orders/1/items/:productCode`,
+      async ({ request, params }) => {
+        await record(request);
+        await delay(changeDelayMs);
+        const body = requests.at(-1)?.body as { quantity: number };
+        draftLines = draftLines.map((line) =>
+          line.productCode === params.productCode
+            ? { ...line, quantity: body.quantity }
+            : line,
+        );
+        saves += 1;
+        return HttpResponse.json(draft());
+      },
+    ),
+    http.delete(
+      `${API_BASE_URL}/api/v1/orders/1/items/:productCode`,
+      async ({ request, params }) => {
+        await record(request);
+        draftLines = draftLines.filter(
+          (line) => line.productCode !== params.productCode,
+        );
+        saves += 1;
+        return HttpResponse.json(draft());
+      },
+    ),
+  ];
+
+  return { handlers, requests };
+}
+
+/** Fifty products sold by unit, to fill a draft. */
+export function fiftyProducts(): CatalogProduct[] {
+  return Array.from({ length: 51 }, (_, index) => ({
+    code: `P2${String(index).padStart(4, "0")}`,
+    description: `Peça de teste ${String(index)}`,
+    unit: "UN",
+    listPriceCents: 100,
+    metersPerRoll: null,
+    active: true,
+  }));
+}

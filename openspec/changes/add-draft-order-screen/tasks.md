@@ -5,9 +5,9 @@
 
 ## 2. Red
 
-- [ ] 2.1 Developer writes unit tests for the order schemas and API functions (paths, bodies with quantity or meters, integer cents)
-- [ ] 2.2 Developer writes screen tests: opening (new, resumed, no customer, 403, 404, 409, failure with retry, finance denied), search (pause, 2 characters, results, nothing found, more than 20, failure), adding (quantity, meters with the notice, invalid quantity, refusal, 50 items, no meters choice for unit products), items (listed, change, invalid, remove, inactive), summary (within and above the credit, recalculated), saving (time updated, leave and come back)
-- [ ] 2.3 Developer adds a Playwright test with axe for the order screen at desktop and `390 px`, and updates the profile test where Novo pedido now opens a real screen
+- [x] 2.1 Developer writes unit tests for the order schemas and API functions (paths, bodies with quantity or meters, integer cents)
+- [x] 2.2 Developer writes screen tests: opening (new, resumed, no customer, 403, 404, 409, failure with retry, finance denied), search (pause, 2 characters, results, nothing found, more than 20, failure), adding (quantity, meters with the notice, invalid quantity, refusal, 50 items, no meters choice for unit products), items (listed, change, invalid, remove, inactive), summary (within and above the credit, recalculated), saving (time updated, leave and come back)
+- [x] 2.3 Developer adds a Playwright test with axe for the order screen at desktop and `390 px`, and updates the profile test where Novo pedido now opens a real screen
 - [ ] 2.4 Run the new tests and confirm they fail for the expected reason
 
 ## 3. Green
