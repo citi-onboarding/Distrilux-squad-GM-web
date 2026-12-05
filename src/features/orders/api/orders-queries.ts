@@ -1,0 +1,87 @@
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+
+import type { ApiClient } from "@/shared/lib/api/create-client";
+
+import {
+  addItem,
+  changeItem,
+  fetchProducts,
+  openDraft,
+  removeItem,
+  type AddItemBody,
+} from "./orders-api";
+import type { Draft } from "./orders-schemas";
+
+const PRODUCTS_STALE_MS = 60_000;
+/** Products are searched from this many characters on. */
+export const MIN_PRODUCT_SEARCH_LENGTH = 2;
+
+export const orderQueryKeys = {
+  all: ["orders"] as const,
+  draft: (customerCode: string) => ["orders", "draft", customerCode] as const,
+  products: (q: string) => ["orders", "products", q] as const,
+};
+
+// Opening is idempotent on the API (it resumes the open draft), so a query
+// fits; no retry and no refetch on focus, since every change returns the draft.
+export function draftQueryOptions(client: ApiClient, customerCode: string) {
+  return queryOptions({
+    queryKey: orderQueryKeys.draft(customerCode),
+    queryFn: ({ signal }) => openDraft(client, customerCode, signal),
+    retry: false,
+    refetchOnWindowFocus: false,
+    staleTime: Infinity,
+  });
+}
+
+export function useDraftQuery(client: ApiClient, customerCode: string | null) {
+  return useQuery({
+    ...draftQueryOptions(client, customerCode ?? ""),
+    enabled: customerCode !== null,
+  });
+}
+
+export function useProductSearchQuery(client: ApiClient, q: string) {
+  return useQuery({
+    queryKey: orderQueryKeys.products(q),
+    queryFn: ({ signal }) => fetchProducts(client, q, signal),
+    enabled: q.length >= MIN_PRODUCT_SEARCH_LENGTH,
+    staleTime: PRODUCTS_STALE_MS,
+    retry: false,
+  });
+}
+
+type DraftChange =
+  | { kind: "add"; body: AddItemBody }
+  | { kind: "change"; productCode: string; quantity: number }
+  | { kind: "remove"; productCode: string };
+
+/** Every change answers the whole draft, which replaces the cached one. */
+export function useDraftChangeMutation(client: ApiClient, draft: Draft) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (change: DraftChange) => {
+      switch (change.kind) {
+        case "add":
+          return addItem(client, draft.id, change.body);
+        case "change":
+          return changeItem(client, draft.id, change.productCode, {
+            quantity: change.quantity,
+          });
+        case "remove":
+          return removeItem(client, draft.id, change.productCode);
+      }
+    },
+    onSuccess: (updated) => {
+      queryClient.setQueryData(
+        orderQueryKeys.draft(updated.customer.code),
+        updated,
+      );
+    },
+  });
+}

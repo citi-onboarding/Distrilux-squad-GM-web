@@ -171,7 +171,13 @@ export function createFakeOrdersApi({
             p.code.toLowerCase().includes(q)),
       );
       return HttpResponse.json({
-        products: found.slice(0, 20).map(({ active: _active, ...p }) => p),
+        products: found.slice(0, 20).map((p) => ({
+          code: p.code,
+          description: p.description,
+          unit: p.unit,
+          listPriceCents: p.listPriceCents,
+          metersPerRoll: p.metersPerRoll,
+        })),
         total: found.length,
         page: 1,
         pageSize: 20,

@@ -305,7 +305,7 @@ describe("adding products", () => {
     expect(
       within(result).queryByRole("radio", { name: "Metros" }),
     ).not.toBeInTheDocument();
-    const quantity = within(result).getByRole("spinbutton", {
+    const quantity = within(result).getByRole("textbox", {
       name: "Quantidade de Tomada 2P+T 10A branca",
     });
     await user.clear(quantity);
@@ -329,7 +329,7 @@ describe("adding products", () => {
     const result = await findResult("P00002");
 
     await user.click(within(result).getByRole("radio", { name: "Metros" }));
-    const quantity = within(result).getByRole("spinbutton", {
+    const quantity = within(result).getByRole("textbox", {
       name: "Metros de Cabo flexível 2,5mm² 750V",
     });
     await user.clear(quantity);
@@ -350,8 +350,8 @@ describe("adding products", () => {
       ],
     ]);
     expect(
-      within(itemRows()[0] as HTMLElement).getByRole("spinbutton"),
-    ).toHaveValue(4);
+      within(itemRows()[0] as HTMLElement).getByRole("textbox"),
+    ).toHaveValue("4");
   });
 
   it.each(["0", "2,5", "-1"])(
@@ -362,7 +362,7 @@ describe("adding products", () => {
       const user = await search("tomada");
       const result = await findResult("P00047");
 
-      const quantity = within(result).getByRole("spinbutton", {
+      const quantity = within(result).getByRole("textbox", {
         name: "Quantidade de Tomada 2P+T 10A branca",
       });
       await user.clear(quantity);
@@ -392,8 +392,8 @@ describe("adding products", () => {
       "A quantidade de um item vai de 1 a 9.999.",
     );
     expect(
-      within(itemRows()[0] as HTMLElement).getByRole("spinbutton"),
-    ).toHaveValue(9_999);
+      within(itemRows()[0] as HTMLElement).getByRole("textbox"),
+    ).toHaveValue("9999");
   });
 
   it("says when the order has 50 items and still sums a product already in it", async () => {
@@ -415,8 +415,8 @@ describe("adding products", () => {
 
     await waitFor(() =>
       expect(
-        within(itemRows()[0] as HTMLElement).getByRole("spinbutton"),
-      ).toHaveValue(2),
+        within(itemRows()[0] as HTMLElement).getByRole("textbox"),
+      ).toHaveValue("2"),
     );
   });
 });
@@ -444,7 +444,7 @@ describe("order items", () => {
     const { api } = renderOrder("VENDEDOR", ORDER_PATH, { lines: LINES });
     await findOrder();
 
-    const quantity = screen.getByRole("spinbutton", {
+    const quantity = screen.getByRole("textbox", {
       name: "Quantidade de Tomada 2P+T 10A branca no pedido",
     });
     await user.clear(quantity);
@@ -461,7 +461,7 @@ describe("order items", () => {
     const { api } = renderOrder("VENDEDOR", ORDER_PATH, { lines: LINES });
     await findOrder();
 
-    const quantity = screen.getByRole("spinbutton", {
+    const quantity = screen.getByRole("textbox", {
       name: "Quantidade de Tomada 2P+T 10A branca no pedido",
     });
     await user.clear(quantity);
@@ -570,7 +570,7 @@ describe("saved automatically", () => {
     });
     await findOrder();
 
-    const quantity = screen.getByRole("spinbutton", {
+    const quantity = screen.getByRole("textbox", {
       name: "Quantidade de Tomada 2P+T 10A branca no pedido",
     });
     await user.clear(quantity);
@@ -599,7 +599,7 @@ describe("saved automatically", () => {
 
     await findOrder();
     expect(
-      within(itemRows()[0] as HTMLElement).getByRole("spinbutton"),
-    ).toHaveValue(3);
+      within(itemRows()[0] as HTMLElement).getByRole("textbox"),
+    ).toHaveValue("3");
   });
 });

@@ -12,10 +12,10 @@
 
 ## 3. Green
 
-- [ ] 3.1 Move `formatBrl` to `src/shared/lib/format-money.ts` and use it from `customers`
-- [ ] 3.2 Implement `features/orders` (schemas, API functions, queries and mutations, components)
-- [ ] 3.3 Add the `/pedidos/novo` route for `VENDEDOR` and `GERENTE`
-- [ ] 3.4 Run the new tests and confirm they pass
+- [x] 3.1 Move `formatBrl` to `src/shared/lib/format-money.ts` and use it from `customers`
+- [x] 3.2 Implement `features/orders` (schemas, API functions, queries and mutations, components)
+- [x] 3.3 Add the `/pedidos/novo` route for `VENDEDOR` and `GERENTE`
+- [x] 3.4 Run the new tests and confirm they pass
 
 ## 4. Refactor
 
