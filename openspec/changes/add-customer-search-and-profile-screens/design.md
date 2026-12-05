@@ -51,4 +51,4 @@ When `credit.canOrder` is true, **Novo pedido** is a link to `/pedidos/novo?clie
 ## Risks / Trade-offs
 
 - [The `Novo pedido` link lands on the not-found page until S2-08] → agreed with the developer on 04/12; S2-08 only adds the route.
-- [The S2-05 branch is not merged yet] → this branch starts from it; the pull request targets `main` after S2-05 merges, or the S2-05 branch before that.
+- [This work started before S2-05 merged] → the branch was cut from `feat/s2-05-portal-shell` and brought up to date with `develop` after S2-05 merged (PR #1), so the pull request shows only S2-07.

@@ -1,11 +1,11 @@
 ---
 change_id: complete-portal-shell
 date: 2026-12-04
-status: in-progress
+status: shipped
 owners: [Tiago Dias Lins]
 tags: [web, auth, portal-navigation, session, accessibility]
 related_adrs: []
-openspec_change: openspec/changes/complete-portal-shell/
+openspec_change: openspec/changes/archive/2026-12-05-complete-portal-shell/
 ---
 
 # Portal shell: return to the requested screen and Sprint 3 areas (S2-05)
@@ -75,10 +75,10 @@ Run on `feat/s2-05-portal-shell` on 2026-12-04:
 
 ## Related artifacts
 
-- Proposal: [`openspec/changes/complete-portal-shell/proposal.md`](../../openspec/changes/complete-portal-shell/proposal.md)
-- Specifications: [`auth`](../../openspec/changes/complete-portal-shell/specs/auth/spec.md), [`portal-navigation`](../../openspec/changes/complete-portal-shell/specs/portal-navigation/spec.md), and [`erp-sync`](../../openspec/changes/complete-portal-shell/specs/erp-sync/spec.md) deltas
-- Design: [`openspec/changes/complete-portal-shell/design.md`](../../openspec/changes/complete-portal-shell/design.md)
-- Tasks: [`openspec/changes/complete-portal-shell/tasks.md`](../../openspec/changes/complete-portal-shell/tasks.md)
+- Proposal: [`openspec/changes/archive/2026-12-05-complete-portal-shell/proposal.md`](../../openspec/changes/archive/2026-12-05-complete-portal-shell/proposal.md)
+- Specifications: [`openspec/specs/auth/spec.md`](../../openspec/specs/auth/spec.md), [`openspec/specs/portal-navigation/spec.md`](../../openspec/specs/portal-navigation/spec.md), and [`openspec/specs/erp-sync/spec.md`](../../openspec/specs/erp-sync/spec.md)
+- Design: [`openspec/changes/archive/2026-12-05-complete-portal-shell/design.md`](../../openspec/changes/archive/2026-12-05-complete-portal-shell/design.md)
+- Tasks: [`openspec/changes/archive/2026-12-05-complete-portal-shell/tasks.md`](../../openspec/changes/archive/2026-12-05-complete-portal-shell/tasks.md)
 
 ## Usage
 

@@ -40,7 +40,7 @@ Replace the provisional Clientes area with the screens of S2-07 (F02/F03): a sel
 
 ## Validations executed
 
-Run on `feat/s2-07-customers-web` (based on `feat/s2-05-portal-shell`) on 2026-12-04:
+Run on `feat/s2-07-customers-web` (cut from `feat/s2-05-portal-shell`, later updated with `develop` after S2-05 merged) on 2026-12-04:
 
 - Red: `pnpm vitest run src/features/customers/__tests__/customers-api.test.ts src/app/customer-search.test.tsx src/app/customer-profile-screen.test.tsx` → `Test Files 3 failed (3)`, `Tests 29 failed (29)`: `customers-api` missing, `/clientes` still the provisional area, and `/clientes/:code` on the not-found page.
 - Green: the first run gave `Tests 5 failed | 110 passed (115)`, all in `customers-api.test.ts`, because the test built the API client before MSW replaced `fetch` and the requests reached the local API in Docker (`401`); the client is now built per test. Then `pnpm vitest run src/features/customers src/app` → `Test Files 10 passed (10)`, `Tests 115 passed (115)`.
