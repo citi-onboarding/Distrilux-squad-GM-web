@@ -1,4 +1,4 @@
-import { parseAbsolute } from "@/shared/lib/datetime";
+import { parseAbsolute, RECIFE_TIME_ZONE } from "@/shared/lib/datetime";
 
 import type {
   ErpSyncMode,
@@ -7,12 +7,11 @@ import type {
   ErpSyncStatus,
 } from "../types/erp-sync";
 
-// ADR-002 of pta-api: the DistriLux day runs in America/Recife.
 const recifeTimeFormatter = new Intl.DateTimeFormat("pt-BR", {
   hour: "2-digit",
   minute: "2-digit",
   hour12: false,
-  timeZone: "America/Recife",
+  timeZone: RECIFE_TIME_ZONE,
 });
 
 export const RESOURCE_NAMES: Record<ErpSyncResource, string> = {

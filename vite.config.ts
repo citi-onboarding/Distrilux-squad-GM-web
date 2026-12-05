@@ -22,6 +22,9 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Every machine runs the tests in UTC, like CI, so a date that depends
+    // on the machine time zone fails here too (America/Recife is -03:00).
+    env: { TZ: "UTC" },
     exclude: [...configDefaults.exclude, "e2e/**"],
     setupFiles: ["./src/shared/testing/setup.ts"],
     coverage: {
