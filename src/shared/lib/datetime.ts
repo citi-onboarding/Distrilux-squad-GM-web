@@ -75,3 +75,18 @@ export function parseAbsolute(iso: string): number {
 
   return timestamp;
 }
+
+/** ADR-002 of pta-api: the DistriLux day runs in America/Recife. */
+export const RECIFE_TIME_ZONE = "America/Recife";
+
+const recifeDateFormatter = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "full",
+  timeZone: RECIFE_TIME_ZONE,
+});
+
+/** The Recife date of an instant, e.g. "Sábado, 5 de dezembro de 2026". */
+export function formatRecifeDate(instant: Date): string {
+  const label = recifeDateFormatter.format(instant);
+
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}

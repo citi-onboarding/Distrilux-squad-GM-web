@@ -11,9 +11,9 @@
 
 ## 3. Cycle 2: Today's date in the top bar
 
-- [ ] 3.1 Red: the developer writes failing tests with a fake clock for today's date, the Recife date near midnight UTC, and the new day on the next draw after midnight
-- [ ] 3.2 Green: add the Recife date formatter to `src/shared/lib/datetime.ts` and use it in `src/app/portal-shell.tsx`
-- [ ] 3.3 Refactor with every test still green
+- [x] 3.1 Red: the developer writes failing tests with a fake clock for today's date, the Recife date near midnight UTC, and the new day on the next draw after midnight
+- [x] 3.2 Green: add the Recife date formatter to `src/shared/lib/datetime.ts` and use it in `src/app/portal-shell.tsx`
+- [x] 3.3 Refactor with every test still green
 
 ## 4. Consolidation
 
