@@ -2,21 +2,20 @@ import { useNavigate } from "react-router-dom";
 
 import { useLoginMutation } from "@/features/auth/api/auth-queries";
 import { LoginForm } from "@/features/auth/components/login-form";
-import {
-  getHomeRouteForRole,
-  type LoginCredentials,
-} from "@/features/auth/types/auth";
+import type { LoginCredentials } from "@/features/auth/types/auth";
 import { ApiError } from "@/shared/lib/api/errors";
 
 import { useApiClient } from "../api-client";
+import { useSignInDestination } from "../use-sign-in-destination";
 
 function resolveLoginErrorMessage(error: unknown): string | null {
   if (!error) {
     return null;
   }
 
+  // One fixed text: never the server's, never which field is wrong.
   if (error instanceof ApiError && error.status === 401) {
-    return error.message;
+    return "E-mail ou senha incorretos.";
   }
 
   return "Não foi possível entrar agora. Verifique sua conexão e tente novamente.";
@@ -25,12 +24,13 @@ function resolveLoginErrorMessage(error: unknown): string | null {
 export function LoginPage() {
   const apiClient = useApiClient();
   const navigate = useNavigate();
+  const signInDestination = useSignInDestination();
   const loginMutation = useLoginMutation(apiClient);
 
   function handleSubmit(credentials: LoginCredentials) {
     loginMutation.mutate(credentials, {
       onSuccess: (user) => {
-        void navigate(getHomeRouteForRole(user.papel), { replace: true });
+        void navigate(signInDestination(user.papel), { replace: true });
       },
     });
   }

@@ -13,6 +13,8 @@ export type RolePlaceholderPageProps = {
   vendedorErp?: string | null;
   summary: string;
   plannedItems: readonly string[];
+  /** For an area that arrives in Sprint 3: what it will do. */
+  upcoming?: string;
 };
 
 export function RolePlaceholderPage({
@@ -25,6 +27,7 @@ export function RolePlaceholderPage({
   vendedorErp,
   summary,
   plannedItems,
+  upcoming,
 }: RolePlaceholderPageProps) {
   return (
     <div className="flex min-w-0 flex-col gap-6">
@@ -35,11 +38,21 @@ export function RolePlaceholderPage({
         badge={<Badge tone="info">{badgeLabel}</Badge>}
       />
 
-      <Banner tone="info" title="Área em construção">
-        Você entrou como {userName} ({roleLabel}
-        {vendedorErp ? ` · carteira ${vendedorErp}` : ""}). Esta tela provisória
-        representa a área deste menu enquanto o módulo completo é construído.
-      </Banner>
+      {upcoming ? (
+        <Banner tone="info" title="Chega na Sprint 3">
+          <p className="m-0">{upcoming}</p>
+          <p className="m-0 mt-1">
+            Esta área já aparece no menu para você conhecer o portal inteiro.
+          </p>
+        </Banner>
+      ) : (
+        <Banner tone="info" title="Área em construção">
+          Você entrou como {userName} ({roleLabel}
+          {vendedorErp ? ` · carteira ${vendedorErp}` : ""}). Esta tela
+          provisória representa a área deste menu enquanto o módulo completo é
+          construído.
+        </Banner>
+      )}
 
       <Card
         title="O que entrará nesta área"

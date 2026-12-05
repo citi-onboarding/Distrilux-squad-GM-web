@@ -1,11 +1,11 @@
 ---
 change_id: complete-shared-ui-components
 date: 2026-12-03
-status: in-progress
+status: shipped
 owners: [Squad GM]
 tags: [design-system, ui, accessibility, tailwind, table]
 related_adrs: [ADR-0001]
-openspec_change: openspec/changes/complete-shared-ui-components/
+openspec_change: openspec/changes/archive/2026-12-04-complete-shared-ui-components/
 ---
 
 # Complete shared UI components, semantic spacing tokens, and standardized states
@@ -51,10 +51,10 @@ Complete the DistriLux web design system so every upcoming sprint screen (`S2-05
 
 ## Related artifacts
 
-- Proposal: `openspec/changes/complete-shared-ui-components/proposal.md`
-- Specification: `openspec/changes/complete-shared-ui-components/specs/shared-ui-states/spec.md`
-- Design: `openspec/changes/complete-shared-ui-components/design.md`
-- Tasks: `openspec/changes/complete-shared-ui-components/tasks.md`
+- Proposal: `openspec/changes/archive/2026-12-04-complete-shared-ui-components/proposal.md`
+- Specification: `openspec/specs/shared-ui-states/spec.md`
+- Design: `openspec/changes/archive/2026-12-04-complete-shared-ui-components/design.md`
+- Tasks: `openspec/changes/archive/2026-12-04-complete-shared-ui-components/tasks.md`
 - Related ADR: `docs/adr/0001-design-system.md` (ADR-0001)
 - Design specification: `/DESIGN.md`
 

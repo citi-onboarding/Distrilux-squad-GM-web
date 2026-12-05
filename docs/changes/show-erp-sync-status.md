@@ -1,11 +1,11 @@
 ---
 change_id: show-erp-sync-status
 date: 2026-12-03
-status: in-progress
+status: shipped
 owners: [Tiago Dias Lins]
 tags: [web, erp-sync, top-bar, accessibility]
 related_adrs: []
-openspec_change: openspec/changes/show-erp-sync-status/
+openspec_change: openspec/changes/archive/2026-12-04-show-erp-sync-status/
 ---
 
 # Real ERP sync state, outdated-data warnings, and the Synchronization screen (S2-03, web)
@@ -71,10 +71,10 @@ Run on `feat/s2-03-sync-visibility-web` on 2026-12-03:
 
 ## Related artifacts
 
-- Proposal: [`openspec/changes/show-erp-sync-status/proposal.md`](../../openspec/changes/show-erp-sync-status/proposal.md)
-- Specification: [`openspec/changes/show-erp-sync-status/specs/erp-sync/spec.md`](../../openspec/changes/show-erp-sync-status/specs/erp-sync/spec.md)
-- Design: [`openspec/changes/show-erp-sync-status/design.md`](../../openspec/changes/show-erp-sync-status/design.md)
-- Tasks: [`openspec/changes/show-erp-sync-status/tasks.md`](../../openspec/changes/show-erp-sync-status/tasks.md)
+- Proposal: [`openspec/changes/archive/2026-12-04-show-erp-sync-status/proposal.md`](../../openspec/changes/archive/2026-12-04-show-erp-sync-status/proposal.md)
+- Specification: [`openspec/specs/erp-sync/spec.md`](../../openspec/specs/erp-sync/spec.md)
+- Design: [`openspec/changes/archive/2026-12-04-show-erp-sync-status/design.md`](../../openspec/changes/archive/2026-12-04-show-erp-sync-status/design.md)
+- Tasks: [`openspec/changes/archive/2026-12-04-show-erp-sync-status/tasks.md`](../../openspec/changes/archive/2026-12-04-show-erp-sync-status/tasks.md)
 - API part: `pta-api/docs/changes/add-erp-sync-run-history.md`
 
 ## Usage
