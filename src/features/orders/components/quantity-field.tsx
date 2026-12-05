@@ -7,6 +7,12 @@ export type QuantityFieldProps = {
   value: string;
   onChange: (value: string) => void;
   invalid: boolean;
+  /** Written inside the box, so rolls and meters are never confused. */
+  unit: string;
+  /** Meters: highlighted in the warning tone. */
+  highlighted?: boolean;
+  /** Extra description read with the field, such as the conversion preview. */
+  hint?: string | null;
   disabled?: boolean;
   compact?: boolean;
   onBlur?: () => void;
@@ -22,33 +28,65 @@ export function QuantityField({
   value,
   onChange,
   invalid,
+  unit,
+  highlighted = false,
+  hint = null,
   disabled = false,
   compact = false,
   onBlur,
   onKeyDown,
 }: QuantityFieldProps) {
   const fieldId = useId();
+  const hintId = useId();
   const errorId = useId();
+  const describedBy =
+    [hint ? hintId : null, invalid ? errorId : null]
+      .filter(Boolean)
+      .join(" ") || undefined;
+  const tone = highlighted
+    ? "border-warning-border bg-warning-surface ring-1 ring-inset ring-brand/35"
+    : "border-border-strong bg-surface-input";
+
   return (
     <>
       <label htmlFor={fieldId} className="sr-only">
         {label}
       </label>
-      <input
-        id={fieldId}
-        type="text"
-        inputMode="numeric"
-        value={value}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.value)}
-        onBlur={onBlur}
-        onKeyDown={onKeyDown}
-        aria-invalid={invalid || undefined}
-        aria-describedby={invalid ? errorId : undefined}
-        className={`ds-input text-ink border-border-strong bg-surface-input rounded-md border text-sm tabular-nums ${
-          compact ? "min-h-9 w-20 px-2 text-right" : "min-h-10 w-24 px-3"
-        }`}
-      />
+      <span className="relative inline-flex">
+        <input
+          id={fieldId}
+          type="text"
+          inputMode="numeric"
+          value={value}
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.value)}
+          onBlur={onBlur}
+          onKeyDown={onKeyDown}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          className={`ds-input text-ink rounded-md border text-sm tabular-nums ${tone} ${
+            compact
+              ? "min-h-9 w-28 pr-12 pl-2 text-right"
+              : "min-h-10 w-32 pr-14 pl-3"
+          }`}
+        />
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-xs font-semibold ${
+            highlighted ? "text-warning" : "text-ink-muted"
+          }`}
+        >
+          {unit}
+        </span>
+      </span>
+      {hint ? (
+        <p
+          id={hintId}
+          className="text-warning w-full text-[13px] font-semibold"
+        >
+          {hint}
+        </p>
+      ) : null}
       {invalid ? (
         <p
           id={errorId}

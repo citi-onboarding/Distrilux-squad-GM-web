@@ -6,7 +6,7 @@ import { Button } from "@/shared/ui/button";
 import { DataTable } from "@/shared/ui/data-table";
 
 import type { DraftItem } from "../api/orders-schemas";
-import { parseWholeQuantity } from "../lib/order-format";
+import { parseWholeQuantity, quantityUnitLabel } from "../lib/order-format";
 import { QuantityField } from "./quantity-field";
 
 function QuantityCell({
@@ -50,6 +50,7 @@ function QuantityCell({
         value={text}
         onChange={setText}
         invalid={invalid}
+        unit={quantityUnitLabel(item.unit, item.metersPerRoll)}
         disabled={disabled}
         compact
         onBlur={commit}

@@ -32,5 +32,5 @@
 
 - [x] 6.1 Specify the unit inside the quantity field, the highlighted meters field, the meters of one roll when choosing meters, the conversion preview, the notice in the warning tone, and the unit in the items table
 - [x] 6.2 Developer writes the tests and confirms they fail
-- [ ] 6.3 Implement them and confirm the tests pass
+- [x] 6.3 Implement them and confirm the tests pass
 - [ ] 6.4 Rerun the gates and record the change in the change summary

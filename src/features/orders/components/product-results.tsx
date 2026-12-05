@@ -5,7 +5,11 @@ import { Button } from "@/shared/ui/button";
 
 import type { AddItemBody } from "../api/orders-api";
 import type { Product } from "../api/orders-schemas";
-import { parseWholeQuantity } from "../lib/order-format";
+import {
+  parseWholeQuantity,
+  previewRolls,
+  quantityUnitLabel,
+} from "../lib/order-format";
 import { QuantityField } from "./quantity-field";
 
 const MAX_METERS = 999_999;
@@ -27,6 +31,18 @@ function ProductResult({
   const fieldId = useId();
   const soldInRolls = product.metersPerRoll !== null;
   const inMeters = soldInRolls && mode === "meters";
+  const typedMeters = inMeters ? parseWholeQuantity(text, MAX_METERS) : null;
+  const preview =
+    typedMeters !== null && product.metersPerRoll !== null
+      ? previewRolls(typedMeters, product.metersPerRoll)
+      : null;
+
+  // Meters start at one roll of this product; rolls start at 1.
+  function chooseMode(next: Mode) {
+    setMode(next);
+    setInvalid(false);
+    setText(next === "meters" ? String(product.metersPerRoll ?? 1) : "1");
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,7 +90,7 @@ function ProductResult({
                   type="radio"
                   name={`${fieldId}-mode`}
                   checked={mode === option}
-                  onChange={() => setMode(option)}
+                  onChange={() => chooseMode(option)}
                 />
                 {option === "rolls" ? "Rolos" : "Metros"}
               </label>
@@ -86,6 +102,13 @@ function ProductResult({
           value={text}
           onChange={setText}
           invalid={invalid}
+          unit={
+            inMeters
+              ? "m"
+              : quantityUnitLabel(product.unit, product.metersPerRoll)
+          }
+          highlighted={inMeters}
+          hint={preview}
         />
         <Button type="submit" variant="primary" size="sm" disabled={disabled}>
           Adicionar

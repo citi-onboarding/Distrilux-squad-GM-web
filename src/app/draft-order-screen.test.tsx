@@ -74,12 +74,11 @@ async function search(text: string) {
   return user;
 }
 
+// The list is looked up on every try: a new search replaces it.
 async function findResult(code: string): Promise<HTMLElement> {
-  const list = await screen.findByRole("list", {
-    name: "Produtos encontrados",
-  });
   let item: HTMLElement | undefined;
   await waitFor(() => {
+    const list = screen.getByRole("list", { name: "Produtos encontrados" });
     item = within(list)
       .getAllByRole("listitem")
       .find((li) => within(li).queryByText(code) !== null);

@@ -117,7 +117,7 @@ function DraftEditor({ draft }: { draft: Draft }) {
                 <p
                   role="status"
                   aria-label="Conversão para rolos"
-                  className="bg-info-subtle text-info rounded-md px-3 py-2 text-sm font-semibold"
+                  className="bg-warning-subtle text-warning ring-brand/35 rounded-md px-3 py-2 text-sm font-semibold ring-1 ring-inset"
                 >
                   {draft.conversion.notice} Avise o cliente.
                 </p>
