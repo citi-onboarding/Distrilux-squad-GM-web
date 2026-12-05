@@ -118,7 +118,7 @@ Each search result SHALL offer a labelled quantity field (whole number, starting
 
 ### Requirement: Order items
 
-The screen SHALL show `"Itens do pedido (<n>/50)"` and a table with Código, Produto, Un, Preço de tabela, Qtd, Subtotal, and a remove action, in the order the items were added, or `"Nenhum item ainda. Busque um produto acima."` when empty. Each quantity SHALL be editable: a whole number from 1 to 9,999 SHALL be saved through `PATCH /api/v1/orders/:id/items/:productCode` when the field is left or Enter is pressed, and any other value SHALL show `"Use número inteiro maior que zero."` without saving. Each quantity field of the table SHALL show the line's unit inside the box (`rolos` for products sold in rolls, the product's unit in lower case otherwise). Removing SHALL use `DELETE /api/v1/orders/:id/items/:productCode`. A product no longer active SHALL be marked `"Inativo no ERP"`.
+The screen SHALL show `"Itens do pedido (<n>/50)"` and a table with Código, Produto, Un, Preço de tabela, Qtd, Subtotal, and a remove action, in the order the items were added, or `"Nenhum item ainda. Busque um produto acima."` when empty. Each quantity SHALL be editable: a whole number from 1 to 9,999 SHALL be saved through `PATCH /api/v1/orders/:id/items/:productCode` when the field is left or Enter is pressed, and any other value SHALL show `"Use número inteiro maior que zero."` without saving. Each quantity field of the table SHALL show the line's unit inside the box (`rolos` for products sold in rolls, the product's unit in lower case otherwise). When saving a quantity is refused or fails, the field SHALL go back to the saved quantity, and typing the new value again SHALL send it again. Removing SHALL use `DELETE /api/v1/orders/:id/items/:productCode`. A product no longer active SHALL be marked `"Inativo no ERP"`.
 
 #### Scenario: Items listed
 
@@ -134,6 +134,11 @@ The screen SHALL show `"Itens do pedido (<n>/50)"` and a table with Código, Pro
 
 - **WHEN** the seller changes a quantity to 0 and leaves the field
 - **THEN** nothing is sent and the screen shows "Use número inteiro maior que zero."
+
+#### Scenario: Saving a quantity fails
+
+- **WHEN** the seller changes `P00047` from 15 to 12, presses Enter, and the API fails
+- **THEN** the screen shows the failure as an alert, the field shows 15 again, and typing 12 and pressing Enter again sends `{ quantity: 12 }` again
 
 #### Scenario: Remove an item
 
@@ -166,7 +171,7 @@ The screen SHALL show the available credit, the order total, and the available a
 
 ### Requirement: Saved automatically
 
-Every change SHALL be saved by the API at once; the screen SHALL show `"Salvando..."` while a change is being saved and then the new time of the last save. **Salvar rascunho e sair** SHALL go to the customer profile. Leaving and opening the screen again SHALL show the same draft.
+Every change SHALL be saved by the API at once; the screen SHALL show `"Salvando..."` while a change is being saved and then the new time of the last save. **Salvar rascunho e sair** SHALL go to the customer profile once every change being saved is saved; if that change fails, the screen SHALL stay open and show the failure. Leaving and opening the screen again SHALL show the same draft.
 
 #### Scenario: Time of the last save updated
 
@@ -178,11 +183,26 @@ Every change SHALL be saved by the API at once; the screen SHALL show `"Salvando
 - **WHEN** the seller presses **Salvar rascunho e sair** and later opens the order of the same customer again
 - **THEN** the portal shows the customer profile, and then the screen shows the same items
 
+#### Scenario: Leaving while a change fails
+
+- **WHEN** the seller changes a quantity, presses **Salvar rascunho e sair** at once, and saving that quantity fails
+- **THEN** the screen stays open and shows the failure as an alert
+
 ### Requirement: Accessible order screen
 
-The order screen SHALL have no automated accessibility violations at desktop width and at `390 px`, without horizontal scroll of the page; every field SHALL be labelled and the items table SHALL have a caption.
+The order screen SHALL have no automated accessibility violations at desktop width and at `390 px`, without horizontal scroll of the page; every field SHALL be labelled and the items table SHALL have a caption. While a change is being saved, the fields and buttons of the screen SHALL keep the keyboard focus (marked as unavailable, not disabled) and SHALL send nothing, and the keyboard focus SHALL stay on a quantity field of the table after its new quantity is saved.
 
 #### Scenario: Automated accessibility scan
 
 - **WHEN** an automated accessibility scan runs on `/pedidos/novo?cliente=C0004` with items and search results, at desktop width and at `390 px`
 - **THEN** it reports no violations and the page does not scroll sideways
+
+#### Scenario: Focus stays on a saved quantity
+
+- **WHEN** the seller changes the quantity of `P00047` to 12 and presses Enter
+- **THEN** after the draft is saved, the keyboard focus is still on that quantity field
+
+#### Scenario: Nothing is sent twice while saving
+
+- **WHEN** the seller presses **Adicionar** and presses it again while the change is being saved
+- **THEN** the button keeps the focus, is marked as unavailable, and only one change is sent
