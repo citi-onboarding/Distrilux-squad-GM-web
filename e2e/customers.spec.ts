@@ -144,3 +144,26 @@ for (const viewport of [
     await expectNoHorizontalOverflow(page);
   });
 }
+
+for (const width of [1100, 1280]) {
+  test(`keeps the profile columns apart at ${String(width)}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await mockApi(page);
+
+    await page.goto("/clientes/C0003");
+    const receivables = page.getByRole("region", { name: "Títulos vencidos" });
+    const credit = page.getByRole("region", { name: "Limite disponível" });
+    await expect(receivables).toBeVisible();
+
+    const left = await receivables.boundingBox();
+    const right = await credit.boundingBox();
+    expect(left).not.toBeNull();
+    expect(right).not.toBeNull();
+    // The overdue table scrolls inside its card instead of running under the credit box.
+    expect((left?.x ?? 0) + (left?.width ?? 0)).toBeLessThanOrEqual(
+      (right?.x ?? 0) + 1,
+    );
+  });
+}

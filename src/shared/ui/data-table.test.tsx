@@ -105,6 +105,22 @@ describe("DataTable", () => {
     expect(onRowClick).toHaveBeenCalledTimes(3);
   });
 
+  it("lets keyboard users reach and scroll a table wider than its box", () => {
+    render(
+      <DataTable
+        caption="Títulos vencidos"
+        columns={sampleColumns}
+        rows={sampleRows}
+        getRowKey={(row) => row.id}
+      />,
+    );
+
+    // WCAG 2.1.1: a scrolling area without links or buttons must take focus itself.
+    expect(
+      screen.getByRole("group", { name: "Títulos vencidos" }),
+    ).toHaveAttribute("tabindex", "0");
+  });
+
   it("renders standardized LoadingState when loading is true", () => {
     render(
       <DataTable
