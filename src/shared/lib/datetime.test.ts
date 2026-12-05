@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseAbsolute, parseWallClock } from "./datetime";
+import { formatRecifeDate, parseAbsolute, parseWallClock } from "./datetime";
 
 describe("parseWallClock", () => {
   it("preserves calendar fields independently of the machine timezone", () => {
@@ -29,6 +29,29 @@ describe("parseAbsolute", () => {
     expect(() => parseAbsolute("2024-02-30T00:00:00Z")).toThrow(RangeError);
     expect(() => parseAbsolute("2024-01-01T00:00:00+99:00")).toThrow(
       "absolute date is invalid",
+    );
+  });
+});
+
+describe("formatRecifeDate", () => {
+  it("writes the Recife date in Portuguese with the weekday capitalized", () => {
+    expect(formatRecifeDate(new Date("2026-12-05T17:00:00.000Z"))).toBe(
+      "Sábado, 5 de dezembro de 2026",
+    );
+  });
+
+  it("keeps the Recife day while it is already the next day in UTC", () => {
+    expect(formatRecifeDate(new Date("2026-12-06T01:30:00.000Z"))).toBe(
+      "Sábado, 5 de dezembro de 2026",
+    );
+  });
+
+  it("moves to the next day at midnight in Recife", () => {
+    expect(formatRecifeDate(new Date("2026-12-06T02:59:59.999Z"))).toBe(
+      "Sábado, 5 de dezembro de 2026",
+    );
+    expect(formatRecifeDate(new Date("2026-12-06T03:00:00.000Z"))).toBe(
+      "Domingo, 6 de dezembro de 2026",
     );
   });
 });

@@ -11,6 +11,7 @@ import {
 } from "@/features/auth/types/auth";
 import { useErpSyncStatusQuery } from "@/features/erp-sync/api/erp-sync-queries";
 import { getSyncIndicator } from "@/features/erp-sync/lib/format-erp-sync";
+import { formatRecifeDate } from "@/shared/lib/datetime";
 import { AppShell, type AppShellNavItem } from "@/shared/ui/app-shell";
 import type { SyncStatusState } from "@/shared/ui/sync-status";
 
@@ -215,7 +216,7 @@ export function PortalShell({
 
   return (
     <AppShell
-      dateLabel="Terça-feira, 1 de dezembro de 2026"
+      dateLabel={formatRecifeDate(new Date())}
       {...syncProps}
       offlineNotice="O ERP está fora do ar. Você está vendo os últimos dados sincronizados; novas consultas serão tentadas automaticamente."
       navItems={navItems}
