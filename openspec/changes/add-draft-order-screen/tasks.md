@@ -27,3 +27,10 @@
 - [ ] 5.1 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e`
 - [ ] 5.2 Manual verification against the local `pta-api` from `feat/s2-08-draft-order-api`
 - [ ] 5.3 Write `docs/changes/add-draft-order-screen.md` from the template with the real validation output, and add it to the index
+
+## 6. Rolls and meters easier to tell apart (manual verification feedback)
+
+- [x] 6.1 Specify the unit inside the quantity field, the highlighted meters field, the meters of one roll when choosing meters, the conversion preview, the notice in the warning tone, and the unit in the items table
+- [x] 6.2 Developer writes the tests and confirms they fail
+- [ ] 6.3 Implement them and confirm the tests pass
+- [ ] 6.4 Rerun the gates and record the change in the change summary

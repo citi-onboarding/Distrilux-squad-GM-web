@@ -603,3 +603,121 @@ describe("saved automatically", () => {
     ).toHaveValue("3");
   });
 });
+
+describe("rolls and meters told apart", () => {
+  it("writes the unit inside the field of each result", async () => {
+    renderOrder();
+    await findOrder();
+    const user = await search("cabo");
+    const cable = await findResult("P00002");
+
+    expect(within(cable).getByText("rolos")).toBeInTheDocument();
+    await user.clear(searchField());
+    await user.type(searchField(), "tomada");
+    const socket = await findResult("P00047");
+    expect(within(socket).getByText("un")).toBeInTheDocument();
+  });
+
+  it("switches the field to meters with the meters of one roll, highlighted, and back to 1 roll", async () => {
+    renderOrder();
+    await findOrder();
+    const user = await search("cabo");
+    const result = await findResult("P00002");
+
+    await user.click(within(result).getByRole("radio", { name: "Metros" }));
+    const meters = within(result).getByRole("textbox", {
+      name: "Metros de Cabo flexível 2,5mm² 750V",
+    });
+    expect(meters).toHaveValue("100");
+    expect(within(result).getByText("m")).toBeInTheDocument();
+    expect(meters.className).toMatch(/warning/);
+
+    await user.click(within(result).getByRole("radio", { name: "Rolos" }));
+    const rolls = within(result).getByRole("textbox", {
+      name: "Quantidade de Cabo flexível 2,5mm² 750V",
+    });
+    expect(rolls).toHaveValue("1");
+    expect(rolls.className).not.toMatch(/warning/);
+  });
+
+  it("fills the meters of one roll of each product", async () => {
+    renderOrder();
+    await findOrder();
+    const user = await search("fita");
+    const result = await findResult("P00030");
+
+    await user.click(within(result).getByRole("radio", { name: "Metros" }));
+
+    expect(
+      within(result).getByRole("textbox", {
+        name: "Metros de Fita LED 5m 12V",
+      }),
+    ).toHaveValue("5");
+  });
+
+  it.each([
+    { typed: "350", preview: "= 4 rolos (400 m)" },
+    { typed: "30", preview: "= 1 rolo (100 m)" },
+  ])(
+    "previews $typed m as $preview before sending",
+    async ({ typed, preview }) => {
+      const { api } = renderOrder();
+      await findOrder();
+      const user = await search("cabo");
+      const result = await findResult("P00002");
+
+      await user.click(within(result).getByRole("radio", { name: "Metros" }));
+      const meters = within(result).getByRole("textbox", {
+        name: "Metros de Cabo flexível 2,5mm² 750V",
+      });
+      await user.clear(meters);
+      await user.type(meters, typed);
+
+      expect(meters).toHaveAccessibleDescription(preview);
+      expect(itemChanges(api.requests)).toEqual([]);
+    },
+  );
+
+  it("shows no preview in rolls", async () => {
+    renderOrder();
+    await findOrder();
+    await search("cabo");
+    const result = await findResult("P00002");
+
+    expect(within(result).queryByText(/^= /)).not.toBeInTheDocument();
+  });
+
+  it("shows the conversion notice in the warning tone", async () => {
+    renderOrder();
+    await findOrder();
+    const user = await search("cabo");
+    const result = await findResult("P00002");
+
+    await user.click(within(result).getByRole("radio", { name: "Metros" }));
+    const meters = within(result).getByRole("textbox", {
+      name: "Metros de Cabo flexível 2,5mm² 750V",
+    });
+    await user.clear(meters);
+    await user.type(meters, "350");
+    await user.click(within(result).getByRole("button", { name: "Adicionar" }));
+
+    const notice = await screen.findByRole("status", {
+      name: "Conversão para rolos",
+    });
+    expect(notice.className).toMatch(/warning/);
+  });
+
+  it("writes the unit inside the quantity fields of the items table", async () => {
+    renderOrder("VENDEDOR", ORDER_PATH, {
+      lines: [
+        { productCode: "P00002", quantity: 4 },
+        { productCode: "P00047", quantity: 15 },
+      ],
+    });
+    await findOrder();
+
+    const [cable, socket] = itemRows() as [HTMLElement, HTMLElement];
+    expect(within(cable).getByText("rolos")).toBeInTheDocument();
+    expect(within(socket).getByText("un")).toBeInTheDocument();
+  });
+});

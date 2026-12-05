@@ -69,7 +69,7 @@ The screen SHALL have a labelled field with the placeholder `"Buscar produto por
 
 ### Requirement: Adding products
 
-Each search result SHALL offer a labelled quantity field (whole number, starting at 1) and an **Adicionar** button that adds that quantity through `POST /api/v1/orders/:id/items`. A result sold in rolls SHALL also offer a choice between rolls and meters; with meters, the screen SHALL send the meters and show the notice the API returns, as a status message, for the seller to pass on to the customer. A quantity that is not a whole number above zero SHALL not be sent and SHALL show `"Use número inteiro maior que zero."`. A refusal from the API SHALL be shown as an alert with its message. With 50 items, **Adicionar** SHALL stay available for products already in the order and the screen SHALL show `"O pedido já tem 50 itens, o máximo permitido."`.
+Each search result SHALL offer a labelled quantity field (whole number, starting at 1) and an **Adicionar** button that adds that quantity through `POST /api/v1/orders/:id/items`. A result sold in rolls SHALL also offer a choice between rolls and meters; with meters, the screen SHALL send the meters and show the notice the API returns, as a status message in the warning (yellow) tone, for the seller to pass on to the customer. So that rolls and meters are never confused, the quantity field SHALL show its unit inside the box (`rolos` for rolls, `m` for meters, and the product's unit in lower case for other products), the meters field SHALL be highlighted in the warning tone, choosing meters SHALL fill the field with the meters of one roll of that product (and choosing rolls again SHALL fill it with 1), and while meters are typed the field SHALL be described by a preview of the conversion, `= <rolls> rolo(s) (<meters in rolls> m)`, computed with that product's meters per roll. A quantity that is not a whole number above zero SHALL not be sent and SHALL show `"Use número inteiro maior que zero."`. A refusal from the API SHALL be shown as an alert with its message. With 50 items, **Adicionar** SHALL stay available for products already in the order and the screen SHALL show `"O pedido já tem 50 itens, o máximo permitido."`.
 
 #### Scenario: Add a product
 
@@ -94,16 +94,36 @@ Each search result SHALL offer a labelled quantity field (whole number, starting
 #### Scenario: Products sold by unit have no meters choice
 
 - **WHEN** the result is `P00047`, sold by unit
-- **THEN** it offers no choice between rolls and meters
+- **THEN** it offers no choice between rolls and meters, and its field shows "un"
+
+#### Scenario: The unit is written inside the field
+
+- **WHEN** the result is `P00002`, sold in rolls of 100 m
+- **THEN** its field shows "rolos"; after choosing meters, it shows "m", is highlighted, and is filled with 100; after choosing rolls again, it is filled with 1
+
+#### Scenario: Each roll product fills its own meters
+
+- **WHEN** the seller chooses meters for `P00030`, sold in rolls of 5 m
+- **THEN** the field is filled with 5
+
+#### Scenario: Preview of the conversion while typing
+
+- **WHEN** the seller types 350 meters for `P00002`, or 30 meters
+- **THEN** the field is described by "= 4 rolos (400 m)", or "= 1 rolo (100 m)", before anything is sent
+
+#### Scenario: The conversion notice stands out
+
+- **WHEN** the API converts meters into rolls
+- **THEN** the notice is shown in the warning tone
 
 ### Requirement: Order items
 
-The screen SHALL show `"Itens do pedido (<n>/50)"` and a table with Código, Produto, Un, Preço de tabela, Qtd, Subtotal, and a remove action, in the order the items were added, or `"Nenhum item ainda. Busque um produto acima."` when empty. Each quantity SHALL be editable: a whole number from 1 to 9,999 SHALL be saved through `PATCH /api/v1/orders/:id/items/:productCode` when the field is left or Enter is pressed, and any other value SHALL show `"Use número inteiro maior que zero."` without saving. Removing SHALL use `DELETE /api/v1/orders/:id/items/:productCode`. A product no longer active SHALL be marked `"Inativo no ERP"`.
+The screen SHALL show `"Itens do pedido (<n>/50)"` and a table with Código, Produto, Un, Preço de tabela, Qtd, Subtotal, and a remove action, in the order the items were added, or `"Nenhum item ainda. Busque um produto acima."` when empty. Each quantity SHALL be editable: a whole number from 1 to 9,999 SHALL be saved through `PATCH /api/v1/orders/:id/items/:productCode` when the field is left or Enter is pressed, and any other value SHALL show `"Use número inteiro maior que zero."` without saving. Each quantity field of the table SHALL show the line's unit inside the box (`rolos` for products sold in rolls, the product's unit in lower case otherwise). Removing SHALL use `DELETE /api/v1/orders/:id/items/:productCode`. A product no longer active SHALL be marked `"Inativo no ERP"`.
 
 #### Scenario: Items listed
 
 - **WHEN** the draft has 4 rolls of `P00002` and 15 units of `P00047`
-- **THEN** the table lists both with their unit, list price, quantity, and subtotal in reais, and the heading reads "Itens do pedido (2/50)"
+- **THEN** the table lists both with their unit, list price, quantity, and subtotal in reais, the quantity of `P00002` shows "rolos" and the quantity of `P00047` shows "un", and the heading reads "Itens do pedido (2/50)"
 
 #### Scenario: Change a quantity
 
