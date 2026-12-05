@@ -70,6 +70,8 @@ export interface FakeOrdersApiOptions {
   savedTimes?: string[];
   /** Delay of item changes, to see "Salvando...". */
   changeDelayMs?: number;
+  /** How many quantity changes fail with 500 before they are saved. */
+  quantityChangeFailures?: number;
 }
 
 export interface RecordedRequest {
@@ -93,11 +95,13 @@ export function createFakeOrdersApi({
     "2026-12-05T13:25:00.000Z",
   ],
   changeDelayMs = 0,
+  quantityChangeFailures = 0,
 }: FakeOrdersApiOptions = {}) {
   const requests: RecordedRequest[] = [];
   let draftLines = lines.map((line) => ({ ...line }));
   let saves = 0;
   let failuresLeft = openFailures;
+  let changeFailuresLeft = quantityChangeFailures;
 
   function product(code: string) {
     return catalog.find((p) => p.code === code);
@@ -246,6 +250,10 @@ export function createFakeOrdersApi({
       async ({ request, params }) => {
         await record(request);
         await delay(changeDelayMs);
+        if (changeFailuresLeft > 0) {
+          changeFailuresLeft -= 1;
+          return problem(500, "Falha.");
+        }
         const body = requests.at(-1)?.body as { quantity: number };
         draftLines = draftLines.map((line) =>
           line.productCode === params.productCode

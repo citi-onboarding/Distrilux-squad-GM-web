@@ -720,3 +720,124 @@ describe("rolls and meters told apart", () => {
     expect(within(socket).getByText("un")).toBeInTheDocument();
   });
 });
+
+describe("keeping the focus and the saved values while saving", () => {
+  const LINES = [
+    { productCode: "P00002", quantity: 4 },
+    { productCode: "P00047", quantity: 15 },
+  ];
+
+  function socketQuantity() {
+    return screen.getByRole("textbox", {
+      name: "Quantidade de Tomada 2P+T 10A branca no pedido",
+    });
+  }
+
+  function quantityChanges(
+    requests: { method: string; path: string; body: unknown }[],
+  ) {
+    return itemChanges(requests).filter(([method]) => method === "PATCH");
+  }
+
+  it("keeps the focus on a quantity field after its new quantity is saved", async () => {
+    const user = userEvent.setup();
+    renderOrder("VENDEDOR", ORDER_PATH, { lines: LINES });
+    await findOrder();
+
+    await user.clear(socketQuantity());
+    await user.type(socketQuantity(), "12{Enter}");
+
+    expect(await screen.findByText("R$ 154,80")).toBeInTheDocument();
+    expect(socketQuantity()).toHaveFocus();
+  });
+
+  it("keeps Adicionar focused and unavailable while saving, and sends once", async () => {
+    const { api } = renderOrder("VENDEDOR", ORDER_PATH, { changeDelayMs: 200 });
+    await findOrder();
+    const user = await search("tomada");
+    const result = await findResult("P00047");
+    const add = within(result).getByRole("button", { name: "Adicionar" });
+
+    await user.click(add);
+    await screen.findByText("Salvando...");
+
+    expect(add).not.toBeDisabled();
+    expect(add).toHaveAttribute("aria-disabled", "true");
+    expect(add).toHaveFocus();
+    await user.click(add);
+    await waitFor(() => expect(itemRows()).toHaveLength(1));
+    expect(itemChanges(api.requests)).toEqual([
+      [
+        "POST",
+        "/api/v1/orders/1/items",
+        { productCode: "P00047", quantity: 1 },
+      ],
+    ]);
+  });
+
+  it("puts the quantity back when saving fails and sends it again", async () => {
+    const user = userEvent.setup();
+    const { api } = renderOrder("VENDEDOR", ORDER_PATH, {
+      lines: LINES,
+      quantityChangeFailures: 1,
+    });
+    await findOrder();
+
+    await user.clear(socketQuantity());
+    await user.type(socketQuantity(), "12{Enter}");
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(socketQuantity()).toHaveValue("15");
+
+    await user.clear(socketQuantity());
+    await user.type(socketQuantity(), "12{Enter}");
+
+    expect(await screen.findByText("R$ 154,80")).toBeInTheDocument();
+    expect(quantityChanges(api.requests)).toEqual([
+      ["PATCH", "/api/v1/orders/1/items/P00047", { quantity: 12 }],
+      ["PATCH", "/api/v1/orders/1/items/P00047", { quantity: 12 }],
+    ]);
+  });
+
+  it("leaves only after the quantity being saved is saved", async () => {
+    const user = userEvent.setup();
+    const { api, router } = renderOrder("VENDEDOR", ORDER_PATH, {
+      lines: LINES,
+      changeDelayMs: 100,
+    });
+    await findOrder();
+
+    await user.clear(socketQuantity());
+    await user.type(socketQuantity(), "12");
+    await user.click(
+      screen.getByRole("button", { name: "Salvar rascunho e sair" }),
+    );
+
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe("/clientes/C0004"),
+    );
+    expect(quantityChanges(api.requests)).toEqual([
+      ["PATCH", "/api/v1/orders/1/items/P00047", { quantity: 12 }],
+    ]);
+  });
+
+  it("stays on the screen when the quantity being saved on leaving fails", async () => {
+    const user = userEvent.setup();
+    const { router } = renderOrder("VENDEDOR", ORDER_PATH, {
+      lines: LINES,
+      changeDelayMs: 100,
+      quantityChangeFailures: 1,
+    });
+    await findOrder();
+
+    await user.clear(socketQuantity());
+    await user.type(socketQuantity(), "12");
+    await user.click(
+      screen.getByRole("button", { name: "Salvar rascunho e sair" }),
+    );
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/pedidos/novo");
+    expect(socketQuantity()).toHaveValue("15");
+  });
+});
