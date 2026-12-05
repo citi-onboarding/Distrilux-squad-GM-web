@@ -15,6 +15,7 @@ export type TextFieldProps = {
   required?: boolean;
   disabled?: boolean;
   autoComplete?: string;
+  maxLength?: number;
   leadingIcon?: ReactNode;
   trailingAction?: ReactNode;
 };
@@ -32,6 +33,7 @@ export function TextField({
   required = false,
   disabled = false,
   autoComplete,
+  maxLength,
   leadingIcon,
   trailingAction,
 }: TextFieldProps) {
@@ -63,6 +65,7 @@ export function TextField({
             required={required}
             disabled={disabled}
             autoComplete={autoComplete}
+            maxLength={maxLength}
             aria-invalid={invalid}
             aria-describedby={describedBy}
             className={`ds-input text-ink placeholder:text-ink-subtle min-h-10 w-full rounded-md border py-2 text-sm transition-[border-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-45 ${

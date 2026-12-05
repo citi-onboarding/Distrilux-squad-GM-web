@@ -31,6 +31,6 @@
 ## 6. Review fixes
 
 - [x] 6.1 Specify the 100-character search limit, the search placeholder, and the profile loading state; add the missing `.openspec.yaml`
-- [ ] 6.2 Developer writes the tests: typed and address search text cut to 100 characters, the placeholder, and "Carregando cliente..."; run them and confirm the limit tests fail
-- [ ] 6.3 Limit the search text to 100 characters in the field and when read from the address; run the tests and confirm they pass
-- [ ] 6.4 Rerun `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e`, and record the fixes in the change summary
+- [x] 6.2 Developer writes the tests: typed and address search text cut to 100 characters, the placeholder, and "Carregando cliente..."; run them and confirm the limit tests fail
+- [x] 6.3 Limit the search text to 100 characters in the field and when read from the address; run the tests and confirm they pass
+- [x] 6.4 Rerun `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e`, and record the fixes in the change summary

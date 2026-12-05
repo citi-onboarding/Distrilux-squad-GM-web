@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import type { AuthenticatedUser } from "@/features/auth/types/auth";
+import { CUSTOMER_SEARCH_MAX_LENGTH } from "@/features/customers/api/customers-api";
 import { useCustomersQuery } from "@/features/customers/api/customers-queries";
 import { CustomerResultsTable } from "@/features/customers/components/customer-results-table";
 import { CustomerLoadProblem } from "@/features/customers/components/customer-load-problem";
@@ -17,6 +18,11 @@ import { PORTAL_SECTION_ERP_RESOURCES } from "../portal-sections";
 
 const SEARCH_PARAM = "busca";
 const PAGE_PARAM = "pagina";
+
+// An address edited by hand may carry more than the API accepts.
+function readSearch(value: string | null): string {
+  return (value ?? "").trim().slice(0, CUSTOMER_SEARCH_MAX_LENGTH).trim();
+}
 
 function readPage(value: string | null): number {
   const page = Number(value);
@@ -51,6 +57,7 @@ function SearchForm({
           onChange={setText}
           placeholder="Buscar por nome, código ou CNPJ (com ou sem pontuação)"
           autoComplete="off"
+          maxLength={CUSTOMER_SEARCH_MAX_LENGTH}
         />
       </div>
       <Button type="submit" variant="primary">
@@ -64,7 +71,7 @@ export function CustomerSearchPage({ user }: { user: AuthenticatedUser }) {
   const apiClient = useApiClient();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const busca = (searchParams.get(SEARCH_PARAM) ?? "").trim();
+  const busca = readSearch(searchParams.get(SEARCH_PARAM));
   const pagina = readPage(searchParams.get(PAGE_PARAM));
   const statusQuery = useErpSyncStatusQuery(apiClient);
   const customersQuery = useCustomersQuery(apiClient, { busca, pagina });

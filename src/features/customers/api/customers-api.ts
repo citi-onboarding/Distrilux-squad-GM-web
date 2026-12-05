@@ -7,6 +7,9 @@ import {
   type CustomerProfile,
 } from "./customers-schemas";
 
+/** The longest search text `GET /api/v1/customers` accepts. */
+export const CUSTOMER_SEARCH_MAX_LENGTH = 100;
+
 export type CustomerSearch = {
   /** Name, code, or CNPJ; empty lists every customer the user may see. */
   busca: string;
