@@ -107,6 +107,7 @@ A chave inclui todos os parâmetros que mudam a resposta. Estado remoto não dev
 VITE_APP_NAME=Distrilux
 VITE_APP_URL=http://localhost:5173
 VITE_API_URL=http://localhost:3001
+VITE_APP_ENVIRONMENT=development
 ```
 
 O módulo `src/shared/lib/env/env.ts` acessa cada valor literalmente por `import.meta.env` e valida o conjunto com Zod. Todas as variáveis `VITE_*` são incorporadas no JavaScript do navegador durante o build.
