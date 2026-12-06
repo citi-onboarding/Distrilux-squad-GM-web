@@ -127,4 +127,45 @@ docker build -t pta-web .
 docker run --rm -p 3000:8080 pta-web
 ```
 
+## Published test environment (Vercel)
+
+The test environment that the client uses runs on Vercel, deployed from `develop` by the `deploy` job of "CI — PTA Web" after the checks pass ([`pta-api` ADR-0006](https://github.com/citi-onboarding/Distrilux-squad-GM-api/blob/develop/docs/adr/0006-test-environment-hosting.md)). `vercel.json` forwards `/api/*` to `https://distrilux-api.up.railway.app`, serves the portal for every other path, and stops Vercel from deploying commits by itself.
+
+### Setup (once, by a Vercel and GitHub organization admin)
+
+1. **Create the project** in the organization's Vercel team: either import `citi-onboarding/Distrilux-squad-GM-web` in the Vercel dashboard, or run `pnpm dlx vercel@66.6.0 link` from the repository root. Keep the root directory `.`; `vercel.json` already sets Vite, `pnpm build`, and `dist`. In **Settings → General**, set the Node.js version to 22.x.
+2. **Note the production address** in **Settings → Domains**, for example `https://<project>.vercel.app`. It is called `<web address>` below.
+3. **Set the environment variables** in **Settings → Environment Variables**, for the Production environment:
+
+   | Variable               | Value           |
+   | ---------------------- | --------------- |
+   | `VITE_APP_NAME`        | `DistriLux`     |
+   | `VITE_APP_URL`         | `<web address>` |
+   | `VITE_API_URL`         | `<web address>` |
+   | `VITE_APP_ENVIRONMENT` | `test`          |
+
+   `VITE_API_URL` is the web address on purpose: the browser calls `/api` on the same site, and Vercel forwards it to Railway.
+
+4. **Add the GitHub secrets** in the repository **Settings → Secrets and variables → Actions**:
+
+   | Secret              | Where to find it                                                                              |
+   | ------------------- | --------------------------------------------------------------------------------------------- |
+   | `VERCEL_TOKEN`      | Vercel **Account Settings → Tokens**, scoped to the organization's team                       |
+   | `VERCEL_ORG_ID`     | Vercel team **Settings → General → Team ID** (or `orgId` in `.vercel/project.json`)           |
+   | `VERCEL_PROJECT_ID` | Vercel project **Settings → General → Project ID** (or `projectId` in `.vercel/project.json`) |
+
+   `.vercel/` is ignored by Git; never commit it or the token.
+
+5. **Send `<web address>` to the `pta-api` owner**, who sets it as `CORS_ORIGINS` on Railway. Without it, the API refuses sign-in from the portal.
+6. **Start the first deploy:** **Actions → "CI — PTA Web" → Run workflow**, branch `develop`. Both jobs must end green. Later merges to `develop` deploy by themselves.
+
+### Checking the published portal
+
+- `<web address>/entrar` shows the "Ambiente de teste" strip above the sign-in form.
+- Opening `<web address>/clientes` directly loads the portal (and asks to sign in), not a Vercel 404.
+- Signing in with a test user opens the home screen with today's date and the ERP sync indicator; reloading the page keeps the session.
+- `<web address>/health.json` answers `200`.
+
+If the deploy job fails at `vercel pull`, a secret is missing or wrong. To roll back, promote the previous deployment in the Vercel dashboard.
+
 See [docs/future-improvements.md](docs/future-improvements.md) for intentionally deferred repository and product decisions.

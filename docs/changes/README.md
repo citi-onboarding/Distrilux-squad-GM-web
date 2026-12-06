@@ -37,6 +37,7 @@ to date as the change evolves.
 | [show-erp-sync-status](show-erp-sync-status.md)                               | Real ERP sync state, outdated-data warnings, and Synchronization screen         | shipped     | —                                                                                                                              |
 | [complete-portal-shell](complete-portal-shell.md)                             | Return to the requested screen and Sprint 3 areas (S2-05)                       | in-progress | —                                                                                                                              |
 | [show-test-environment-and-date](show-test-environment-and-date.md)           | Test environment strip and today's date in the top bar (S2-01)                  | in-progress | —                                                                                                                              |
+| [deploy-test-environment-web](deploy-test-environment-web.md)                 | Test environment deploy on Vercel (S2-01)                                       | in-progress | [ADR-0006](https://github.com/citi-onboarding/Distrilux-squad-GM-api/blob/develop/docs/adr/0006-test-environment-hosting.md)   |
 | [standalone-repository-split](standalone-repository-split.md)                 | Standalone repository split                                                     | shipped     | [ADR-0005](https://github.com/citi-onboarding/Distrilux-squad-GM-api/blob/develop/docs/adr/0005-one-repository-per-project.md) |
 
 <!--

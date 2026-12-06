@@ -17,8 +17,8 @@
 
 ## 4. Consolidation
 
-- [ ] 4.1 Write the README section "Published test environment (Vercel)" for the manager, and link ADR-0006 of `pta-api` from the ADR index
-- [ ] 4.2 Reverse proofs: break each rule on purpose, one at a time, and confirm the target test fails
-- [ ] 4.3 Run `pnpm format:check`, `pnpm verify`, `pnpm build`, `pnpm test:e2e`, and `pnpm test:coverage`
-- [ ] 4.4 Write `docs/changes/deploy-test-environment-web.md` and update the changes index
-- [ ] 4.5 Review the branch and prepare the pull request text, with the manager's checklist
+- [x] 4.1 Write the README section "Published test environment (Vercel)" for the manager, and link ADR-0006 of `pta-api` from the ADR index
+- [x] 4.2 Reverse proofs: break each rule on purpose, one at a time, and confirm the target test fails
+- [x] 4.3 Run `pnpm format:check`, `pnpm verify`, `pnpm build`, `pnpm test:e2e`, and `pnpm test:coverage`
+- [x] 4.4 Write `docs/changes/deploy-test-environment-web.md` and update the changes index
+- [x] 4.5 Review the branch and prepare the pull request text, with the manager's checklist
