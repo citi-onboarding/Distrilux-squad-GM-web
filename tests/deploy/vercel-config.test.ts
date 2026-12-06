@@ -1,7 +1,6 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-
 import { describe, expect, it } from "vitest";
+
+import { readRepositoryFile } from "./read-repository-file";
 
 interface Rewrite {
   source: string;
@@ -13,11 +12,7 @@ interface VercelConfig {
   git?: { deploymentEnabled?: boolean };
 }
 
-// A path, not a URL: the jsdom test environment replaces the global `URL`,
-// which Node's file functions do not accept.
-const configPath = fileURLToPath(import.meta.resolve("../../vercel.json"));
-
-const config = JSON.parse(readFileSync(configPath, "utf8")) as VercelConfig;
+const config = JSON.parse(readRepositoryFile("vercel.json")) as VercelConfig;
 
 describe("Vercel routing", () => {
   it("forwards every /api request to the pta-api test environment, keeping the path", () => {

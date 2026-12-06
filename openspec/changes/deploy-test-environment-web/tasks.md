@@ -11,9 +11,9 @@
 
 ## 3. Cycle 2: Deploy after CI
 
-- [ ] 3.1 Red: the developer adds `yaml` and writes failing tests that parse `ci-web.yml`: a `deploy` job that needs the CI job, runs only for a push or a manual start on `develop`, deploys with the pinned CLI to production with the three secrets, never runs two deploys at once, and a workflow that cancels older runs only for pull requests
-- [ ] 3.2 Green: add the `deploy` job and the concurrency rules to `ci-web.yml`
-- [ ] 3.3 Refactor with every test still green
+- [x] 3.1 Red: the developer adds `yaml` and writes failing tests that parse `ci-web.yml`: a `deploy` job that needs the CI job, runs only for a push or a manual start on `develop`, deploys with the pinned CLI to production with the three secrets, never runs two deploys at once, and a workflow that cancels older runs only for pull requests
+- [x] 3.2 Green: add the `deploy` job and the concurrency rules to `ci-web.yml`
+- [x] 3.3 Refactor with every test still green
 
 ## 4. Consolidation
 
