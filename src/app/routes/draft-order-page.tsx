@@ -1,16 +1,27 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
+import {
+  customerProfilePath as profilePath,
+  newOrderPath,
+} from "@/features/customers/lib/customer-paths";
 import type { AddItemBody } from "@/features/orders/api/orders-api";
 import {
   MIN_PRODUCT_SEARCH_LENGTH,
   useDraftChanges,
   useDraftQuery,
+  useOrderAction,
   useProductSearchQuery,
+  useSavedOrder,
+  useStartNewOrder,
+  type DraftChange,
 } from "@/features/orders/api/orders-queries";
-import type { Draft } from "@/features/orders/api/orders-schemas";
+import type { Draft, OrderStatus } from "@/features/orders/api/orders-schemas";
 import { DraftItemsTable } from "@/features/orders/components/draft-items-table";
 import { DraftSummary } from "@/features/orders/components/draft-summary";
+import { OrderMessage } from "@/features/orders/components/order-message";
+import { OrderView } from "@/features/orders/components/order-view";
+import { SendOrderButton } from "@/features/orders/components/send-order-button";
 import { ProductResults } from "@/features/orders/components/product-results";
 import { refusalDetail } from "@/features/orders/lib/api-refusal";
 import { formatSavedTime } from "@/features/orders/lib/order-format";
@@ -26,11 +37,8 @@ import { TextField } from "@/shared/ui/text-field";
 import { useApiClient } from "../api-client";
 
 const SEARCH_PAUSE_MS = 300;
+const SEND_FAILED = "Não foi possível enviar o pedido. Tente de novo.";
 const LINK_CLASSES = "text-brand hover:text-brand-light font-semibold";
-
-function profilePath(code: string): string {
-  return `/clientes/${encodeURIComponent(code)}`;
-}
 
 function useDebounced(value: string, delayMs: number): string {
   const [debounced, setDebounced] = useState(value);
@@ -85,12 +93,32 @@ function DraftEditor({ draft }: { draft: Draft }) {
   const apiClient = useApiClient();
   const navigate = useNavigate();
   const changes = useDraftChanges(apiClient, draft);
+  const action = useOrderAction(apiClient, draft);
+  const sending = action.isPending;
+  const busy = changes.isPending || sending;
+  const actionRefusal =
+    action.error === null ? null : (refusalDetail(action.error) ?? SEND_FAILED);
   const refusal =
     changes.error === null
       ? null
       : (refusalDetail(changes.error) ??
         "Não foi possível salvar a alteração.");
   const full = draft.itemCount >= draft.maxItems;
+  const savedOrder = useSavedOrder(draft.customer.code);
+
+  // A saved change answers a sending's refusal, so the refusal goes away.
+  async function change(c: DraftChange) {
+    const outcome = await changes.send(c);
+    if (outcome === "saved") action.reset();
+    return outcome;
+  }
+
+  // A quantity typed right before is saved first; the total sent is the saved one (RN-05).
+  async function send() {
+    if ((await changes.whenSaved()) === "failed") return;
+    const saved = savedOrder() ?? draft;
+    action.mutate({ kind: "submit", confirmedTotalCents: saved.totalCents });
+  }
 
   // A quantity left for this button is saved first; if it fails, the screen stays.
   async function saveAndLeave() {
@@ -105,11 +133,16 @@ function DraftEditor({ draft }: { draft: Draft }) {
         backTo={profilePath(draft.customer.code)}
         title={`Novo pedido · ${draft.customer.legalName}`}
         subtitle={
-          changes.isPending
-            ? "Salvando..."
-            : `Rascunho #${String(draft.id)} salvo automaticamente às ${formatSavedTime(draft.savedAt)}`
+          sending
+            ? "Enviando ao ERP..."
+            : changes.isPending
+              ? "Salvando..."
+              : `Rascunho #${String(draft.id)} salvo automaticamente às ${formatSavedTime(draft.savedAt)}`
         }
       />
+
+      {actionRefusal ? <Banner tone="danger">{actionRefusal}</Banner> : null}
+      <OrderMessage order={draft} />
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* grid-cols-1 keeps each card within the column, so the items table scrolls inside it. */}
@@ -132,8 +165,8 @@ function DraftEditor({ draft }: { draft: Draft }) {
               ) : null}
               {refusal ? <Banner tone="danger">{refusal}</Banner> : null}
               <ProductSearch
-                busy={changes.isPending}
-                onAdd={(body) => void changes.send({ kind: "add", body })}
+                busy={busy}
+                onAdd={(body) => void change({ kind: "add", body })}
               />
             </div>
           </Card>
@@ -144,12 +177,12 @@ function DraftEditor({ draft }: { draft: Draft }) {
           >
             <DraftItemsTable
               items={draft.items}
-              busy={changes.isPending}
+              busy={busy}
               onChangeQuantity={(productCode, quantity) =>
-                changes.send({ kind: "change", productCode, quantity })
+                change({ kind: "change", productCode, quantity })
               }
               onRemove={(productCode) =>
-                void changes.send({ kind: "remove", productCode })
+                void change({ kind: "remove", productCode })
               }
             />
           </Card>
@@ -159,9 +192,17 @@ function DraftEditor({ draft }: { draft: Draft }) {
           <DraftSummary
             draft={draft}
             actions={
-              <Button onClick={() => void saveAndLeave()}>
-                Salvar rascunho e sair
-              </Button>
+              <>
+                <SendOrderButton
+                  draft={draft}
+                  sending={sending}
+                  busy={busy}
+                  onSend={() => void send()}
+                />
+                <Button disabled={sending} onClick={() => void saveAndLeave()}>
+                  Salvar rascunho e sair
+                </Button>
+              </>
             }
           />
         </aside>
@@ -170,11 +211,65 @@ function DraftEditor({ draft }: { draft: Draft }) {
   );
 }
 
+/** An order that is no longer a draft, with the action its status allows. */
+function SentOrder({
+  order,
+  onRefresh,
+  refreshing,
+}: {
+  order: Draft;
+  onRefresh: () => void;
+  refreshing: boolean;
+}) {
+  const apiClient = useApiClient();
+  const action = useOrderAction(apiClient, order);
+  const startNewOrder = useStartNewOrder(order.customer.code);
+  const problem =
+    action.error === null ? null : (refusalDetail(action.error) ?? SEND_FAILED);
+  return (
+    <OrderView
+      order={order}
+      profilePath={profilePath(order.customer.code)}
+      newOrderPath={newOrderPath(order.customer.code)}
+      busy={action.isPending || refreshing}
+      problem={problem}
+      onReopen={() => action.mutate({ kind: "reopen" })}
+      onTryAgain={(confirmedTotalCents) =>
+        action.mutate({ kind: "submit", confirmedTotalCents })
+      }
+      onRefresh={onRefresh}
+      onNewOrder={startNewOrder}
+    />
+  );
+}
+
+/**
+ * A sending, a reopening, or a new order changes the view: the focus goes to
+ * its heading, so keyboard and screen reader users learn the new status. The
+ * first status shown (the opening) leaves the focus alone.
+ */
+function useHeadingFocusOnStatusChange(status: OrderStatus | null) {
+  const view = useRef<HTMLDivElement>(null);
+  const shownStatus = useRef<OrderStatus | null>(null);
+  useEffect(() => {
+    if (status === null) return;
+    const previous = shownStatus.current;
+    shownStatus.current = status;
+    if (previous === null || previous === status) return;
+    const heading = view.current?.querySelector("h1");
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus();
+  }, [status]);
+  return view;
+}
+
 export function DraftOrderPage() {
   const apiClient = useApiClient();
   const [searchParams] = useSearchParams();
   const customerCode = searchParams.get("cliente")?.trim() || null;
   const draftQuery = useDraftQuery(apiClient, customerCode);
+  const view = useHeadingFocusOnStatusChange(draftQuery.data?.status ?? null);
 
   if (customerCode === null) {
     return (
@@ -230,5 +325,18 @@ export function DraftOrderPage() {
     );
   }
 
-  return <DraftEditor draft={draftQuery.data} />;
+  const order = draftQuery.data;
+  return (
+    <div ref={view} className="min-w-0">
+      {order.status !== "RASCUNHO" ? (
+        <SentOrder
+          order={order}
+          refreshing={draftQuery.isFetching}
+          onRefresh={() => void draftQuery.refetch()}
+        />
+      ) : (
+        <DraftEditor draft={order} />
+      )}
+    </div>
+  );
 }
