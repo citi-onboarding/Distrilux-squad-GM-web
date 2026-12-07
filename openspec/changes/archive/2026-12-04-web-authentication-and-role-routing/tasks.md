@@ -28,4 +28,4 @@
 
 - [x] 5.1 Run full verification gates: `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e` (documenting host `libnspr4.so` limitation honestly)
 - [x] 5.2 Create `docs/changes/web-authentication-and-role-routing.md` from `docs/templates/change.md` with real command outputs and update `docs/changes/README.md`
-- [ ] 5.3 Validate OpenSpec strictly (`pnpm spec:validate`) and await explicit user confirmation before archiving
+- [x] 5.3 Validate OpenSpec strictly (`pnpm spec:validate`) and await explicit user confirmation before archiving

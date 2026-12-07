@@ -1,11 +1,11 @@
 ---
 change_id: web-authentication-and-role-routing
 date: 2026-12-02
-status: in-progress
+status: shipped
 owners: [pta-web]
 tags: [authentication, routing, rbac, accessibility, design-system]
 related_adrs: [ADR-0001]
-openspec_change: openspec/changes/web-authentication-and-role-routing/
+openspec_change: openspec/changes/archive/2026-12-04-web-authentication-and-role-routing/
 ---
 
 # Web Entrar screen and role-based route protection
@@ -60,11 +60,11 @@ Implement the prototype-aligned **Entrar** screen (`/entrar`), server-backed coo
 
 ## Related artifacts
 
-- Proposal: `openspec/changes/web-authentication-and-role-routing/proposal.md`
-- Specification: `openspec/changes/web-authentication-and-role-routing/specs/auth/spec.md`
-- Design: `openspec/changes/web-authentication-and-role-routing/design.md`
-- Tasks: `openspec/changes/web-authentication-and-role-routing/tasks.md`
-- Related ADRs: `docs/adr/0001-design-system.md` (Web ADR-0001), `../pta-api/docs/adr/0001-authentication-and-session-strategy.md` (API ADR-0001)
+- Proposal: `openspec/changes/archive/2026-12-04-web-authentication-and-role-routing/proposal.md`
+- Specification: `openspec/specs/auth/spec.md`
+- Design: `openspec/changes/archive/2026-12-04-web-authentication-and-role-routing/design.md`
+- Tasks: `openspec/changes/archive/2026-12-04-web-authentication-and-role-routing/tasks.md`
+- Related ADRs: `docs/adr/0001-design-system.md` (Web ADR-0001), [`docs/adr/0001-authentication-and-session-strategy.md`](https://github.com/citi-onboarding/Distrilux-squad-GM-api/blob/develop/docs/adr/0001-authentication-and-session-strategy.md) (API ADR-0001)
 
 ## Usage
 

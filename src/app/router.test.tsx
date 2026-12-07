@@ -12,39 +12,14 @@ import { server } from "@/shared/testing/msw/server";
 
 import { ApiClientProvider } from "./api-client-provider";
 import { routes } from "./router";
+import {
+  API_BASE_URL,
+  freshSyncStatusHandler,
+  TEST_USERS,
+} from "./testing/portal-fixtures";
+import { emptyCustomersHandler } from "./testing/customer-fixtures";
 
-const API_BASE_URL = "http://localhost:3001";
-
-const USERS: Record<AuthenticatedUser["papel"], AuthenticatedUser> = {
-  VENDEDOR: {
-    id: "00000000-0000-4000-8000-000000000010",
-    nome: "Patrícia Lins",
-    email: "patricia.lins@distrilux.dev",
-    papel: "VENDEDOR",
-    vendedorErp: "Patrícia Lins",
-  },
-  GERENTE: {
-    id: "00000000-0000-4000-8000-000000000020",
-    nome: "Fernanda Cavalcanti",
-    email: "fernanda.cavalcanti@distrilux.dev",
-    papel: "GERENTE",
-    vendedorErp: null,
-  },
-  FINANCEIRO: {
-    id: "00000000-0000-4000-8000-000000000021",
-    nome: "Sérgio Barros",
-    email: "sergio.barros@distrilux.dev",
-    papel: "FINANCEIRO",
-    vendedorErp: null,
-  },
-  ADMINISTRADOR: {
-    id: "00000000-0000-4000-8000-000000000030",
-    nome: "Lucas Moura",
-    email: "lucas.moura@distrilux.dev",
-    papel: "ADMINISTRADOR",
-    vendedorErp: null,
-  },
-};
+const USERS = TEST_USERS;
 
 function setupAuthMock(initialUser: AuthenticatedUser | null = null) {
   let activeUser: AuthenticatedUser | null = initialUser;
@@ -92,6 +67,12 @@ function setupAuthMock(initialUser: AuthenticatedUser | null = null) {
       activeUser = matched;
       return HttpResponse.json({ user: matched });
     }),
+    // The portal shell reads the ERP sync status on every signed-in screen.
+    freshSyncStatusHandler(),
+    emptyCustomersHandler(),
+    http.get(`${API_BASE_URL}/api/v1/erp-sync/runs`, () =>
+      HttpResponse.json({ runs: [] }),
+    ),
     http.post(`${API_BASE_URL}/api/v1/auth/logout`, () => {
       logoutCalls += 1;
       activeUser = null;
@@ -410,7 +391,7 @@ describe("application router, role menus, and portal shell", () => {
       ).toBeInTheDocument();
 
       const backLink = screen.getByRole("link", {
-        name: /voltar para minha página inicial/i,
+        name: "Ir para o início",
       });
       expect(backLink).toHaveAttribute("href", ownHomePath);
     },

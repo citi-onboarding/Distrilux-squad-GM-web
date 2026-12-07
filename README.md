@@ -1,5 +1,7 @@
 # Distrilux
 
+> Related repositories: [Distrilux-squad-GM-api](https://github.com/citi-onboarding/Distrilux-squad-GM-api) (back end and REST API) · [Distrilux-squad-GM-mobile](https://github.com/citi-onboarding/Distrilux-squad-GM-mobile) (mobile app).
+
 A scalable foundation for React single-page applications that consume external APIs. The repository enforces architectural boundaries while providing routing, server-state management, testing, CI, and production-ready static delivery.
 
 ## Included
@@ -22,6 +24,20 @@ A scalable foundation for React single-page applications that consume external A
 - Node.js 22.12 or later
 - pnpm 12 or later (enable it with `corepack enable`)
 - Docker for container validation
+
+## How to run locally
+
+1. Install the dependencies and create the environment file:
+   ```bash
+   pnpm install --frozen-lockfile
+   cp .env.example .env.local
+   ```
+   `.env.example` already points `VITE_API_URL=http://localhost:3001` at the API ([Distrilux-squad-GM-api](https://github.com/citi-onboarding/Distrilux-squad-GM-api)).
+2. Start the development server:
+   ```bash
+   pnpm dev
+   ```
+   The web application is available at `http://localhost:5173`.
 
 ## Local setup
 
@@ -51,11 +67,12 @@ Read [docs/architecture.md](docs/architecture.md) for the rules and [docs/boiler
 
 All frontend environment values are public and embedded during `vite build`:
 
-| Variable        | Default                 | Purpose                        |
-| --------------- | ----------------------- | ------------------------------ |
-| `VITE_APP_NAME` | `Distrilux`             | Browser title and display name |
-| `VITE_APP_URL`  | `http://localhost:5173` | Public application URL         |
-| `VITE_API_URL`  | `http://localhost:3001` | pta-api base URL (no path)     |
+| Variable               | Default                 | Purpose                                                                                 |
+| ---------------------- | ----------------------- | --------------------------------------------------------------------------------------- |
+| `VITE_APP_NAME`        | `Distrilux`             | Browser title and display name                                                          |
+| `VITE_APP_URL`         | `http://localhost:5173` | Public application URL                                                                  |
+| `VITE_API_URL`         | `http://localhost:3001` | pta-api base URL (no path)                                                              |
+| `VITE_APP_ENVIRONMENT` | `development`           | `development`, `test`, or `production`; only `test` shows the "Ambiente de teste" strip |
 
 Never store secrets in `VITE_*` variables. Private keys, privileged credentials, HTTP-only cookie handling, and other protected behavior belong in the backend.
 
@@ -109,5 +126,45 @@ The production build is a static SPA. The included Nginx configuration:
 docker build -t pta-web .
 docker run --rm -p 3000:8080 pta-web
 ```
+
+## Published test environment (Vercel)
+
+The test environment that the client uses runs on Vercel at `https://distrilux-squad-gm-web.vercel.app`. Vercel's Git integration deploys each push to `main` ([`pta-api` ADR-0006](https://github.com/citi-onboarding/Distrilux-squad-GM-api/blob/develop/docs/adr/0006-test-environment-hosting.md)), so the portal changes when `develop` is released to `main`, together with the API on Railway. `vercel.json` forwards `/api/*` to `https://distrilux-api.up.railway.app`, serves the portal for every other path except missing files under `/assets/` (which answer `404`), caches `/assets/*` for a year, and never caches `/health.json`. "CI — PTA Web" only runs the checks, on pushes and pull requests to `develop` and `main`, so the release pull request into `main` is checked before Vercel publishes it; it does not deploy.
+
+### Project settings (Vercel dashboard)
+
+- **Git:** repository `citi-onboarding/Distrilux-squad-GM-web`, production branch `main`, root directory `.`; `vercel.json` already sets Vite, `pnpm build`, and `dist`. **Settings → General:** Node.js 22.x.
+- **Environment variables**, Production environment (`<web address>` is the production address above):
+
+  | Variable               | Value           |
+  | ---------------------- | --------------- |
+  | `VITE_APP_NAME`        | `DistriLux`     |
+  | `VITE_APP_URL`         | `<web address>` |
+  | `VITE_API_URL`         | `<web address>` |
+  | `VITE_APP_ENVIRONMENT` | `test`          |
+
+  `VITE_API_URL` is the web address on purpose: the browser calls `/api` on the same site, and Vercel forwards it to Railway. The values are read at build time, so a change needs a redeploy.
+
+- **`CORS_ORIGINS`** of `pta-api` on Railway holds `<web address>`; without it, the API refuses sign-in from the portal.
+- Vercel also builds previews of other branches and pull requests. This is accepted: they stay behind the Vercel team login, never change the production address, and have no production variables, so sign-in does not reach the test API there. They can be turned off in **Settings → Git**.
+
+### Updating the test environment
+
+Open a pull request from `develop` to `main` and wait for its checks. After the merge, Vercel deploys the portal and Railway deploys the API. Do it before the homologation and the final presentation.
+
+### Checking the published portal
+
+- `<web address>/entrar` shows the "Ambiente de teste" strip above the sign-in form.
+- Opening `<web address>/clientes` directly loads the portal (and asks to sign in), not a Vercel 404.
+- Signing in with a test user opens the home screen with today's date and the ERP sync indicator; reloading the page keeps the session.
+- `<web address>/health.json` answers `200` with `Cache-Control: no-store`.
+- `<web address>/assets/missing.js` answers `404`, and a real file under `/assets/` (see the page source) answers with `Cache-Control: public, max-age=31536000, immutable`:
+
+  ```bash
+  curl -sI <web address>/assets/missing.js | head -1
+  curl -sI <web address>/health.json | grep -i cache-control
+  ```
+
+To roll back, promote the previous deployment in the Vercel dashboard.
 
 See [docs/future-improvements.md](docs/future-improvements.md) for intentionally deferred repository and product decisions.

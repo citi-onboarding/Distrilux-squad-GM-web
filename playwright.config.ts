@@ -13,6 +13,9 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${port}`,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
+    // The entrance fade (`ds-fade`) would let axe measure contrast while text
+    // is still fading in; the CSS turns it off for reduced motion.
+    contextOptions: { reducedMotion: "reduce" },
   },
   projects: [
     {

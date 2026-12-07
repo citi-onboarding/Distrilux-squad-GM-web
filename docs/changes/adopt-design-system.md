@@ -1,11 +1,11 @@
 ---
 change_id: adopt-design-system
 date: 2026-12-01
-status: in-progress
+status: shipped
 owners: [Luis Miguel]
 tags: [design-system, ui, accessibility, tailwind, mobile, customers]
 related_adrs: [ADR-0001]
-openspec_change: openspec/changes/adopt-design-system/
+openspec_change: openspec/changes/archive/2026-12-04-adopt-design-system/
 ---
 
 # Adopt DistriLux dark-first design system and rebuild portal and mobile foundations
@@ -67,10 +67,10 @@ Establish a unified dark navy (`#081428`) and electric gold (`#F2B705`) visual a
 
 ## Related artifacts
 
-- Proposal: `openspec/changes/adopt-design-system/proposal.md`
-- Specifications: `openspec/changes/adopt-design-system/specs/customers/spec.md`, `openspec/changes/adopt-design-system/specs/design-system/spec.md`
-- Design: `openspec/changes/adopt-design-system/design.md`
-- Tasks: `openspec/changes/adopt-design-system/tasks.md`
+- Proposal: `openspec/changes/archive/2026-12-04-adopt-design-system/proposal.md`
+- Specifications: `openspec/specs/customers/spec.md`, `openspec/specs/design-system/spec.md`
+- Design: `openspec/changes/archive/2026-12-04-adopt-design-system/design.md`
+- Tasks: `openspec/changes/archive/2026-12-04-adopt-design-system/tasks.md`
 - Related ADR: `docs/adr/0001-design-system.md` (ADR-0001)
 - Design specification: `/DESIGN.md`
 

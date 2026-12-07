@@ -4,10 +4,7 @@ Describe the problem, the chosen behavior, and the solution.
 
 ## Projects affected
 
-- [ ] `pta-api`
 - [ ] `pta-web`
-- [ ] `pta-mobile`
-- [ ] Root / CI / Documentation
 
 ## OpenSpec, TDD, and documentation
 

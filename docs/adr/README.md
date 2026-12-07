@@ -2,7 +2,7 @@
 
 Architecture Decision Records capture consequential technical choices that future contributors need to understand.
 
-> **Cross-project decisions** live in [`pta-api/docs/adr`](../../../pta-api/docs/adr/README.md). ADR-003 there defines how `pta-web`, `pta-api`, and `pta-mobile` fit together, including that this project talks only to `pta-api` and never to the ERP. This index lists only decisions specific to `pta-web`.
+> **Cross-project decisions** live in [`pta-api/docs/adr`](https://github.com/citi-onboarding/Distrilux-squad-GM-api/blob/develop/docs/adr/README.md). ADR-003 there defines how `pta-web`, `pta-api`, and `pta-mobile` fit together, including that this project talks only to `pta-api` and never to the ERP. ADR-0006 there defines the hosting of the test environment (Vercel for `pta-web`, Railway for `pta-api`, `/api` forwarded on the same site, deploys from `develop` after CI). This index lists only decisions specific to `pta-web`.
 
 ## When to create an ADR
 

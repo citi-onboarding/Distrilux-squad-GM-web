@@ -45,7 +45,7 @@ export function AccessDeniedView({ homeRoute }: AccessDeniedViewProps) {
           className="ds-btn-primary border-brand bg-brand text-ink-inverse hover:border-brand-hover hover:bg-brand-hover mt-6 inline-flex min-h-10 items-center justify-center rounded-md border px-5 text-sm font-bold no-underline transition-[background-color,border-color,box-shadow,transform]"
           to={homeRoute}
         >
-          Voltar para minha página inicial
+          Ir para o início
         </Link>
       </Card>
     </div>

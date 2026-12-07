@@ -5,9 +5,12 @@ import { Badge } from "@/shared/ui/badge";
 import { Banner } from "@/shared/ui/banner";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
+import { DataTable, type DataTableColumn } from "@/shared/ui/data-table";
 import { DescriptionList } from "@/shared/ui/description-list";
 import { Dialog } from "@/shared/ui/dialog";
+import { EmptyState } from "@/shared/ui/empty-state";
 import { KpiCard } from "@/shared/ui/kpi-card";
+import { LoadingState } from "@/shared/ui/loading-state";
 import { PageHeader } from "@/shared/ui/page-header";
 import { ProgressBar } from "@/shared/ui/progress-bar";
 import { SegmentedControl } from "@/shared/ui/segmented-control";
@@ -36,8 +39,69 @@ const swatches = [
   { name: "danger", hex: "#FF9A8F", className: "bg-danger" },
 ] as const;
 
+type ShowcaseCustomerRow = {
+  id: string;
+  code: string;
+  name: string;
+  city: string;
+  available: string;
+  status: string;
+  tone: "success" | "warning" | "danger";
+};
+
+const showcaseRows: readonly ShowcaseCustomerRow[] = [
+  {
+    id: "C0001",
+    code: "C0001",
+    name: "Elétrica Suape S.A.",
+    city: "Feira de Santana / BA",
+    available: "R$ 58.143,31",
+    status: "Ativo",
+    tone: "success",
+  },
+  {
+    id: "C0031",
+    code: "C0031",
+    name: "Elétrica Arcoverde ME",
+    city: "Recife / PE",
+    available: "R$ 245.407,75",
+    status: "Com vencidos",
+    tone: "warning",
+  },
+  {
+    id: "C0006",
+    code: "C0006",
+    name: "Distribuidora Afogados EIRELI",
+    city: "Recife / PE",
+    available: "R$ 0,00",
+    status: "Bloqueado",
+    tone: "danger",
+  },
+];
+
+const showcaseColumns: readonly DataTableColumn<ShowcaseCustomerRow>[] = [
+  { id: "code", header: "Código", tone: "mono", render: (row) => row.code },
+  { id: "name", header: "Cliente", render: (row) => row.name },
+  { id: "city", header: "Cidade / UF", render: (row) => row.city },
+  {
+    id: "status",
+    header: "Situação",
+    render: (row) => <Badge tone={row.tone}>{row.status}</Badge>,
+  },
+  {
+    id: "available",
+    header: "Limite disponível",
+    align: "right",
+    tone: "numeric",
+    render: (row) => row.available,
+  },
+];
+
 export function DesignSystemShowcasePage() {
   const [syncState, setSyncState] = useState<SyncStatusState>("online");
+  const [tableState, setTableState] = useState<"data" | "loading" | "empty">(
+    "data",
+  );
   const [activeTab, setActiveTab] = useState("components");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("ALL");
@@ -240,6 +304,72 @@ export function DesignSystemShowcasePage() {
                         label="Uso crítico de crédito"
                         tone="warning"
                         size="md"
+                      />
+                    </div>
+                  </Card>
+
+                  <Card
+                    title="Tabela, estado vazio e estado de carregamento"
+                    titleStyle="kicker"
+                  >
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                      <SegmentedControl
+                        ariaLabel="Estado da tabela de exemplo"
+                        value={tableState}
+                        onChange={(value) => {
+                          if (
+                            value === "data" ||
+                            value === "loading" ||
+                            value === "empty"
+                          ) {
+                            setTableState(value);
+                          }
+                        }}
+                        options={[
+                          { value: "data", label: "Com dados" },
+                          { value: "loading", label: "Carregando" },
+                          { value: "empty", label: "Vazio" },
+                        ]}
+                      />
+                      <LoadingState
+                        variant="inline"
+                        message="Exemplo de indicador em linha..."
+                      />
+                    </div>
+
+                    <DataTable
+                      caption="Clientes de exemplo do design system"
+                      columns={showcaseColumns}
+                      rows={tableState === "data" ? showcaseRows : []}
+                      getRowKey={(row) => row.id}
+                      onRowClick={(row) =>
+                        setToastMessage(`Cliente ${row.name} selecionado.`)
+                      }
+                      getRowAriaLabel={(row) => `Abrir ${row.name}`}
+                      countLabel={
+                        tableState === "data"
+                          ? `${showcaseRows.length} clientes`
+                          : "0 clientes"
+                      }
+                      loading={tableState === "loading"}
+                      loadingMessage="Carregando clientes do ERP..."
+                      emptyTitle="Nenhum cliente encontrado"
+                      emptyDescription="Ajuste os filtros ou aguarde a próxima sincronização com o ERP."
+                      emptyAction={
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => setTableState("data")}
+                        >
+                          Restaurar exemplo
+                        </Button>
+                      }
+                    />
+
+                    <div className="mt-6">
+                      <EmptyState
+                        title="Fila do financeiro vazia"
+                        description="Quando um vendedor encaminhar um pedido barrado por crédito, ele aparecerá aqui."
                       />
                     </div>
                   </Card>

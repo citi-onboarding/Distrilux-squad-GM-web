@@ -1,0 +1,55 @@
+import { http, HttpResponse } from "msw";
+
+import type { AuthenticatedUser, UserRole } from "@/features/auth/types/auth";
+
+/** Shared fixtures of the routing tests of `src/app`. */
+export const API_BASE_URL = "http://localhost:3001";
+
+export const TEST_USERS: Record<UserRole, AuthenticatedUser> = {
+  VENDEDOR: {
+    id: "00000000-0000-4000-8000-000000000010",
+    nome: "Patrícia Lins",
+    email: "patricia.lins@distrilux.dev",
+    papel: "VENDEDOR",
+    vendedorErp: "Patrícia Lins",
+  },
+  GERENTE: {
+    id: "00000000-0000-4000-8000-000000000020",
+    nome: "Fernanda Cavalcanti",
+    email: "fernanda.cavalcanti@distrilux.dev",
+    papel: "GERENTE",
+    vendedorErp: null,
+  },
+  FINANCEIRO: {
+    id: "00000000-0000-4000-8000-000000000021",
+    nome: "Sérgio Barros",
+    email: "sergio.barros@distrilux.dev",
+    papel: "FINANCEIRO",
+    vendedorErp: null,
+  },
+  ADMINISTRADOR: {
+    id: "00000000-0000-4000-8000-000000000030",
+    nome: "Lucas Moura",
+    email: "lucas.moura@distrilux.dev",
+    papel: "ADMINISTRADOR",
+    vendedorErp: null,
+  },
+};
+
+/** Every resource synchronized at 11:50 in Recife, nothing stale. */
+export const FRESH_SYNC_STATUS = {
+  resources: ["customers", "products", "receivables"].map((resource) => ({
+    resource,
+    lastSuccessAt: "2026-11-30T14:50:00.000Z",
+    stale: false,
+  })),
+  oldestSuccessAt: "2026-11-30T14:50:00.000Z",
+  lastRun: null,
+  erpUnavailable: false,
+};
+
+export function freshSyncStatusHandler() {
+  return http.get(`${API_BASE_URL}/api/v1/erp-sync/status`, () =>
+    HttpResponse.json(FRESH_SYNC_STATUS),
+  );
+}
