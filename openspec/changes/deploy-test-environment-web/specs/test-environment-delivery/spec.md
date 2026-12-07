@@ -2,7 +2,7 @@
 
 ### Requirement: Routing on Vercel
 
-The published portal SHALL forward every request under `/api/` to the `pta-api` test environment at `https://distrilux-api.up.railway.app`, keeping the path, SHALL serve the portal (`index.html`) for any other path that is not a built file, and MUST NOT be deployed by Vercel's own Git integration.
+The published portal SHALL forward every request under `/api/` to the `pta-api` test environment at `https://distrilux-api.up.railway.app`, keeping the path, SHALL serve the portal (`index.html`) for any other path that is not a built file, except under `/assets/`, where a missing file SHALL answer `404`, SHALL cache files under `/assets/` for a year and never cache `/health.json`, and MUST NOT be deployed by Vercel's own Git integration.
 
 #### Scenario: API request through the web address
 
@@ -13,6 +13,21 @@ The published portal SHALL forward every request under `/api/` to the `pta-api` 
 
 - **WHEN** a user opens `/clientes` directly on the web address
 - **THEN** the portal is served and the router draws the screen
+
+#### Scenario: Missing asset
+
+- **WHEN** the browser asks for a file under `/assets/` that the build does not have
+- **THEN** the answer is `404`, not the portal
+
+#### Scenario: Asset cache
+
+- **WHEN** the browser downloads a built file under `/assets/`
+- **THEN** the answer has `Cache-Control: public, max-age=31536000, immutable`
+
+#### Scenario: Health file
+
+- **WHEN** someone asks for `/health.json`
+- **THEN** the answer has `Cache-Control: no-store`
 
 #### Scenario: No deploy from Vercel's Git integration
 

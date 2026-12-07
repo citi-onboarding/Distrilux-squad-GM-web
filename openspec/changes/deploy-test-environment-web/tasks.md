@@ -22,3 +22,16 @@
 - [x] 4.3 Run `pnpm format:check`, `pnpm verify`, `pnpm build`, `pnpm test:e2e`, and `pnpm test:coverage`
 - [x] 4.4 Write `docs/changes/deploy-test-environment-web.md` and update the changes index
 - [x] 4.5 Review the branch and prepare the pull request text, with the manager's checklist
+
+## 5. Cycle 3: Asset and health rules on Vercel (review of the pull request)
+
+- [x] 5.1 Red: the developer writes failing tests that read `vercel.json`: the fallback skips `/assets/`, assets cached for a year, `/health.json` never cached
+- [x] 5.2 Green: update the fallback and add `headers` to `vercel.json`
+- [x] 5.3 Refactor with every test still green
+
+## 6. Consolidation after the review
+
+- [x] 6.1 Update the README checklist and the change document
+- [x] 6.2 Reverse proofs for the new rules
+- [x] 6.3 Run `pnpm format:check`, `pnpm verify`, `pnpm build`, `pnpm test:e2e`, and `pnpm test:coverage`
+- [x] 6.4 Update the pull request text and reply to the review

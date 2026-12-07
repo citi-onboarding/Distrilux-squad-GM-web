@@ -129,7 +129,7 @@ docker run --rm -p 3000:8080 pta-web
 
 ## Published test environment (Vercel)
 
-The test environment that the client uses runs on Vercel, deployed from `develop` by the `deploy` job of "CI — PTA Web" after the checks pass ([`pta-api` ADR-0006](https://github.com/citi-onboarding/Distrilux-squad-GM-api/blob/develop/docs/adr/0006-test-environment-hosting.md)). `vercel.json` forwards `/api/*` to `https://distrilux-api.up.railway.app`, serves the portal for every other path, and stops Vercel from deploying commits by itself.
+The test environment that the client uses runs on Vercel, deployed from `develop` by the `deploy` job of "CI — PTA Web" after the checks pass ([`pta-api` ADR-0006](https://github.com/citi-onboarding/Distrilux-squad-GM-api/blob/develop/docs/adr/0006-test-environment-hosting.md)). `vercel.json` forwards `/api/*` to `https://distrilux-api.up.railway.app`, serves the portal for every other path except missing files under `/assets/` (which answer `404`), caches `/assets/*` for a year and never caches `/health.json`, and stops Vercel from deploying commits by itself.
 
 ### Setup (once, by a Vercel and GitHub organization admin)
 
@@ -164,7 +164,13 @@ The test environment that the client uses runs on Vercel, deployed from `develop
 - `<web address>/entrar` shows the "Ambiente de teste" strip above the sign-in form.
 - Opening `<web address>/clientes` directly loads the portal (and asks to sign in), not a Vercel 404.
 - Signing in with a test user opens the home screen with today's date and the ERP sync indicator; reloading the page keeps the session.
-- `<web address>/health.json` answers `200`.
+- `<web address>/health.json` answers `200` with `Cache-Control: no-store`.
+- `<web address>/assets/missing.js` answers `404`, and a real file under `/assets/` (see the page source) answers with `Cache-Control: public, max-age=31536000, immutable`:
+
+  ```bash
+  curl -sI <web address>/assets/missing.js | head -1
+  curl -sI <web address>/health.json | grep -i cache-control
+  ```
 
 If the deploy job fails at `vercel pull`, a secret is missing or wrong. To roll back, promote the previous deployment in the Vercel dashboard.
 

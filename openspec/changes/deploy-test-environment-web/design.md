@@ -18,9 +18,12 @@ See proposal.md (Why). Today:
 
 ### 1. `vercel.json` rewrites
 
-`/api/:path*` → `https://distrilux-api.up.railway.app/api/:path*`, then `/(.*)` → `/index.html`. Vercel serves built files before rewrites, so `/assets/*` and `/health.json` keep working. `git.deploymentEnabled: false` stops Vercel from building pushes by itself.
+`/api/:path*` → `https://distrilux-api.up.railway.app/api/:path*`, then `/((?!assets/).*)` → `/index.html`. Vercel serves built files before rewrites, so `/assets/*` and `/health.json` keep working, and the fallback skips `/assets/`, so a missing asset answers `404` instead of the portal, as in `nginx.conf`. `git.deploymentEnabled: false` stops Vercel from building pushes by itself.
+
+`headers` brings back the cache rules of `nginx.conf`: `/assets/(.*)` gets `Cache-Control: public, max-age=31536000, immutable` (file names carry a content hash), and `/health.json` gets `no-store`.
 
 - **Alternative: the browser calls Railway directly.** Rejected in ADR-0006: the cookie would need `SameSite=None`.
+- **Alternative: keep the plain `/(.*)` fallback.** Rejected in review: a missing `/assets/*.js` after a deploy would answer the portal with `200`, and the browser would fail on an HTML file instead of a clear `404`.
 
 ### 2. A `deploy` job inside "CI — PTA Web"
 
@@ -47,7 +50,7 @@ Unit tests read `vercel.json` and parse the workflow with `yaml` (new exact deve
 - [The Railway address is written in `vercel.json`] → if the service is recreated with another domain, a pull request changes one line; ADR-0006 records it.
 - [The workflow cannot run until the secrets exist] → it fails with a clear Vercel CLI error; the README lists the secrets first.
 - [Manual starts need the CI workflow on the default branch] → `ci-web.yml` already exists on `main`; the manager starts it with "Run workflow" and picks `develop`.
-- [Rewrites cannot be tested locally] → checked on the first deploy with the README checklist (deep link, sign-in, strip).
+- [Rewrites and headers cannot be tested locally] → checked on the first deploy with the README checklist (deep link, missing asset, headers, sign-in, strip).
 
 ## Migration Plan
 

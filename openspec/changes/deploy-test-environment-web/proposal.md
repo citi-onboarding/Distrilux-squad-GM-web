@@ -8,7 +8,7 @@ S2-01 publishes the official test environment. `pta-api` is ready for Railway at
 
 ## What Changes
 
-- New `vercel.json`: forwards `/api/*` to the Railway API keeping the path, serves `index.html` for every other path that is not a file, and turns off Vercel's own Git deployments.
+- New `vercel.json`: forwards `/api/*` to the Railway API keeping the path, serves `index.html` for every other path that is not a file (a missing file under `/assets/` answers `404`), keeps the cache rules of `nginx.conf` (assets for a year, `/health.json` never), and turns off Vercel's own Git deployments.
 - New `deploy` job in `.github/workflows/ci-web.yml`: after the CI checks pass for a push to `develop`, it builds that same commit with the Vercel CLI and deploys it to production on Vercel. Starting the CI by hand on `develop` also deploys, for the first deploy. Deploys never overlap, and a push to `develop` no longer cancels a running CI.
 - Tests that read `vercel.json` and the CI workflow, so a change that breaks these rules fails CI.
 - `yaml` becomes a development dependency, for the workflow test.
