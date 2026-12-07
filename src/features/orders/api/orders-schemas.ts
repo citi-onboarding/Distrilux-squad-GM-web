@@ -27,6 +27,12 @@ export const orderStatusSchema = z.enum([
   "ERRO_ENVIO",
 ]);
 
+const orderIdSchema = z.number().int().positive();
+const orderCustomerSchema = z.strictObject({
+  code: z.string().min(1),
+  legalName: z.string(),
+});
+
 /** The ERP's current credit figures that blocked an order (S2-09). */
 export const creditCheckSchema = z.strictObject({
   limitCents: centsSchema,
@@ -39,9 +45,9 @@ export const creditCheckSchema = z.strictObject({
 
 /** pta-api's `OrderResponse`: the order in any status. */
 export const orderSchema = z.strictObject({
-  id: z.number().int().positive(),
+  id: orderIdSchema,
   status: orderStatusSchema,
-  customer: z.strictObject({ code: z.string().min(1), legalName: z.string() }),
+  customer: orderCustomerSchema,
   items: z.array(
     z.strictObject({
       productCode: z.string().min(1),
@@ -81,6 +87,39 @@ export const orderSchema = z.strictObject({
   creditCheck: creditCheckSchema.nullable(),
 });
 
+/** pta-api's `OrderListResponse` (S2-11): a page of orders, newest first. */
+export const orderListSchema = z.strictObject({
+  orders: z.array(
+    z.strictObject({
+      id: orderIdSchema,
+      status: orderStatusSchema,
+      customer: orderCustomerSchema,
+      sellerName: z.string(),
+      createdAt: z.iso.datetime(),
+      statusChangedAt: z.iso.datetime(),
+      erpNumber: z.number().int().positive().nullable(),
+      itemCount: z.number().int().nonnegative(),
+      totalCents: centsSchema,
+    }),
+  ),
+  total: z.number().int().nonnegative(),
+  page: z.number().int().min(1),
+  pageSize: z.number().int().min(1),
+});
+
+/** pta-api's `OrderHistoryResponse` (S2-11): status changes, oldest first. */
+export const orderHistorySchema = z.strictObject({
+  history: z.array(
+    z.strictObject({
+      fromStatus: orderStatusSchema.nullable(),
+      toStatus: orderStatusSchema,
+      at: z.iso.datetime(),
+      by: z.string(),
+      message: z.string().nullable(),
+    }),
+  ),
+});
+
 export type Product = z.output<typeof productSchema>;
 export type ProductPage = z.output<typeof productPageSchema>;
 export type OrderStatus = z.output<typeof orderStatusSchema>;
@@ -88,3 +127,7 @@ export type CreditCheck = z.output<typeof creditCheckSchema>;
 /** The customer's open order, a draft while its status is RASCUNHO. */
 export type Draft = z.output<typeof orderSchema>;
 export type DraftItem = Draft["items"][number];
+export type OrderList = z.output<typeof orderListSchema>;
+export type ListedOrder = OrderList["orders"][number];
+export type OrderHistory = z.output<typeof orderHistorySchema>;
+export type OrderHistoryEntry = OrderHistory["history"][number];

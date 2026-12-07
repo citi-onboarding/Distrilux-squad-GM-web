@@ -13,6 +13,8 @@ export type TimelineEntry = {
 
 export type TimelineProps = {
   items: readonly TimelineEntry[];
+  /** Names the list for assistive technology. */
+  label?: string;
   className?: string;
 };
 
@@ -24,9 +26,9 @@ const dotClasses: Record<TimelineTone, string> = {
   danger: "bg-danger-dot",
 };
 
-export function Timeline({ items, className = "" }: TimelineProps) {
+export function Timeline({ items, label, className = "" }: TimelineProps) {
   return (
-    <ol className={`m-0 list-none p-0 ${className}`.trim()}>
+    <ol aria-label={label} className={`m-0 list-none p-0 ${className}`.trim()}>
       {items.map((item, index) => {
         const isLast = index === items.length - 1;
         const tone = item.tone ?? "neutral";

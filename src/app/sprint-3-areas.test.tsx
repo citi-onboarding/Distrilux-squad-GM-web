@@ -126,14 +126,14 @@ describe("areas that arrive in Sprint 3", () => {
     { role: "VENDEDOR" as const, path: "/pedidos", title: "Meus pedidos" },
     { role: "FINANCEIRO" as const, path: "/pedidos", title: "Pedidos" },
   ])(
-    "$role keeps the provisional state on $path, which arrives in this sprint",
+    "$role sees the screen of $path, which arrives in this sprint",
     async ({ role, path, title }) => {
       renderAs(role, path);
 
       expect(
         await screen.findByRole("heading", { level: 1, name: title }),
       ).toBeInTheDocument();
-      expect(screen.getByText("Área provisória")).toBeInTheDocument();
+      expect(screen.queryByText("Área provisória")).not.toBeInTheDocument();
       expect(screen.queryByText("Chega na Sprint 3")).not.toBeInTheDocument();
     },
   );

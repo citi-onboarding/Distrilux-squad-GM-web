@@ -338,6 +338,47 @@ export function createFakeOrdersApi({
       sent = orderFields.status === "ENVIADO";
       return HttpResponse.json({ ...draft(), ...orderFields });
     }),
+    // S2-11 reads: the order by id, its history, and the list, from the same state.
+    http.get(`${API_BASE_URL}/api/v1/orders`, async ({ request }) => {
+      await record(request);
+      const order = { ...draft(), ...orderFields } as ReturnType<typeof draft>;
+      return HttpResponse.json({
+        orders: [
+          {
+            id: order.id,
+            status: order.status,
+            customer: order.customer,
+            sellerName: "Patrícia Lins",
+            createdAt: "2026-12-05T13:15:00.000Z",
+            statusChangedAt: "2026-12-05T13:15:00.000Z",
+            erpNumber: order.erpNumber,
+            itemCount: order.itemCount,
+            totalCents: order.totalCents,
+          },
+        ],
+        total: 1,
+        page: 1,
+        pageSize: 20,
+      });
+    }),
+    http.get(`${API_BASE_URL}/api/v1/orders/1`, async ({ request }) => {
+      await record(request);
+      return HttpResponse.json({ ...draft(), ...orderFields });
+    }),
+    http.get(`${API_BASE_URL}/api/v1/orders/1/history`, async ({ request }) => {
+      await record(request);
+      return HttpResponse.json({
+        history: [
+          {
+            fromStatus: null,
+            toStatus: "RASCUNHO",
+            at: "2026-12-05T13:15:00.000Z",
+            by: "Patrícia Lins",
+            message: null,
+          },
+        ],
+      });
+    }),
     http.post(`${API_BASE_URL}/api/v1/orders/1/reopen`, async ({ request }) => {
       await record(request);
       orderFields = {
