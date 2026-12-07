@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-query";
 
 import type { ApiClient } from "@/shared/lib/api/create-client";
+import { ApiError } from "@/shared/lib/api/errors";
 
 import {
   addItem,
@@ -14,6 +15,8 @@ import {
   fetchProducts,
   openDraft,
   removeItem,
+  reopenOrder,
+  submitOrder,
   type AddItemBody,
 } from "./orders-api";
 import type { Draft } from "./orders-schemas";
@@ -28,16 +31,35 @@ export const orderQueryKeys = {
   products: (q: string) => ["orders", "products", q] as const,
 };
 
-// Opening is idempotent on the API (it resumes the open draft), so a query
-// fits; no retry and no refetch on focus, since every change returns the draft.
+// Opening is idempotent on the API (it answers the open order in any status
+// but ENVIADO), so a query fits; no retry and no refetch on focus, since every
+// change returns the whole order. A sent order is never the open one, so it is
+// read again on the next opening.
 export function draftQueryOptions(client: ApiClient, customerCode: string) {
   return queryOptions({
     queryKey: orderQueryKeys.draft(customerCode),
     queryFn: ({ signal }) => openDraft(client, customerCode, signal),
     retry: false,
     refetchOnWindowFocus: false,
-    staleTime: Infinity,
+    staleTime: (query) =>
+      query.state.data?.status === "ENVIADO" ? 0 : Infinity,
   });
+}
+
+/** Forgets the customer's sent order and opens their order again: a new draft. */
+export function useStartNewOrder(customerCode: string) {
+  const queryClient = useQueryClient();
+  return () =>
+    void queryClient.resetQueries({
+      queryKey: orderQueryKeys.draft(customerCode),
+    });
+}
+
+/** The customer's order as last saved, which may be newer than the one rendered. */
+export function useSavedOrder(customerCode: string) {
+  const queryClient = useQueryClient();
+  return () =>
+    queryClient.getQueryData<Draft>(orderQueryKeys.draft(customerCode));
 }
 
 export function useDraftQuery(client: ApiClient, customerCode: string | null) {
@@ -124,4 +146,38 @@ export function useDraftChanges(client: ApiClient, draft: Draft) {
     isPending: mutation.isPending,
     error: mutation.isError ? mutation.error : null,
   };
+}
+
+export type OrderAction =
+  { kind: "submit"; confirmedTotalCents: number } | { kind: "reopen" };
+
+/** The order may have changed on the server: a conflict, or no answer to read. */
+function orderMayHaveChanged(error: unknown): boolean {
+  return (
+    !(error instanceof ApiError) || error.status === 409 || error.status >= 500
+  );
+}
+
+/**
+ * Sends the order to the ERP or reopens it. The answer replaces the cached
+ * order; after a conflict or a failure without an answer, the order is read
+ * again, since its status may have changed on the server.
+ */
+export function useOrderAction(client: ApiClient, draft: Draft) {
+  const queryClient = useQueryClient();
+  const key = orderQueryKeys.draft(draft.customer.code);
+  return useMutation({
+    mutationFn: (action: OrderAction) =>
+      action.kind === "submit"
+        ? submitOrder(client, draft.id, action.confirmedTotalCents)
+        : reopenOrder(client, draft.id),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(key, updated);
+    },
+    onError: (error) => {
+      if (orderMayHaveChanged(error)) {
+        void queryClient.invalidateQueries({ queryKey: key });
+      }
+    },
+  });
 }

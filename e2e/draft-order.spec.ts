@@ -48,6 +48,9 @@ const DRAFT = {
   },
   savedAt: "2026-12-05T13:15:00.000Z",
   conversion: null,
+  erpNumber: null,
+  message: null,
+  creditCheck: null,
 };
 
 async function mockApi(page: Page) {

@@ -1,7 +1,7 @@
 import type { ApiClient } from "@/shared/lib/api/create-client";
 
 import {
-  draftSchema,
+  orderSchema,
   productPageSchema,
   type Draft,
   type ProductPage,
@@ -33,7 +33,7 @@ export async function fetchProducts(
   });
 }
 
-/** Opens the customer's draft, or resumes the open one. */
+/** Opens a draft for the customer, or answers the open order in any status but ENVIADO. */
 export async function openDraft(
   client: ApiClient,
   customerCode: string,
@@ -41,7 +41,7 @@ export async function openDraft(
 ): Promise<Draft> {
   return client.request("/api/v1/orders", {
     method: "POST",
-    schema: draftSchema,
+    schema: orderSchema,
     body: { customerCode },
     signal,
   });
@@ -54,7 +54,7 @@ export async function addItem(
 ): Promise<Draft> {
   return client.request(itemPath(orderId), {
     method: "POST",
-    schema: draftSchema,
+    schema: orderSchema,
     body,
   });
 }
@@ -67,7 +67,7 @@ export async function changeItem(
 ): Promise<Draft> {
   return client.request(itemPath(orderId, productCode), {
     method: "PATCH",
-    schema: draftSchema,
+    schema: orderSchema,
     body,
   });
 }
@@ -79,6 +79,34 @@ export async function removeItem(
 ): Promise<Draft> {
   return client.request(itemPath(orderId, productCode), {
     method: "DELETE",
-    schema: draftSchema,
+    schema: orderSchema,
+  });
+}
+
+function orderPath(orderId: number, action: "submit" | "reopen"): string {
+  return `/api/v1/orders/${String(orderId)}/${action}`;
+}
+
+/** Sends the order to the ERP with the total the seller saw (RN-05). */
+export async function submitOrder(
+  client: ApiClient,
+  orderId: number,
+  confirmedTotalCents: number,
+): Promise<Draft> {
+  return client.request(orderPath(orderId, "submit"), {
+    method: "POST",
+    schema: orderSchema,
+    body: { confirmedTotalCents },
+  });
+}
+
+/** Reopens an order blocked by credit as a draft. */
+export async function reopenOrder(
+  client: ApiClient,
+  orderId: number,
+): Promise<Draft> {
+  return client.request(orderPath(orderId, "reopen"), {
+    method: "POST",
+    schema: orderSchema,
   });
 }

@@ -12,6 +12,8 @@ import {
   fetchProducts,
   openDraft,
   removeItem,
+  reopenOrder,
+  submitOrder,
 } from "../api/orders-api";
 
 const API_BASE_URL = "http://localhost:3001";
@@ -117,6 +119,9 @@ describe("orders API", () => {
           },
           savedAt: "2026-12-05T13:15:00.000Z",
           conversion: null,
+          erpNumber: null,
+          message: null,
+          creditCheck: null,
         }),
       ),
     );
@@ -124,6 +129,87 @@ describe("orders API", () => {
     await expect(openDraft(newClient(), "C0004")).rejects.toBeInstanceOf(
       ApiContractError,
     );
+  });
+
+  it.each([
+    ["RASCUNHO", {}],
+    [
+      "BLOQUEADO_CREDITO",
+      {
+        message: "Pedido bloqueado por crédito: o total passa do disponível.",
+        creditCheck: {
+          limitCents: 5_300_000,
+          openCents: 270_048,
+          overdueCents: 0,
+          availableCents: 5_029_952,
+          totalCents: 5_135_120,
+          exceedsByCents: 105_168,
+        },
+      },
+    ],
+    ["ENVIANDO", {}],
+    [
+      "ENVIADO",
+      {
+        erpNumber: 70_001,
+        message: "Pedido enviado ao ERP com o número 70001.",
+      },
+    ],
+    [
+      "ERRO_ENVIO",
+      {
+        message:
+          "O ERP não confirmou o pedido. Tente de novo: reenviar não cria pedido em dobro.",
+      },
+    ],
+  ])("reads an order in %s", async (status, fields) => {
+    const api = createFakeOrdersApi({ openedOrder: { status, ...fields } });
+    server.use(...api.handlers);
+
+    const order = await openDraft(newClient(), "C0004");
+
+    expect(order).toMatchObject({ status, ...fields });
+  });
+
+  it("refuses an order in a status the contract does not have", async () => {
+    const api = createFakeOrdersApi({ openedOrder: { status: "FATURADO" } });
+    server.use(...api.handlers);
+
+    await expect(openDraft(newClient(), "C0004")).rejects.toBeInstanceOf(
+      ApiContractError,
+    );
+  });
+
+  it("sends the order with the total shown and reads the order answered", async () => {
+    const api = createFakeOrdersApi({
+      lines: [{ productCode: "P00047", quantity: 2 }],
+    });
+    server.use(...api.handlers);
+
+    const order = await submitOrder(newClient(), 1, 2_580);
+
+    expect(api.requests[0]).toMatchObject({
+      method: "POST",
+      path: "/api/v1/orders/1/submit",
+      body: { confirmedTotalCents: 2_580 },
+    });
+    expect(order).toMatchObject({ status: "ENVIADO", erpNumber: 70_001 });
+  });
+
+  it("reopens a blocked order", async () => {
+    const api = createFakeOrdersApi();
+    server.use(...api.handlers);
+
+    const order = await reopenOrder(newClient(), 1);
+
+    expect(api.requests[0]).toMatchObject({
+      method: "POST",
+      path: "/api/v1/orders/1/reopen",
+    });
+    expect(order).toMatchObject({
+      status: "RASCUNHO",
+      message: "Pedido reaberto para ajuste.",
+    });
   });
 
   it("keeps the status and the message of a refusal", async () => {

@@ -18,9 +18,29 @@ export const productPageSchema = z.strictObject({
   pageSize: z.number().int().min(1),
 });
 
-export const draftSchema = z.strictObject({
+/** RN-12; only RASCUNHO can be edited. */
+export const orderStatusSchema = z.enum([
+  "RASCUNHO",
+  "BLOQUEADO_CREDITO",
+  "ENVIANDO",
+  "ENVIADO",
+  "ERRO_ENVIO",
+]);
+
+/** The ERP's current credit figures that blocked an order (S2-09). */
+export const creditCheckSchema = z.strictObject({
+  limitCents: centsSchema,
+  openCents: centsSchema,
+  overdueCents: centsSchema,
+  availableCents: centsSchema,
+  totalCents: centsSchema,
+  exceedsByCents: centsSchema,
+});
+
+/** pta-api's `OrderResponse`: the order in any status. */
+export const orderSchema = z.strictObject({
   id: z.number().int().positive(),
-  status: z.literal("RASCUNHO"),
+  status: orderStatusSchema,
   customer: z.strictObject({ code: z.string().min(1), legalName: z.string() }),
   items: z.array(
     z.strictObject({
@@ -56,9 +76,15 @@ export const draftSchema = z.strictObject({
       notice: z.string(),
     })
     .nullable(),
+  erpNumber: z.number().int().positive().nullable(),
+  message: z.string().nullable(),
+  creditCheck: creditCheckSchema.nullable(),
 });
 
 export type Product = z.output<typeof productSchema>;
 export type ProductPage = z.output<typeof productPageSchema>;
-export type Draft = z.output<typeof draftSchema>;
+export type OrderStatus = z.output<typeof orderStatusSchema>;
+export type CreditCheck = z.output<typeof creditCheckSchema>;
+/** The customer's open order, a draft while its status is RASCUNHO. */
+export type Draft = z.output<typeof orderSchema>;
 export type DraftItem = Draft["items"][number];

@@ -56,6 +56,17 @@ export const CUSTOMER = {
 export const BLOCKED_MESSAGE =
   "Cliente bloqueado no ERP. Novos pedidos ficam indisponíveis até o financeiro liberar o cadastro.";
 
+export const SENT_MESSAGE = "Pedido enviado ao ERP com o número 70001.";
+
+/**
+ * How the fake API answers a sending: the order's fields after it (status,
+ * erpNumber, message, ...), a Problem Details refusal, or a network failure.
+ */
+export type FakeSubmitAnswer =
+  | { order: Record<string, unknown> }
+  | { problem: number; detail: string }
+  | "network";
+
 export interface FakeOrdersApiOptions {
   /** Lines already in the draft when the screen opens. */
   lines?: { productCode: string; quantity: number }[];
@@ -72,6 +83,14 @@ export interface FakeOrdersApiOptions {
   changeDelayMs?: number;
   /** How many quantity changes fail with 500 before they are saved. */
   quantityChangeFailures?: number;
+  /** Fields of the opened order to answer instead of the draft's (status, erpNumber, ...). */
+  openedOrder?: Record<string, unknown>;
+  /** Fields of the order from the second opening on, as if another tab or the ERP changed it. */
+  reopenedOrder?: Record<string, unknown>;
+  /** Answers of POST /orders/1/submit, one per sending; the last repeats. */
+  submitAnswers?: FakeSubmitAnswer[];
+  /** Delay of a sending, to see "Enviando ao ERP...". */
+  submitDelayMs?: number;
 }
 
 export interface RecordedRequest {
@@ -96,12 +115,24 @@ export function createFakeOrdersApi({
   ],
   changeDelayMs = 0,
   quantityChangeFailures = 0,
+  openedOrder = {},
+  reopenedOrder,
+  submitAnswers = [
+    { order: { status: "ENVIADO", erpNumber: 70_001, message: SENT_MESSAGE } },
+  ],
+  submitDelayMs = 0,
 }: FakeOrdersApiOptions = {}) {
   const requests: RecordedRequest[] = [];
   let draftLines = lines.map((line) => ({ ...line }));
   let saves = 0;
   let failuresLeft = openFailures;
   let changeFailuresLeft = quantityChangeFailures;
+  // The order's fields set by the last sending or reopening, kept on opening.
+  let orderFields: Record<string, unknown> = { ...openedOrder };
+  let sendings = 0;
+  let openings = 0;
+  // Opening after a sent order answers a new draft, like pta-api.
+  let sent = false;
 
   function product(code: string) {
     return catalog.find((p) => p.code === code);
@@ -141,6 +172,10 @@ export function createFakeOrdersApi({
       },
       savedAt: savedTimes[Math.min(saves, savedTimes.length - 1)],
       conversion,
+      // The S2-09 fields of pta-api's OrderResponse.
+      erpNumber: null,
+      message: null,
+      creditCheck: null,
     };
   }
 
@@ -195,9 +230,20 @@ export function createFakeOrdersApi({
         failuresLeft -= 1;
         return problem(500, "Falha.");
       }
-      return HttpResponse.json(draft(), {
-        status: lines.length > 0 ? 200 : 201,
-      });
+      openings += 1;
+      if (openings > 1 && reopenedOrder !== undefined) {
+        orderFields = { ...orderFields, ...reopenedOrder };
+      }
+      if (sent) {
+        sent = false;
+        draftLines = [];
+        orderFields = {};
+        return HttpResponse.json(draft(), { status: 201 });
+      }
+      return HttpResponse.json(
+        { ...draft(), ...orderFields },
+        { status: lines.length > 0 ? 200 : 201 },
+      );
     }),
     http.post(`${API_BASE_URL}/api/v1/orders/1/items`, async ({ request }) => {
       await record(request);
@@ -276,6 +322,31 @@ export function createFakeOrdersApi({
       },
     ),
   ];
+
+  handlers.push(
+    http.post(`${API_BASE_URL}/api/v1/orders/1/submit`, async ({ request }) => {
+      await record(request);
+      await delay(submitDelayMs);
+      const answer =
+        submitAnswers[Math.min(sendings, submitAnswers.length - 1)];
+      sendings += 1;
+      if (answer === undefined || answer === "network") {
+        return HttpResponse.error();
+      }
+      if ("problem" in answer) return problem(answer.problem, answer.detail);
+      orderFields = { ...orderFields, ...answer.order };
+      sent = orderFields.status === "ENVIADO";
+      return HttpResponse.json({ ...draft(), ...orderFields });
+    }),
+    http.post(`${API_BASE_URL}/api/v1/orders/1/reopen`, async ({ request }) => {
+      await record(request);
+      orderFields = {
+        status: "RASCUNHO",
+        message: "Pedido reaberto para ajuste.",
+      };
+      return HttpResponse.json({ ...draft(), ...orderFields });
+    }),
+  );
 
   return { handlers, requests };
 }
