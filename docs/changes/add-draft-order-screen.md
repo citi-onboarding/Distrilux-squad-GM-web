@@ -62,6 +62,7 @@ Run on `feat/s2-08-draft-order-web` (cut from `feat/s2-07-customers-web`, which 
 - `pnpm test:coverage` → all files 96.37% statements, 90.99% branches, 96.58% functions, 96.69% lines; `features/orders/api` 100% lines, `features/orders/components` 100% lines, `draft-order-page.tsx` 100% lines.
 - `pnpm build` → built; Vite still warns that the main chunk (541 kB) is above its 500 kB advice limit.
 - `pnpm test:e2e` → `19 passed`, including building an order without WCAG 2.1 A/AA violations on desktop and at 390 px and the order columns apart at 1100 and 1280 px.
+- Sideways scroll with reduced motion (found in the PR re-review on 2026-12-06, after the `reducedMotion: "reduce"` E2E setting of S2-07 came in): the `sr-only` label of `QuantityField` is `position: absolute` and no ancestor was positioned, so it escaped the items table's scroll area and widened the page at 390 px; the `ds-fade` transform on `<main>` had contained it by accident. Red: `pnpm exec playwright test e2e/draft-order.spec.ts` → `1 failed | 3 passed` (390 px, horizontal overflow `true`). Green: the `DataTable` scroll area is `relative` (`src/shared/ui/data-table.tsx`), which also protects any other table with positioned content; `e2e/draft-order.spec.ts` → `4 passed`, `pnpm test:e2e` → `19 passed`, `pnpm vitest run src/shared/ui` → `Tests 42 passed (42)`.
 
 ## Related artifacts
 
