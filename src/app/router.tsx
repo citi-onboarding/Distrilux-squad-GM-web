@@ -14,6 +14,7 @@ import {
 import { CustomerProfilePage } from "./routes/customer-profile-page";
 import { CustomerProfilePrototypePage } from "./routes/customer-profile-prototype-page";
 import { CustomerSearchPage } from "./routes/customer-search-page";
+import { DraftOrderPage } from "./routes/draft-order-page";
 import { DesignSystemShowcasePage } from "./routes/design-system-showcase-page";
 import { LoginPage } from "./routes/login-page";
 import { NotFoundPage } from "./routes/not-found-page";
@@ -55,6 +56,17 @@ const protectedPortalRoutes: RouteObject[] = PORTAL_SECTION_IDS.map(
   },
 );
 
+// Only sellers and managers build orders (S2-08); finance reaches /pedidos only.
+const draftOrderRoute: RouteObject = {
+  path: "/pedidos/novo",
+  element: (
+    <ProtectedRoleRoute allowedRoles={["VENDEDOR", "GERENTE"]}>
+      {() => <DraftOrderPage />}
+    </ProtectedRoleRoute>
+  ),
+  errorElement: <RouteErrorPage />,
+};
+
 const customerProfileRoute: RouteObject = {
   path: "/clientes/:code",
   element: (
@@ -82,6 +94,7 @@ export const routes: RouteObject[] = [
   },
   ...protectedPortalRoutes,
   customerProfileRoute,
+  draftOrderRoute,
   {
     path: "/prototype/customer-profile",
     element: <CustomerProfilePrototypePage />,

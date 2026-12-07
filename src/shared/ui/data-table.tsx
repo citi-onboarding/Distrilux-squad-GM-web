@@ -109,11 +109,13 @@ export function DataTable<TRow>({
       ) : (
         // WCAG 2.1.1: a table wider than its box scrolls here, and a scrolling
         // area without links or buttons must take keyboard focus itself.
+        // `relative` keeps absolutely positioned content (such as `sr-only`
+        // labels) inside the scroll area, so it never widens the page.
         <div
           role="group"
           aria-label={caption}
           tabIndex={0}
-          className="border-border overflow-x-auto rounded-md border"
+          className="border-border relative overflow-x-auto rounded-md border"
         >
           <table
             className={`w-full border-collapse text-left ${minWidthClassName}`.trim()}
