@@ -107,7 +107,14 @@ export function DataTable<TRow>({
           action={emptyAction}
         />
       ) : (
-        <div className="border-border overflow-x-auto rounded-md border">
+        // WCAG 2.1.1: a table wider than its box scrolls here, and a scrolling
+        // area without links or buttons must take keyboard focus itself.
+        <div
+          role="group"
+          aria-label={caption}
+          tabIndex={0}
+          className="border-border overflow-x-auto rounded-md border"
+        >
           <table
             className={`w-full border-collapse text-left ${minWidthClassName}`.trim()}
           >

@@ -75,3 +75,36 @@ export function filterReceivables(
     return true;
   });
 }
+
+const dataAsOfFormatter = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+  timeZone: "America/Recife",
+});
+
+/** `2026-12-04T21:49:00Z` → `04/12/2026 18:49`, in Recife time. */
+export function formatDataAsOf(absoluteIso: string): string {
+  return dataAsOfFormatter
+    .format(parseAbsolute(absoluteIso))
+    .replace(", ", " ");
+}
+
+/** A calendar date `YYYY-MM-DD` → `dd/mm/aaaa`, with no time zone involved. */
+export function formatCalendarDate(isoDate: string): string {
+  const [year, month, day] = isoDate.split("-");
+  return `${day}/${month}/${year}`;
+}
+
+export function formatCityState(city: string, state: string): string {
+  return [city, state].filter((part) => part !== "").join("/");
+}
+
+export function formatCustomerCount(count: number): string {
+  return count === 1
+    ? "1 cliente"
+    : `${count.toLocaleString("pt-BR")} clientes`;
+}

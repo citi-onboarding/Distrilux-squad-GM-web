@@ -11,6 +11,7 @@ import { server } from "@/shared/testing/msw/server";
 
 import { ApiClientProvider } from "./api-client-provider";
 import { routes } from "./router";
+import { emptyCustomersHandler } from "./testing/customer-fixtures";
 import {
   API_BASE_URL,
   freshSyncStatusHandler,
@@ -23,6 +24,8 @@ function renderSignedInSellerAt(path: string) {
       HttpResponse.json({ user: TEST_USERS.VENDEDOR }),
     ),
     freshSyncStatusHandler(),
+    // Signed-in sellers land on Clientes, which searches customers.
+    emptyCustomersHandler(),
   );
 
   const queryClient = createQueryClient();

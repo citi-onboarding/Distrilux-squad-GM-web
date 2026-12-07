@@ -17,6 +17,7 @@ import {
   FRESH_SYNC_STATUS,
   TEST_USERS,
 } from "./testing/portal-fixtures";
+import { customerListBody } from "./testing/customer-fixtures";
 
 const PASSWORD = "DistriluxDev#2026";
 
@@ -85,6 +86,11 @@ function setupSession({
       state.expired
         ? HttpResponse.json(UNAUTHORIZED, { status: 401 })
         : HttpResponse.json(FRESH_SYNC_STATUS),
+    ),
+    http.get(`${API_BASE_URL}/api/v1/customers`, () =>
+      state.expired
+        ? HttpResponse.json(UNAUTHORIZED, { status: 401 })
+        : HttpResponse.json(customerListBody({ customers: [] })),
     ),
   );
 
