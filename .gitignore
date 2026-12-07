@@ -38,5 +38,5 @@ yarn-error.log*
 # generated mirror of .agents/skills/citi-* (see scripts/check-agent-skills.mjs)
 /.claude/skills/citi-*
 
-# Vercel CLI project link (vercel link / vercel pull)
+# Vercel CLI project link (vercel link / vercel env pull)
 .vercel
