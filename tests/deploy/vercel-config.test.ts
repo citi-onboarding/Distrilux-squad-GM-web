@@ -65,4 +65,11 @@ describe("Vercel routing", () => {
   it("leaves Vercel's Git deployments on, so each push to main is published", () => {
     expect(config.git).toBeUndefined();
   });
+
+  it("keeps the local Vercel folder out of Git, where vercel link writes project IDs", () => {
+    const ignored = readRepositoryFile(".gitignore")
+      .split("\n")
+      .map((line) => line.trim());
+    expect(ignored).toContain(".vercel");
+  });
 });

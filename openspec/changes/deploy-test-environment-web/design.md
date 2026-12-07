@@ -32,17 +32,19 @@ The test environment follows `main` for both projects (`pta-api` ADR-0006). Verc
 
 - **Alternative: a CI job deploys `develop` after the checks (first version of this change).** Replaced: it needed a Vercel token in GitHub secrets, turned off the integration the manager set up, and failed on `develop` while the secrets did not exist.
 - **Alternative: the Git integration on `develop`.** Not chosen by the team: `main` keeps the portal and the API on the same reviewed release.
-- **No wait for CI on Vercel:** `main` receives only `develop`, whose commits already passed CI in their pull requests.
+- **Checks on `main`:** "CI — PTA Web" runs on pushes and pull requests to `develop` and `main`, so the release pull request is checked before Vercel publishes `main`. Vercel itself does not wait for CI.
+- **Previews accepted:** Vercel also builds previews of other branches and pull requests. They build with the schema defaults, stay behind the Vercel team login, and never change the production address; limiting deployments to `main` was not chosen because a wrong branch pattern could also stop `main`, and it can only be checked on the real Vercel.
+- **`.vercel/` stays ignored:** `vercel link` and `vercel env pull` write project IDs and variable values there.
 
 ### 3. Tests read the configuration
 
-Unit tests read `vercel.json` and `ci-web.yml` as files and check the rules of the spec; `yaml` is no longer needed. Routing on the real Vercel is checked with the README checklist after each release to `main`.
+Unit tests read `vercel.json` and `ci-web.yml` as files and check the rules of the spec (only `run` and `uses` steps are checked for Vercel, so a comment cannot break the test); `yaml` is no longer needed. Routing on the real Vercel is checked with the README checklist after each release to `main`.
 
 ## Risks / Trade-offs
 
 - [The Railway address is written in `vercel.json`] → if the service is recreated with another domain, a pull request changes one line; ADR-0006 records it.
 - [The portal changes only when `develop` reaches `main`] → before the homologation and the final presentation, someone opens the `develop` → `main` pull request; the README says so.
-- [Vercel also builds previews of other branches and pull requests, without the production variables] → their sign-in fails; the manager can turn previews off in the dashboard.
+- [Previews have no production variables] → their sign-in does not reach the test API; they are for the team only, behind the Vercel login, and can be turned off in the dashboard.
 - [Rewrites and headers cannot be tested locally] → checked after the first release to `main` with the README checklist (deep link, missing asset, headers, sign-in, strip).
 
 ## Migration Plan

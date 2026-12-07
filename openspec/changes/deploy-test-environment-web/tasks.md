@@ -53,3 +53,16 @@
 - [x] 9.2 Reverse proofs for the new rules
 - [x] 9.3 Run `pnpm format:check`, `pnpm verify`, `pnpm build`, `pnpm test:e2e`, and `pnpm test:coverage`
 - [x] 9.4 Prepare the pull request text
+
+## 10. Cycle 5: Checks on `main` (review of the `main` pull request)
+
+- [x] 10.1 Red: the developer writes failing tests that read `ci-web.yml`: `push` and `pull_request` both run on `develop` and `main`; only `run` and `uses` steps are checked for Vercel
+- [x] 10.2 Green: add `main` to both triggers, and `.vercel` back to `.gitignore`
+- [x] 10.3 Refactor with every test still green
+
+## 11. Consolidation after the review
+
+- [x] 11.1 Update the README (previews, checks on `main`) and the change document
+- [x] 11.2 Reverse proofs for the new rules
+- [x] 11.3 Run `pnpm format:check`, `pnpm verify`, `pnpm build`, `pnpm test:e2e`, and `pnpm test:coverage`
+- [x] 11.4 Update the pull request text and reply to the review

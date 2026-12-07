@@ -129,7 +129,7 @@ docker run --rm -p 3000:8080 pta-web
 
 ## Published test environment (Vercel)
 
-The test environment that the client uses runs on Vercel at `https://distrilux-squad-gm-web.vercel.app`. Vercel's Git integration deploys each push to `main` ([`pta-api` ADR-0006](https://github.com/citi-onboarding/Distrilux-squad-GM-api/blob/develop/docs/adr/0006-test-environment-hosting.md)), so the portal changes when `develop` is released to `main`, together with the API on Railway. `vercel.json` forwards `/api/*` to `https://distrilux-api.up.railway.app`, serves the portal for every other path except missing files under `/assets/` (which answer `404`), caches `/assets/*` for a year, and never caches `/health.json`. "CI — PTA Web" only runs the checks; it does not deploy.
+The test environment that the client uses runs on Vercel at `https://distrilux-squad-gm-web.vercel.app`. Vercel's Git integration deploys each push to `main` ([`pta-api` ADR-0006](https://github.com/citi-onboarding/Distrilux-squad-GM-api/blob/develop/docs/adr/0006-test-environment-hosting.md)), so the portal changes when `develop` is released to `main`, together with the API on Railway. `vercel.json` forwards `/api/*` to `https://distrilux-api.up.railway.app`, serves the portal for every other path except missing files under `/assets/` (which answer `404`), caches `/assets/*` for a year, and never caches `/health.json`. "CI — PTA Web" only runs the checks, on pushes and pull requests to `develop` and `main`, so the release pull request into `main` is checked before Vercel publishes it; it does not deploy.
 
 ### Project settings (Vercel dashboard)
 
@@ -146,11 +146,11 @@ The test environment that the client uses runs on Vercel at `https://distrilux-s
   `VITE_API_URL` is the web address on purpose: the browser calls `/api` on the same site, and Vercel forwards it to Railway. The values are read at build time, so a change needs a redeploy.
 
 - **`CORS_ORIGINS`** of `pta-api` on Railway holds `<web address>`; without it, the API refuses sign-in from the portal.
-- Vercel also builds previews of other branches and pull requests. They have no production variables, so sign-in fails there; previews can be turned off in **Settings → Git**.
+- Vercel also builds previews of other branches and pull requests. This is accepted: they stay behind the Vercel team login, never change the production address, and have no production variables, so sign-in does not reach the test API there. They can be turned off in **Settings → Git**.
 
 ### Updating the test environment
 
-Open a pull request from `develop` to `main`. After the merge, Vercel deploys the portal and Railway deploys the API. Do it before the homologation and the final presentation.
+Open a pull request from `develop` to `main` and wait for its checks. After the merge, Vercel deploys the portal and Railway deploys the API. Do it before the homologation and the final presentation.
 
 ### Checking the published portal
 

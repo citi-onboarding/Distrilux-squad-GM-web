@@ -19,7 +19,8 @@ The first version (merged in pull request #5) deployed `develop` from a CI job w
 ## Change made
 
 - `vercel.json` (new): rewrites `/api/:path*` to `https://distrilux-api.up.railway.app/api/:path*`, then every other path except `/assets/` to `/index.html` (`/((?!assets/).*)`); `headers` with `Cache-Control: public, max-age=31536000, immutable` on `/assets/(.*)` and `no-store` on `/health.json`, as in `nginx.conf`; Vite, `pnpm build`, and `dist` set in the file; no `git` block, so Vercel's Git integration keeps deploying `main`.
-- `.github/workflows/ci-web.yml`, `.gitignore`, `package.json`, and `pnpm-lock.yaml`: unchanged from `develop` before pull request #5 (the deploy job, its concurrency rules, `.vercel/`, and `yaml` were removed in the revision).
+- `.github/workflows/ci-web.yml`: back to its version before pull request #5 (no deploy job, no deploy concurrency rules), with `push` and `pull_request` on `develop` and `main`, so the release pull request is checked.
+- `.gitignore` ignores `.vercel` (written by `vercel link` and `vercel env pull`); `package.json` and `pnpm-lock.yaml` unchanged from `develop` before pull request #5 (`yaml` removed).
 - `tests/deploy/vercel-config.test.ts` and `tests/deploy/ci-workflow.test.ts` (new), with `tests/deploy/read-repository-file.ts`.
 - README section "Published test environment (Vercel)": address, project settings, variables, `CORS_ORIGINS`, previews, how to update the test environment (`develop` → `main`), and the checks of the published portal.
 - The ADR index points to ADR-0006 of `pta-api`.
@@ -27,14 +28,15 @@ The first version (merged in pull request #5) deployed `develop` from a CI job w
 ## Resulting behavior
 
 - **Push to `main`:** Vercel builds the commit with the project's variables and publishes it on `https://distrilux-squad-gm-web.vercel.app`.
-- **Push to `develop` and pull requests:** "CI — PTA Web" runs the checks only; the production address does not change.
+- **Push to `develop` or `main`, and pull requests into them:** "CI — PTA Web" runs the checks only.
+- **Other branches and pull requests on Vercel:** previews behind the Vercel team login, accepted; the production address does not change.
 - **Published portal:** `/api/*` reaches the Railway API through the web address; any other path opens the portal; built files such as `/assets/*` and `/health.json` are served as files; a missing file under `/assets/` answers `404`, not the portal; assets are cached for a year and `/health.json` is never cached.
 
 ## Impact
 
 - **Screens, API client, and `pta-api` code:** none. `pta-api` ADR-0006 now names `main` as the test environment.
 - **Security:** no Vercel token in GitHub; Vercel deploys from its own GitHub connection. The session cookie stays first-party. No secret enters the bundle.
-- **CI:** back to the checks only; `develop` CI is green again after this revision.
+- **CI:** back to the checks only, now also on `main`; `develop` CI is green again after this revision.
 - **Not verified here:** the rewrites and headers on the real Vercel; they are checked after the next release to `main` with the README checklist.
 
 ## Validations executed
@@ -70,6 +72,7 @@ All on branch `feat/s2-01-deploy-web`, 2026-12-06:
   - asset cache rule removed (1 failed);
   - asset cache of one hour (1 failed);
   - `/health.json` with `no-cache` instead of `no-store` (1 failed).
+- Cycle 5 (checks on `main`, from the review, 2026-12-07): Red `Tests 3 failed | 7 passed (10)` (both triggers only on `develop`; no `.vercel` in `.gitignore`); Green `Tests 10 passed (10)` and `pnpm test` `Tests 336 passed (336)`; Refactor: the Vercel check reads only `run` and `uses` steps, and the trigger parser handles a missing match for the type checker. Rerun: `pnpm verify` exit `0` (`Tests 336 passed (336)`), `pnpm build` exit `0`, `pnpm test:coverage` 96.04% statements, `pnpm test:e2e` `11 passed`. Reverse proofs: `push` without `main`, `pull_request` without `main`, `.vercel` not ignored, and a `vercel deploy` step each failed 1 test; a comment naming Vercel in the workflow keeps the tests green.
 - Reverse proofs for Cycle 4, files checked by SHA-256 after each restore: Git deployments off (1 failed); Git deployments off for `main` only (1 failed); a `vercel deploy` step in `ci-web.yml` (1 failed). The eleven proofs of the removed workflow rules no longer apply.
 
 ## Related artifacts
