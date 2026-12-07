@@ -12,20 +12,19 @@ permissions:
 
 concurrency:
   group: ci-web-${{ github.ref }}
-  # Only pull requests cancel older runs: a push to develop never stops a deploy.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
+
+env:
+  VITE_APP_NAME: PTA Web
+  VITE_APP_URL: http://localhost:5173
+  VITE_API_URL: http://localhost:3001
+  OPENSPEC_TELEMETRY: 0
 
 jobs:
   quality:
     name: Format, verify, and build
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Local values for the checks only; the deploy reads the Vercel project's.
-    env:
-      VITE_APP_NAME: PTA Web
-      VITE_APP_URL: http://localhost:5173
-      VITE_API_URL: http://localhost:3001
-      OPENSPEC_TELEMETRY: 0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: corepack enable
@@ -39,31 +38,3 @@ jobs:
       # typecheck, lint, unit tests, architecture, OpenSpec, skills.
       - run: pnpm verify
       - run: pnpm build
-
-  # Test environment (pta-api ADR-0006): only commits that passed the checks
-  # above, on develop, reach Vercel. Setup steps are in the README.
-  deploy:
-    name: Deploy the test environment to Vercel
-    needs: [quality]
-    if: github.ref == 'refs/heads/develop' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    concurrency:
-      group: deploy-web-test
-      cancel-in-progress: false
-    env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: corepack enable
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 22.23.2
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm dlx vercel@66.6.0 pull --yes --environment=production --token="$VERCEL_TOKEN"
-      - run: pnpm dlx vercel@66.6.0 build --prod --token="$VERCEL_TOKEN"
-      - run: pnpm dlx vercel@66.6.0 deploy --prebuilt --prod --token="$VERCEL_TOKEN"

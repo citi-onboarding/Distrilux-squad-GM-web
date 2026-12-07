@@ -3,7 +3,7 @@ change_id: deploy-test-environment-web
 date: 2026-12-06
 status: in-progress
 owners: [João Godoy]
-tags: [web, delivery, deploy, vercel, ci]
+tags: [web, delivery, deploy, vercel]
 related_adrs: []
 openspec_change: openspec/changes/deploy-test-environment-web/
 ---
@@ -12,34 +12,30 @@ openspec_change: openspec/changes/deploy-test-environment-web/
 
 ## Objective
 
-Leave `pta-web` ready for the manager to publish the official test environment of S2-01 on Vercel: routing to the Railway API on the same site, deploys only from `develop` after CI passes, and one setup list.
+Publish the official test environment of S2-01 on Vercel: routing to the Railway API on the same site, the cache and `404` rules of `nginx.conf`, and deploys from `main` through the Vercel Git integration that the manager set up.
+
+The first version (merged in pull request #5) deployed `develop` from a CI job with a Vercel token and turned the Git integration off. The manager had already connected the integration to `main`, and the token did not exist, so the job failed on `develop`. The revision of 2026-12-07 removes the job and keeps the integration.
 
 ## Change made
 
-- `vercel.json` (new): rewrites `/api/:path*` to `https://distrilux-api.up.railway.app/api/:path*`, then every other path except `/assets/` to `/index.html` (`/((?!assets/).*)`); `headers` with `Cache-Control: public, max-age=31536000, immutable` on `/assets/(.*)` and `no-store` on `/health.json`, as in `nginx.conf`; `git.deploymentEnabled: false`; Vite, `pnpm build`, and `dist` set in the file.
-- `.github/workflows/ci-web.yml`:
-  - new `deploy` job: `needs: [quality]`, runs only for a push or a manual start on `develop`, own `concurrency` group without cancelling, Vercel token, organization, and project from GitHub secrets, then `vercel pull`, `vercel build --prod`, and `vercel deploy --prebuilt --prod` with `vercel@66.6.0`;
-  - the workflow cancels older runs only for pull requests;
-  - the example `VITE_*` values of the checks moved from the workflow into the `quality` job, so the deploy builds with the Vercel project's values instead of `localhost`.
-- `tests/deploy/vercel-config.test.ts` and `tests/deploy/deploy-workflow.test.ts` (new), with `tests/deploy/read-repository-file.ts`; `yaml` 2.9.0 as an exact development dependency.
-- README section "Published test environment (Vercel)": setup by an organization admin (project, Node 22, variables, GitHub secrets, web address to the API owner, first deploy) and the checks of the published portal.
-- `.gitignore` ignores `.vercel/`; the ADR index points to ADR-0006 of `pta-api`.
+- `vercel.json` (new): rewrites `/api/:path*` to `https://distrilux-api.up.railway.app/api/:path*`, then every other path except `/assets/` to `/index.html` (`/((?!assets/).*)`); `headers` with `Cache-Control: public, max-age=31536000, immutable` on `/assets/(.*)` and `no-store` on `/health.json`, as in `nginx.conf`; Vite, `pnpm build`, and `dist` set in the file; no `git` block, so Vercel's Git integration keeps deploying `main`.
+- `.github/workflows/ci-web.yml`, `.gitignore`, `package.json`, and `pnpm-lock.yaml`: unchanged from `develop` before pull request #5 (the deploy job, its concurrency rules, `.vercel/`, and `yaml` were removed in the revision).
+- `tests/deploy/vercel-config.test.ts` and `tests/deploy/ci-workflow.test.ts` (new), with `tests/deploy/read-repository-file.ts`.
+- README section "Published test environment (Vercel)": address, project settings, variables, `CORS_ORIGINS`, previews, how to update the test environment (`develop` → `main`), and the checks of the published portal.
+- The ADR index points to ADR-0006 of `pta-api`.
 
 ## Resulting behavior
 
-- **Push to `develop`:** the CI checks run; if they pass, the same commit is built with the Vercel project's variables and deployed to production on Vercel. If they fail, nothing is deployed.
-- **Pull request:** the CI checks run; the deploy job is skipped.
-- **Manual start of "CI — PTA Web":** deploys only when started on `develop`.
-- **Two merges in a row:** the second deploy waits for the first; a push no longer cancels a running CI on `develop`.
+- **Push to `main`:** Vercel builds the commit with the project's variables and publishes it on `https://distrilux-squad-gm-web.vercel.app`.
+- **Push to `develop` and pull requests:** "CI — PTA Web" runs the checks only; the production address does not change.
 - **Published portal:** `/api/*` reaches the Railway API through the web address; any other path opens the portal; built files such as `/assets/*` and `/health.json` are served as files; a missing file under `/assets/` answers `404`, not the portal; assets are cached for a year and `/health.json` is never cached.
-- **Vercel's Git integration:** does not deploy commits.
 
 ## Impact
 
-- **Screens, API client, and `pta-api`:** none.
-- **Security:** the Vercel token is a GitHub secret, used only by the deploy job, which never runs for pull requests. The session cookie stays first-party. No secret enters the bundle.
-- **CI:** pull request runs are unchanged; runs on `develop` gain the deploy job, which fails until the manager adds the secrets.
-- **Not verified here:** the job on GitHub, and the rewrites and headers on the real Vercel; both are in the README checklist for the first deploy.
+- **Screens, API client, and `pta-api` code:** none. `pta-api` ADR-0006 now names `main` as the test environment.
+- **Security:** no Vercel token in GitHub; Vercel deploys from its own GitHub connection. The session cookie stays first-party. No secret enters the bundle.
+- **CI:** back to the checks only; `develop` CI is green again after this revision.
+- **Not verified here:** the rewrites and headers on the real Vercel; they are checked after the next release to `main` with the README checklist.
 
 ## Validations executed
 
@@ -52,10 +48,12 @@ All on branch `feat/s2-01-deploy-web`, 2026-12-06:
 - `pnpm test:coverage` → `Tests 336 passed (336)`; all files 96.04% statements, 91.52% branches.
 - `pnpm test:e2e` → 9 or 10 of 11 passed; the failures are axe color-contrast checks on the prototype pages (`e2e/customer-profile.spec.ts`), which also fail on the previous commit `a87b661` without this change: `--repeat-each=4` gave `4 failed | 8 passed` on both. Pre-existing and intermittent; not caused by this change.
 - Rerun after Cycle 3, 2026-12-07: `pnpm format:check` clean; `pnpm verify` exit `0`, `Tests 339 passed (339)`, OpenSpec `Totals: 9 passed, 0 failed (9 items)`; `pnpm build` exit `0`; `pnpm test:coverage` 96.04% statements, 91.52% branches; `pnpm test:e2e` `11 passed`.
+- Revision for `main`, 2026-12-07, on branch `fix/s2-01-vercel-deploy-from-main`: `pnpm format:check` clean; `pnpm verify` exit `0`, `Tests 333 passed (333)`, OpenSpec `Totals: 9 passed, 0 failed (9 items)`; `pnpm build` exit `0`; `pnpm test:coverage` 96.04% statements, 91.52% branches; `pnpm test:e2e` `10 passed`, `1 failed`: the axe contrast check of the design system showcase (`e2e/customer-profile.spec.ts:25`), intermittent (`--repeat-each=4`: `3 failed | 9 passed`) and pre-existing; this revision changes nothing under `src`, `e2e`, or `playwright.config.ts`, and web #2 fixes it with `reducedMotion: "reduce"`.
 - TDD evidence:
   - Cycle 1 (routing): Red `Tests 3 failed (3)`; the first Green showed the test could not read files under jsdom, fixed by resolving a path, and Red rechecked without `vercel.json` (`Tests 3 failed (3)`); Green `Tests 3 passed (3)` and `pnpm test` `Tests 329 passed (329)`; Refactor `Tests 329 passed (329)`.
   - Cycle 2 (deploy after CI): Red `Tests 7 failed (7)`; Green `Tests 10 passed (10)` and `pnpm test` `Tests 336 passed (336)`; Refactor (shared file reader) `Tests 336 passed (336)`.
   - Cycle 3 (asset and health rules, from the review, 2026-12-07): Red `Tests 4 failed | 2 passed (6)` (fallback still `/(.*)`, missing asset served the portal, no asset cache, no `no-store`); Green `Tests 6 passed (6)` and `pnpm test` `Tests 339 passed (339)`; Refactor not needed.
+  - Cycle 4 (deploy from `main`): Red `Tests 2 failed | 12 passed (14)` (`git.deploymentEnabled: false` still in `vercel.json`, Vercel still named in `ci-web.yml`); Green `Tests 7 passed (7)` and `pnpm test` `Tests 333 passed (333)` (seven workflow tests removed, one added); Refactor not needed.
 - Reverse proofs: fifteen deliberate defects (four added with Cycle 3), one at a time, with the files checked by SHA-256 after each restore. All made tests fail:
   - API forwarded to another address (1 failed);
   - portal rule before `/api` (2 failed);
@@ -72,6 +70,7 @@ All on branch `feat/s2-01-deploy-web`, 2026-12-06:
   - asset cache rule removed (1 failed);
   - asset cache of one hour (1 failed);
   - `/health.json` with `no-cache` instead of `no-store` (1 failed).
+- Reverse proofs for Cycle 4, files checked by SHA-256 after each restore: Git deployments off (1 failed); Git deployments off for `main` only (1 failed); a `vercel deploy` step in `ci-web.yml` (1 failed). The eleven proofs of the removed workflow rules no longer apply.
 
 ## Related artifacts
 

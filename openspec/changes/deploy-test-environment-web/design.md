@@ -7,59 +7,52 @@ See proposal.md (Why). Today:
 - `nginx.conf` already serves `index.html` for unknown paths in the Docker image; Vercel needs the same rule in `vercel.json`.
 - "CI — PTA Web" runs on pushes and pull requests to `develop`.
 - The Railway service is at `https://distrilux-api.up.railway.app` (`pta-api` ADR-0006). The API checks the `Origin` of state-changing requests, so its `CORS_ORIGINS` must hold the web address.
+- The manager created the Vercel project at `https://distrilux-squad-gm-web.vercel.app` and connected its Git integration to `main`: every push to `main` deploys to production, with no token in GitHub.
 
 ## Goals / Non-Goals
 
-**Goals:** a repository that the manager can connect to Vercel by following the README, with routing and deploy rules versioned and tested.
+**Goals:** `vercel.json` routes the published portal like `nginx.conf`, and the repository works with the manager's Git integration on `main`.
 
 **Non-Goals:** the Vercel dashboard itself, the production environment, and the Docker delivery, which stays as it is.
 
 ## Decisions
 
-### 1. `vercel.json` rewrites
+### 1. `vercel.json` rewrites and headers
 
-`/api/:path*` → `https://distrilux-api.up.railway.app/api/:path*`, then `/((?!assets/).*)` → `/index.html`. Vercel serves built files before rewrites, so `/assets/*` and `/health.json` keep working, and the fallback skips `/assets/`, so a missing asset answers `404` instead of the portal, as in `nginx.conf`. `git.deploymentEnabled: false` stops Vercel from building pushes by itself.
+`/api/:path*` → `https://distrilux-api.up.railway.app/api/:path*`, then `/((?!assets/).*)` → `/index.html`. Vercel serves built files before rewrites, so `/assets/*` and `/health.json` keep working, and the fallback skips `/assets/`, so a missing asset answers `404` instead of the portal, as in `nginx.conf`.
 
 `headers` brings back the cache rules of `nginx.conf`: `/assets/(.*)` gets `Cache-Control: public, max-age=31536000, immutable` (file names carry a content hash), and `/health.json` gets `no-store`.
 
 - **Alternative: the browser calls Railway directly.** Rejected in ADR-0006: the cookie would need `SameSite=None`.
 - **Alternative: keep the plain `/(.*)` fallback.** Rejected in review: a missing `/assets/*.js` after a deploy would answer the portal with `200`, and the browser would fail on an HTML file instead of a clear `404`.
 
-### 2. A `deploy` job inside "CI — PTA Web"
+### 2. Vercel's Git integration deploys `main`
 
-`ci-web.yml` gets a second job, `deploy`, with `needs: quality`. It runs only when the event is a `push` or a manual start (`workflow_dispatch`) and the ref is `develop`, checks out the same commit as the CI job, and runs `vercel pull`, `vercel build --prod`, and `vercel deploy --prebuilt --prod`. The job has its own `concurrency` group with `cancel-in-progress: false`, and the workflow cancels older runs only for pull requests, so a merge never interrupts a deploy.
+The test environment follows `main` for both projects (`pta-api` ADR-0006). Vercel builds each push to `main` with the variables of the project; `vercel.json` has no `git` block, and "CI — PTA Web" keeps its `develop` version, with no deploy job.
 
-- **Alternative: Vercel's Git integration.** Rejected: it deploys before and regardless of CI.
-- **Alternative: a separate workflow triggered by `workflow_run`.** Rejected: GitHub starts `workflow_run` workflows only from the default branch (`main`), which receives `develop` only at releases, so merges to `develop` would not deploy.
-- **Pull requests:** the job is skipped for them, and GitHub does not give secrets to runs from forks.
+- **Alternative: a CI job deploys `develop` after the checks (first version of this change).** Replaced: it needed a Vercel token in GitHub secrets, turned off the integration the manager set up, and failed on `develop` while the secrets did not exist.
+- **Alternative: the Git integration on `develop`.** Not chosen by the team: `main` keeps the portal and the API on the same reviewed release.
+- **No wait for CI on Vercel:** `main` receives only `develop`, whose commits already passed CI in their pull requests.
 
-### 3. Vercel CLI pinned in the workflow
+### 3. Tests read the configuration
 
-`pnpm dlx vercel@66.6.0`, a release from 2026-11-20. Pinned so a new CLI release cannot change a deploy; it is not a project dependency, so local installs stay the same size.
-
-### 4. Build variables in the Vercel project
-
-`vercel pull` brings the production variables of the project into the build, so the four `VITE_*` values live in the Vercel dashboard, next to the project they describe. The README lists them.
-
-### 5. Tests read the configuration
-
-Unit tests read `vercel.json` and parse the workflow with `yaml` (new exact development dependency, already in the lockfile through other tools) and check the rules of the spec. Routing on the real Vercel and the first deploy are checked by hand by the manager, with the README checklist.
+Unit tests read `vercel.json` and `ci-web.yml` as files and check the rules of the spec; `yaml` is no longer needed. Routing on the real Vercel is checked with the README checklist after each release to `main`.
 
 ## Risks / Trade-offs
 
 - [The Railway address is written in `vercel.json`] → if the service is recreated with another domain, a pull request changes one line; ADR-0006 records it.
-- [The workflow cannot run until the secrets exist] → it fails with a clear Vercel CLI error; the README lists the secrets first.
-- [Manual starts need the CI workflow on the default branch] → `ci-web.yml` already exists on `main`; the manager starts it with "Run workflow" and picks `develop`.
-- [Rewrites and headers cannot be tested locally] → checked on the first deploy with the README checklist (deep link, missing asset, headers, sign-in, strip).
+- [The portal changes only when `develop` reaches `main`] → before the homologation and the final presentation, someone opens the `develop` → `main` pull request; the README says so.
+- [Vercel also builds previews of other branches and pull requests, without the production variables] → their sign-in fails; the manager can turn previews off in the dashboard.
+- [Rewrites and headers cannot be tested locally] → checked after the first release to `main` with the README checklist (deep link, missing asset, headers, sign-in, strip).
 
 ## Migration Plan
 
-1. Merge the S2-01 web pull request (strip and date), then this one.
-2. The manager follows the README: project, variables, secrets, web address to the API owner, first deploy by hand.
-3. The API owner sets `CORS_ORIGINS` on Railway and measures `TRUST_PROXY`.
+1. Merge this pull request into `develop` before the next `develop` → `main` release; otherwise the merged `git.deploymentEnabled: false` would stop the manager's integration.
+2. Open the `develop` → `main` pull request; Vercel deploys `main`.
+3. The API owner moves the Railway service to `main` after the same release (ADR-0006) and keeps `CORS_ORIGINS` on the web address.
 
 Rollback: promote the previous deployment in Vercel, or revert the pull request.
 
 ## Open Questions
 
-- Which Vercel address the manager picks (the default `*.vercel.app` or another name); it goes into the variables and into `CORS_ORIGINS`.
+None.

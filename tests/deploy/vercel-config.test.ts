@@ -62,7 +62,7 @@ describe("Vercel routing", () => {
     ]);
   });
 
-  it("does not let Vercel deploy commits by itself", () => {
-    expect(config.git?.deploymentEnabled).toBe(false);
+  it("leaves Vercel's Git deployments on, so each push to main is published", () => {
+    expect(config.git).toBeUndefined();
   });
 });
