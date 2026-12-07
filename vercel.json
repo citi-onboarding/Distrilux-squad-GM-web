@@ -3,9 +3,6 @@
   "framework": "vite",
   "buildCommand": "pnpm build",
   "outputDirectory": "dist",
-  "git": {
-    "deploymentEnabled": false
-  },
   "rewrites": [
     {
       "source": "/api/:path*",
@@ -28,7 +25,12 @@
     },
     {
       "source": "/health.json",
-      "headers": [{ "key": "Cache-Control", "value": "no-store" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ]
 }
