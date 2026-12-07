@@ -62,7 +62,14 @@ describe("Vercel routing", () => {
     ]);
   });
 
-  it("does not let Vercel deploy commits by itself", () => {
-    expect(config.git?.deploymentEnabled).toBe(false);
+  it("leaves Vercel's Git deployments on, so each push to main is published", () => {
+    expect(config.git).toBeUndefined();
+  });
+
+  it("keeps the local Vercel folder out of Git, where vercel link writes project IDs", () => {
+    const ignored = readRepositoryFile(".gitignore")
+      .split("\n")
+      .map((line) => line.trim());
+    expect(ignored).toContain(".vercel");
   });
 });

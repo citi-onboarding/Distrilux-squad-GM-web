@@ -2,7 +2,7 @@
 
 ### Requirement: Routing on Vercel
 
-The published portal SHALL forward every request under `/api/` to the `pta-api` test environment at `https://distrilux-api.up.railway.app`, keeping the path, SHALL serve the portal (`index.html`) for any other path that is not a built file, except under `/assets/`, where a missing file SHALL answer `404`, SHALL cache files under `/assets/` for a year and never cache `/health.json`, and MUST NOT be deployed by Vercel's own Git integration.
+The published portal SHALL forward every request under `/api/` to the `pta-api` test environment at `https://distrilux-api.up.railway.app`, keeping the path, SHALL serve the portal (`index.html`) for any other path that is not a built file, except under `/assets/`, where a missing file SHALL answer `404`, SHALL cache files under `/assets/` for a year and never cache `/health.json`.
 
 #### Scenario: API request through the web address
 
@@ -29,36 +29,31 @@ The published portal SHALL forward every request under `/api/` to the `pta-api` 
 - **WHEN** someone asks for `/health.json`
 - **THEN** the answer has `Cache-Control: no-store`
 
-#### Scenario: No deploy from Vercel's Git integration
+### Requirement: Deploy from main
 
-- **WHEN** a commit is pushed to the repository
-- **THEN** Vercel does not build or deploy it by itself
+The portal SHALL be deployed to the Vercel production address by Vercel's Git integration from the `main` branch. The repository MUST NOT turn that integration off, and MUST NOT carry a CI job that deploys to Vercel. "CI — PTA Web" SHALL run its checks on pushes and pull requests to `develop` and to `main`. Previews of other branches and pull requests SHALL be accepted: they stay behind the Vercel team login and never change the production address.
 
-### Requirement: Deploy after CI
+#### Scenario: Push to main
 
-The portal SHALL be deployed to the Vercel production target only by the deploy job of "CI — PTA Web", which runs after the CI checks pass for a push to `develop`, or for a run started by hand on `develop`, and deploys the commit those checks ran on. Two deploys MUST NOT run at the same time.
+- **WHEN** a commit reaches `main`
+- **THEN** Vercel builds it with the project's variables and publishes it on the production address
 
-#### Scenario: CI passes on develop
+#### Scenario: Push to develop
 
-- **WHEN** "CI — PTA Web" succeeds for a push to `develop`
-- **THEN** the deploy job builds and deploys the commit that CI checked
+- **WHEN** a commit reaches `develop`
+- **THEN** "CI — PTA Web" runs the checks only, and the production address does not change
 
-#### Scenario: CI fails
+#### Scenario: Release pull request
 
-- **WHEN** "CI — PTA Web" fails for a push to `develop`
-- **THEN** nothing is deployed
+- **WHEN** a pull request from `develop` into `main` is opened or updated
+- **THEN** "CI — PTA Web" runs its checks on it
 
-#### Scenario: Pull request
+#### Scenario: Preview of another branch
 
-- **WHEN** "CI — PTA Web" runs for a pull request
-- **THEN** nothing is deployed
+- **WHEN** a commit reaches a branch other than `main`, or a pull request
+- **THEN** Vercel may build a preview behind the team login, and the production address does not change
 
-#### Scenario: Started by hand
+#### Scenario: Repository configuration
 
-- **WHEN** someone starts "CI — PTA Web" by hand
-- **THEN** it deploys only if it was started on `develop`
-
-#### Scenario: Two merges in a row
-
-- **WHEN** a second deploy starts while the first is running
-- **THEN** the second waits for the first to finish
+- **WHEN** someone reads `vercel.json` and `ci-web.yml`
+- **THEN** Git deployments are not turned off, no step deploys to Vercel, and CI runs on `develop` and `main`
