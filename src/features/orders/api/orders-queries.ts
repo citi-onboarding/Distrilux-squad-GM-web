@@ -12,12 +12,16 @@ import { ApiError } from "@/shared/lib/api/errors";
 import {
   addItem,
   changeItem,
+  fetchOrder,
+  fetchOrderHistory,
+  fetchOrders,
   fetchProducts,
   openDraft,
   removeItem,
   reopenOrder,
   submitOrder,
   type AddItemBody,
+  type OrderListFilters,
 } from "./orders-api";
 import type { Draft } from "./orders-schemas";
 
@@ -29,6 +33,9 @@ export const orderQueryKeys = {
   all: ["orders"] as const,
   draft: (customerCode: string) => ["orders", "draft", customerCode] as const,
   products: (q: string) => ["orders", "products", q] as const,
+  list: (filters: OrderListFilters) => ["orders", "list", filters] as const,
+  order: (orderId: number) => ["orders", "order", orderId] as const,
+  history: (orderId: number) => ["orders", "history", orderId] as const,
 };
 
 // Opening is idempotent on the API (it answers the open order in any status
@@ -152,6 +159,28 @@ export type OrderAction =
   { kind: "submit"; confirmedTotalCents: number } | { kind: "reopen" };
 
 /** The order may have changed on the server: a conflict, or no answer to read. */
+/**
+ * The other cached copies of an order (by id, its history, list pages) are read
+ * again after an action changed it, so no screen of this tab shows it as before.
+ */
+function markOrderCopiesStale(
+  queryClient: ReturnType<typeof useQueryClient>,
+  orderId: number,
+  { exceptById = false }: { exceptById?: boolean } = {},
+) {
+  if (!exceptById) {
+    void queryClient.invalidateQueries({
+      queryKey: orderQueryKeys.order(orderId),
+    });
+  }
+  void queryClient.invalidateQueries({
+    queryKey: orderQueryKeys.history(orderId),
+  });
+  void queryClient.invalidateQueries({
+    queryKey: [...orderQueryKeys.all, "list"],
+  });
+}
+
 function orderMayHaveChanged(error: unknown): boolean {
   return (
     !(error instanceof ApiError) || error.status === 409 || error.status >= 500
@@ -173,10 +202,73 @@ export function useOrderAction(client: ApiClient, draft: Draft) {
         : reopenOrder(client, draft.id),
     onSuccess: (updated) => {
       queryClient.setQueryData(key, updated);
+      markOrderCopiesStale(queryClient, draft.id);
     },
     onError: (error) => {
       if (orderMayHaveChanged(error)) {
         void queryClient.invalidateQueries({ queryKey: key });
+        markOrderCopiesStale(queryClient, draft.id);
+      }
+    },
+  });
+}
+
+const ORDER_LIST_STALE_MS = 30_000;
+
+export function useOrdersQuery(client: ApiClient, filters: OrderListFilters) {
+  return useQuery({
+    queryKey: orderQueryKeys.list(filters),
+    queryFn: ({ signal }) => fetchOrders(client, filters, signal),
+    staleTime: ORDER_LIST_STALE_MS,
+    retry: false,
+  });
+}
+
+/** One order by its id; `null` asks nothing (an id that cannot exist). */
+export function useOrderQuery(client: ApiClient, orderId: number | null) {
+  return useQuery({
+    queryKey: orderQueryKeys.order(orderId ?? 0),
+    queryFn: ({ signal }) => fetchOrder(client, orderId ?? 0, signal),
+    enabled: orderId !== null,
+    retry: false,
+  });
+}
+
+export function useOrderHistoryQuery(
+  client: ApiClient,
+  orderId: number | null,
+) {
+  return useQuery({
+    queryKey: orderQueryKeys.history(orderId ?? 0),
+    queryFn: ({ signal }) => fetchOrderHistory(client, orderId ?? 0, signal),
+    enabled: orderId !== null,
+    retry: false,
+  });
+}
+
+/**
+ * Sends an order with a sending error again from its detail (S2-11). The
+ * answer replaces the cached order and the history and lists are read again;
+ * after a conflict or a failure without an answer, the order is read again.
+ */
+export function useTryOrderAgain(client: ApiClient, orderId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (confirmedTotalCents: number) =>
+      submitOrder(client, orderId, confirmedTotalCents),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(orderQueryKeys.order(orderId), updated);
+      // The builder of the customer keeps its own copy of the open order.
+      queryClient.setQueryData(
+        orderQueryKeys.draft(updated.customer.code),
+        updated,
+      );
+      // The copy by id was just replaced by the answer.
+      markOrderCopiesStale(queryClient, orderId, { exceptById: true });
+    },
+    onError: (error) => {
+      if (orderMayHaveChanged(error)) {
+        markOrderCopiesStale(queryClient, orderId);
       }
     },
   });

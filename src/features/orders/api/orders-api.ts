@@ -1,9 +1,14 @@
 import type { ApiClient } from "@/shared/lib/api/create-client";
 
 import {
+  orderHistorySchema,
+  orderListSchema,
   orderSchema,
   productPageSchema,
   type Draft,
+  type OrderHistory,
+  type OrderList,
+  type OrderStatus,
   type ProductPage,
 } from "./orders-schemas";
 
@@ -108,5 +113,58 @@ export async function reopenOrder(
   return client.request(orderPath(orderId, "reopen"), {
     method: "POST",
     schema: orderSchema,
+  });
+}
+
+/** The filters and page of the order list, as kept in the address. */
+export type OrderListFilters = {
+  busca: string;
+  status: OrderStatus | null;
+  vendedor: string;
+  pagina: number;
+};
+
+/** Lists the orders the user may see; the portfolio is decided by the API (RN-08). */
+export async function fetchOrders(
+  client: ApiClient,
+  filters: OrderListFilters,
+  signal?: AbortSignal,
+): Promise<OrderList> {
+  return client.request("/api/v1/orders", {
+    method: "GET",
+    schema: orderListSchema,
+    params: {
+      q: filters.busca || null,
+      status: filters.status,
+      vendedor: filters.vendedor || null,
+      page: filters.pagina,
+    },
+    signal,
+  });
+}
+
+/** Reads one order by its id, in any status. */
+export async function fetchOrder(
+  client: ApiClient,
+  orderId: number,
+  signal?: AbortSignal,
+): Promise<Draft> {
+  return client.request(`/api/v1/orders/${String(orderId)}`, {
+    method: "GET",
+    schema: orderSchema,
+    signal,
+  });
+}
+
+/** Reads the status changes of an order, oldest first. */
+export async function fetchOrderHistory(
+  client: ApiClient,
+  orderId: number,
+  signal?: AbortSignal,
+): Promise<OrderHistory> {
+  return client.request(`/api/v1/orders/${String(orderId)}/history`, {
+    method: "GET",
+    schema: orderHistorySchema,
+    signal,
   });
 }

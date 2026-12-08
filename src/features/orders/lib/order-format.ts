@@ -7,6 +7,24 @@ const recifeTimeFormatter = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "America/Recife",
 });
 
+const recifeDayFormatter = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  timeZone: "America/Recife",
+});
+
+/** `2026-12-07T13:00:00Z` → `07/12/2026`, the Recife day (ADR-002 of pta-api). */
+export function formatOrderDate(absoluteIso: string): string {
+  return recifeDayFormatter.format(parseAbsolute(absoluteIso));
+}
+
+/** `2026-12-07T13:05:00Z` → `07/12/2026 às 10:05`, in Recife time. */
+export function formatHistoryTime(absoluteIso: string): string {
+  const instant = parseAbsolute(absoluteIso);
+  return `${recifeDayFormatter.format(instant)} às ${recifeTimeFormatter.format(instant)}`;
+}
+
 /** `2026-12-05T13:15:00Z` → `10:15`, in Recife time (ADR-002 of pta-api). */
 export function formatSavedTime(absoluteIso: string): string {
   return recifeTimeFormatter.format(parseAbsolute(absoluteIso));

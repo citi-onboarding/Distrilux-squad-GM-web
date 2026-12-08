@@ -17,7 +17,9 @@ import { CustomerSearchPage } from "./routes/customer-search-page";
 import { DraftOrderPage } from "./routes/draft-order-page";
 import { DesignSystemShowcasePage } from "./routes/design-system-showcase-page";
 import { LoginPage } from "./routes/login-page";
+import { OrderListPage } from "./routes/order-list-page";
 import { NotFoundPage } from "./routes/not-found-page";
+import { OrderDetailPage } from "./routes/order-detail-page";
 import { PortalSectionPage } from "./routes/portal-section-page";
 import { RouteErrorPage } from "./routes/route-error-page";
 
@@ -45,6 +47,8 @@ const protectedPortalRoutes: RouteObject[] = PORTAL_SECTION_IDS.map(
           {(user) =>
             sectionId === "clientes" ? (
               <CustomerSearchPage user={user} />
+            ) : sectionId === "pedidos" ? (
+              <OrderListPage user={user} />
             ) : (
               <PortalSectionPage sectionId={sectionId} user={user} />
             )
@@ -62,6 +66,17 @@ const draftOrderRoute: RouteObject = {
   element: (
     <ProtectedRoleRoute allowedRoles={["VENDEDOR", "GERENTE"]}>
       {() => <DraftOrderPage />}
+    </ProtectedRoleRoute>
+  ),
+  errorElement: <RouteErrorPage />,
+};
+
+// Sellers, managers, and finance read an order; the API checks the portfolio.
+const orderDetailRoute: RouteObject = {
+  path: "/pedidos/:id",
+  element: (
+    <ProtectedRoleRoute allowedRoles={PORTAL_ROUTE_PERMISSIONS["/pedidos"]}>
+      {(user) => <OrderDetailPage user={user} />}
     </ProtectedRoleRoute>
   ),
   errorElement: <RouteErrorPage />,
@@ -95,6 +110,7 @@ export const routes: RouteObject[] = [
   ...protectedPortalRoutes,
   customerProfileRoute,
   draftOrderRoute,
+  orderDetailRoute,
   {
     path: "/prototype/customer-profile",
     element: <CustomerProfilePrototypePage />,
