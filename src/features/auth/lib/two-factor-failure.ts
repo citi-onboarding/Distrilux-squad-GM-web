@@ -8,6 +8,14 @@ import { ApiError } from "@/shared/lib/api/errors";
 export type TwoFactorFailure =
   "invalid-code" | "challenge-ended" | "wrong-step" | "unavailable";
 
+/** The screens' own texts: never the server's. */
+export const TWO_FACTOR_MESSAGES = {
+  invalidCode: "Código inválido.",
+  challengeEnded: "Sua verificação expirou. Entre com a senha de novo.",
+  wrongStep: "Não foi possível continuar. Entre com a senha de novo.",
+  unavailable: "Não foi possível verificar agora. Tente novamente.",
+} as const;
+
 const INVALID_CODE_TYPE = "/problems/invalid-two-factor-code";
 
 function problemType(body: unknown): string | null {

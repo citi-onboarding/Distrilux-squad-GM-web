@@ -9,11 +9,16 @@ import {
 import type { ApiClient } from "@/shared/lib/api/create-client";
 import { ApiError } from "@/shared/lib/api/errors";
 
-import type { LoginCredentials } from "../types/auth";
+import type {
+  AuthenticatedUser,
+  LoginCredentials,
+  TwoFactorCode,
+} from "../types/auth";
 import {
   fetchCurrentUser,
   loginWithCredentials,
   logoutSession,
+  verifyTwoFactor,
 } from "./auth-api";
 
 export const authQueryKeys = {
@@ -49,6 +54,27 @@ export function useLoginMutation(client: ApiClient) {
   return useMutation({
     mutationFn: (credentials: LoginCredentials) =>
       loginWithCredentials(client, credentials),
+  });
+}
+
+/** Puts the signed-in user in the cache, forgetting the previous session's data. */
+export function startSession(
+  queryClient: QueryClient,
+  user: AuthenticatedUser,
+) {
+  forgetPreviousSessionData(queryClient);
+  queryClient.setQueryData(authQueryKeys.me(), user);
+}
+
+/** The second factor of a later sign-in: the session starts here (S3-02). */
+export function useVerifyTwoFactorMutation(client: ApiClient) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: TwoFactorCode) => verifyTwoFactor(client, input),
+    onSuccess: (user) => {
+      startSession(queryClient, user);
+    },
   });
 }
 

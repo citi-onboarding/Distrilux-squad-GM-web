@@ -5,14 +5,14 @@
 
 ## 2. Cycle 1: API reading
 
-- [ ] 2.1 Red: developer writes API tests for the login challenge, `setupTwoFactor`, `confirmTwoFactor`, `verifyTwoFactor` (code and recovery code), contract errors, and the mapping of `401`/`409`/other failures
-- [ ] 2.2 Green: schemas, API functions, and the failure mapping
-- [ ] 2.3 Refactor and rerun
+- [x] 2.1 Red: developer writes API tests for the login challenge, `setupTwoFactor`, `confirmTwoFactor`, `verifyTwoFactor` (code and recovery code), contract errors, and the mapping of `401`/`409`/other failures
+- [x] 2.2 Green: schemas, API functions, and the failure mapping
+- [x] 2.3 Refactor and rerun
 
 ## 3. Cycle 2: code step
 
-- [ ] 3.1 Red: developer writes screen tests for the code step (password leads to the code, correct code, wrong code, ended challenge, digits only, recovery code, going back, nothing in web storage, role homes and requested screen after the code), and updates the existing sign-in tests to answer the code
-- [ ] 3.2 Green: shared layout, code form, `LoginPage` steps, and the API client skipping `/2fa/*`
+- [x] 3.1 Red: developer writes screen tests for the code step (password leads to the code, correct code, wrong code, ended challenge, digits only, recovery code, going back, nothing in web storage, role homes and requested screen after the code), and updates the existing sign-in tests to answer the code
+- [x] 3.2 Green: shared layout, code form, `LoginPage` steps, and the API client skipping `/2fa/*`
 - [ ] 3.3 Refactor and rerun
 
 ## 4. Cycle 3: enrollment and recovery codes

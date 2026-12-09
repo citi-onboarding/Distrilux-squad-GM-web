@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 import { FormField } from "./form-field";
 
@@ -15,6 +15,8 @@ export type TextFieldProps = {
   required?: boolean;
   disabled?: boolean;
   autoComplete?: string;
+  /** Which on-screen keyboard to show, such as `numeric` for codes. */
+  inputMode?: HTMLAttributes<HTMLInputElement>["inputMode"];
   maxLength?: number;
   leadingIcon?: ReactNode;
   trailingAction?: ReactNode;
@@ -33,6 +35,7 @@ export function TextField({
   required = false,
   disabled = false,
   autoComplete,
+  inputMode,
   maxLength,
   leadingIcon,
   trailingAction,
@@ -65,6 +68,7 @@ export function TextField({
             required={required}
             disabled={disabled}
             autoComplete={autoComplete}
+            inputMode={inputMode}
             maxLength={maxLength}
             aria-invalid={invalid}
             aria-describedby={describedBy}
