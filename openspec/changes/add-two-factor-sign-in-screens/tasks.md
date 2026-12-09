@@ -20,11 +20,11 @@
 - [x] 4.1 Red: developer writes screen tests for the enrollment (QR code and grouped key, confirm, wrong code, setup failure) and the recovery codes (listed, copy, **Continuar** disabled until checked, opens the home)
 - [x] 4.2 Green: `qrcode.react`, enrollment, and recovery codes screens
 - [x] 4.3 Red and Green: Playwright with axe for the three screens at desktop and `390 px`
-- [ ] 4.4 Refactor and rerun
+- [x] 4.4 Refactor and rerun
 
 ## 5. Consolidation
 
-- [ ] 5.1 Reverse proofs: break each rule on purpose and confirm a test fails
+- [x] 5.1 Reverse proofs: break each rule on purpose and confirm a test fails
 - [ ] 5.2 Run `pnpm format:check`, `pnpm verify`, `pnpm build`, `pnpm test:coverage`, and `pnpm test:e2e`
 - [ ] 5.3 Write `docs/changes/add-two-factor-sign-in-screens.md`, decide on an ADR, and update the index
 - [ ] 5.4 Review the branch and prepare the pull request text

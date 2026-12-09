@@ -53,9 +53,11 @@ export function useCurrentUserQuery(client: ApiClient) {
 
 export function useLoginMutation(client: ApiClient) {
   // The password answers a challenge: the session starts at the second factor.
+  // `gcTime: 0` drops the password and the challenge once the screen closes.
   return useMutation({
     mutationFn: (credentials: LoginCredentials) =>
       loginWithCredentials(client, credentials),
+    gcTime: 0,
   });
 }
 
@@ -74,6 +76,7 @@ export function useVerifyTwoFactorMutation(client: ApiClient) {
 
   return useMutation({
     mutationFn: (input: TwoFactorCode) => verifyTwoFactor(client, input),
+    gcTime: 0,
     onSuccess: (user) => {
       startSession(queryClient, user);
     },
@@ -107,6 +110,8 @@ export function useConfirmTwoFactorMutation(client: ApiClient) {
   return useMutation({
     mutationFn: (input: { challenge: string; code: string }) =>
       confirmTwoFactor(client, input),
+    // The recovery codes leave the mutation cache once the screen closes.
+    gcTime: 0,
   });
 }
 

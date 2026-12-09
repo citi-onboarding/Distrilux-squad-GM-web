@@ -42,6 +42,12 @@ Current state on `develop`:
 
 - **Alternative rejected — a QR image from an online service:** would send the key to a third party.
 
+### 6. The key is a query that lives only while the enrollment is open
+
+`EnrollmentStep` asks `/2fa/setup` through `twoFactorSetupQueryOptions`: one request per challenge (`staleTime: Infinity`), no automatic retry or refetch (each call makes a new key in `pta-api`), and `gcTime: 0`, so the key leaves the cache when the step closes. **Tentar de novo** calls `refetch`. The login, verify, and confirm mutations also use `gcTime: 0`, so the password, the challenge, and the recovery codes leave the mutation cache once `/entrar` unmounts.
+
+- **Alternative rejected — a mutation fired from an effect:** React's development double render would ask two keys, and the QR code could show the first while `pta-api` kept the second.
+
 ## Risks / Trade-offs
 
 - **Release order:** this change only works with the `pta-api` of `add-two-factor-login`, and that `pta-api` only works with this change; both, plus pta-mobile S3-11, reach `main` together.

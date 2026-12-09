@@ -8,7 +8,7 @@ In the 04/12 meeting, Henrique asked for a second factor at sign-in because the 
 - **Digite o código** (`next: "verify"`): the 6-digit code of the authenticator app, or, through **Usar um código de recuperação**, one recovery code. A wrong code shows "Código inválido." and lets the user try again; an ended or expired challenge returns to **Entrar** with "Sua verificação expirou. Entre com a senha de novo.".
 - **Cadastre o app autenticador** (`next: "enroll"`, first access): the steps, the QR code, the key grouped for typing, and the code that confirms the enrollment.
 - **Guarde seus códigos de recuperação**: the 10 codes answered by the confirmation, shown once, with **Copiar códigos** and **Continuar** enabled only after "Guardei os códigos em um lugar seguro" is checked.
-- The challenge and the recovery codes live only in the screen's memory, never in web storage or in the query cache; the session stays the `HttpOnly` cookie.
+- The challenge, the key, and the recovery codes live only in the screen's memory, never in the URL or in web storage; the query and mutation caches drop them as soon as the sign-in screen closes. The session stays the `HttpOnly` cookie.
 
 In scope: the sign-in screens, the `features/auth` API reading, a QR code dependency (`qrcode.react`), and unit, component, and Playwright tests with mocked API answers.
 
