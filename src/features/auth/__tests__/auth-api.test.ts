@@ -92,13 +92,17 @@ describe("auth API client and role helpers", () => {
     );
   });
 
-  it("submits credentials to POST /api/v1/auth/login and surfaces 401 error message", async () => {
+  it("submits credentials to POST /api/v1/auth/login, answers the sign-in challenge, and surfaces 401 error message", async () => {
     let receivedBody: unknown;
 
     server.use(
       http.post(`${API_BASE_URL}/api/v1/auth/login`, async ({ request }) => {
         receivedBody = await request.json();
-        return HttpResponse.json({ user: SAMPLE_SALESPERSON });
+        return HttpResponse.json({
+          challenge: "challenge-token",
+          expiresAt: "2026-12-09T13:05:00.000Z",
+          next: "verify",
+        });
       }),
     );
 
@@ -107,7 +111,7 @@ describe("auth API client and role helpers", () => {
       credentials: "include",
     });
 
-    const user = await loginWithCredentials(client, {
+    const challenge = await loginWithCredentials(client, {
       email: "patricia.lins@distrilux.dev",
       password: "DistriluxDev#2026",
     });
@@ -116,7 +120,11 @@ describe("auth API client and role helpers", () => {
       email: "patricia.lins@distrilux.dev",
       password: "DistriluxDev#2026",
     });
-    expect(user).toEqual(SAMPLE_SALESPERSON);
+    expect(challenge).toEqual({
+      challenge: "challenge-token",
+      expiresAt: "2026-12-09T13:05:00.000Z",
+      next: "verify",
+    });
 
     server.use(
       http.post(`${API_BASE_URL}/api/v1/auth/login`, () =>
