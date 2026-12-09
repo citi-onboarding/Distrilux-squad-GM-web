@@ -5,6 +5,10 @@ import { Button } from "@/shared/ui/button";
 import { TextField } from "@/shared/ui/text-field";
 
 import {
+  normalizeRecoveryCode,
+  RECOVERY_CODE_FORMAT_MESSAGE,
+} from "../lib/recovery-code";
+import {
   isSixDigitCode,
   SIX_DIGITS_MESSAGE,
   useCodeField,
@@ -50,7 +54,12 @@ export function TwoFactorCodeForm({
       field.refuse("Digite um dos seus códigos de recuperação.");
       return;
     }
-    onSubmit({ recoveryCode: typed });
+    const recoveryCode = normalizeRecoveryCode(typed);
+    if (!recoveryCode) {
+      field.refuse(RECOVERY_CODE_FORMAT_MESSAGE);
+      return;
+    }
+    onSubmit({ recoveryCode });
   }
 
   function switchMode() {
