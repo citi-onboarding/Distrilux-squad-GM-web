@@ -131,9 +131,19 @@ After a correct password whose answer asks for enrollment (`next: "enroll"`), th
 - **WHEN** `POST /api/v1/auth/2fa/setup` fails with a network error or an HTTP `5xx`
 - **THEN** the screen shows `"Não foi possível preparar o cadastro. Tente novamente."` with an action to try again, and no QR code
 
+#### Scenario: Challenge ended before the key
+
+- **WHEN** `POST /api/v1/auth/2fa/setup` answers that the challenge ended
+- **THEN** the **Entrar** form is shown with the alert `"Sua verificação expirou. Entre com a senha de novo."` and the key is not asked again
+
+#### Scenario: Going back from the enrollment
+
+- **WHEN** the user chooses to go back to the e-mail and password on **Cadastre o app autenticador**
+- **THEN** the **Entrar** form is shown with empty fields and the challenge is dropped
+
 ### Requirement: Recovery codes shown once
 
-After the enrollment is confirmed, the web application SHALL show **Guarde seus códigos de recuperação** with the 10 codes returned by the API, a **Copiar códigos** action, and a **Continuar** action enabled only after the user checks `"Guardei os códigos em um lugar seguro"`. **Continuar** SHALL open the role home, or the requested screen under the same rules as after any sign-in. The codes SHALL NOT be stored in web storage or kept after leaving the screen.
+After the enrollment is confirmed, the web application SHALL show **Guarde seus códigos de recuperação** with the 10 codes returned by the API, a **Copiar códigos** action, and a **Continuar** action enabled only after the user checks `"Guardei os códigos em um lugar seguro"`. **Continuar** SHALL open the role home, or the requested screen under the same rules as after any sign-in. The codes SHALL NOT be stored in web storage or kept after leaving the screen. A confirmation answer without exactly 10 codes SHALL NOT be shown as the codes: the enrollment screen stays with `"Não foi possível verificar agora. Tente novamente."`.
 
 #### Scenario: Codes listed once
 
@@ -144,6 +154,16 @@ After the enrollment is confirmed, the web application SHALL show **Guarde seus 
 
 - **WHEN** the user chooses **Copiar códigos**
 - **THEN** the 10 codes are written to the clipboard, one per line, and the screen says `"Códigos copiados."`
+
+#### Scenario: Copying fails
+
+- **WHEN** the browser refuses to write to the clipboard
+- **THEN** the screen says `"Não foi possível copiar. Selecione os códigos e copie."` and keeps the codes listed
+
+#### Scenario: Incomplete list of codes refused
+
+- **WHEN** the confirmation answers fewer than 10 recovery codes
+- **THEN** the enrollment screen stays with the alert `"Não foi possível verificar agora. Tente novamente."` and no recovery codes are shown
 
 #### Scenario: Continuing to the portal
 

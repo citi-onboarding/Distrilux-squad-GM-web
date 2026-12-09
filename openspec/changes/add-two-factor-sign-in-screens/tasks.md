@@ -25,6 +25,13 @@
 ## 5. Consolidation
 
 - [x] 5.1 Reverse proofs: break each rule on purpose and confirm a test fails
-- [ ] 5.2 Run `pnpm format:check`, `pnpm verify`, `pnpm build`, `pnpm test:coverage`, and `pnpm test:e2e`
-- [ ] 5.3 Write `docs/changes/add-two-factor-sign-in-screens.md`, decide on an ADR, and update the index
+- [x] 5.2 Run `pnpm format:check`, `pnpm verify`, `pnpm build`, `pnpm test:coverage`, and `pnpm test:e2e`
+- [x] 5.3 Write `docs/changes/add-two-factor-sign-in-screens.md`, decide on an ADR, and update the index
 - [ ] 5.4 Review the branch and prepare the pull request text
+
+## 6. Review fixes
+
+- [x] 6.1 Spec and design first: an ended challenge before the key returns to **Entrar**; scenarios for going back from the enrollment, a failed copy, and an incomplete list of codes; design decision 6 (the key asked by an event)
+- [ ] 6.2 Red: the ended-challenge-before-the-key test expects **Entrar**
+- [ ] 6.3 Green: setup mutation started from the password's answer; remove the enrollment's own ended-challenge state
+- [ ] 6.4 Refactor, reverse proofs of the changed paths, and the gates again

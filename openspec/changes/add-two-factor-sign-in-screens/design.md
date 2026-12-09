@@ -42,11 +42,12 @@ Current state on `develop`:
 
 - **Alternative rejected — a QR image from an online service:** would send the key to a third party.
 
-### 6. The key is a query that lives only while the enrollment is open
+### 6. The key is asked from the password's answer, by an event, not by an effect
 
-`EnrollmentStep` asks `/2fa/setup` through `twoFactorSetupQueryOptions`: one request per challenge (`staleTime: Infinity`), no automatic retry or refetch (each call makes a new key in `pta-api`), and `gcTime: 0`, so the key leaves the cache when the step closes. **Tentar de novo** calls `refetch`. The login, verify, and confirm mutations also use `gcTime: 0`, so the password, the challenge, and the recovery codes leave the mutation cache once `/entrar` unmounts.
+When the login answers `next: "enroll"`, the `onSuccess` of the password step moves to `enroll` and starts the setup mutation (`useTwoFactorSetupMutation`). Its `onError` reuses the code steps' handling: an ended challenge or a changed account returns to **Entrar** with its alert; anything else shows `"Não foi possível preparar o cadastro. Tente novamente."`, and **Tentar de novo** starts the mutation again. Each call makes a new key in `pta-api`, so there is no automatic retry. The login, setup, verify, and confirm mutations use `gcTime: 0`, so the password, the challenge, the key, and the recovery codes leave the mutation cache once `/entrar` unmounts.
 
-- **Alternative rejected — a mutation fired from an effect:** React's development double render would ask two keys, and the QR code could show the first while `pta-api` kept the second.
+- **Alternative rejected — a mutation fired from an effect when the step mounts:** React's development double render would ask two keys, and the QR code could show the first while `pta-api` kept the second.
+- **Alternative rejected — a query keyed by the challenge:** asks once, but its error lives in the rendered step, so returning to **Entrar** on an ended challenge would need an effect.
 
 ## Risks / Trade-offs
 
