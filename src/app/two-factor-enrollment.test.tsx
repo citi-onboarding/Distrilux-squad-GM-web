@@ -248,6 +248,29 @@ describe("authenticator enrollment on the first access", () => {
     );
   });
 
+  it("does not show an incomplete list of recovery codes", async () => {
+    setupEnrollment({
+      confirm: () =>
+        HttpResponse.json({
+          user: ADMIN,
+          recoveryCodes: RECOVERY_CODES.slice(0, 9),
+        }),
+    });
+    renderAppAt("/entrar");
+    const user = await passwordStep();
+
+    await confirmCode(user);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Não foi possível verificar agora. Tente novamente.",
+    );
+    expect(
+      screen.queryByRole("heading", {
+        name: "Guarde seus códigos de recuperação",
+      }),
+    ).toBe(null);
+  });
+
   it("offers to try again when the key could not be prepared", async () => {
     let failing = true;
     const state = setupEnrollment({
