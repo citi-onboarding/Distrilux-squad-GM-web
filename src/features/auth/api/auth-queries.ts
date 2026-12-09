@@ -15,9 +15,11 @@ import type {
   TwoFactorCode,
 } from "../types/auth";
 import {
+  confirmTwoFactor,
   fetchCurrentUser,
   loginWithCredentials,
   logoutSession,
+  setupTwoFactor,
   verifyTwoFactor,
 } from "./auth-api";
 
@@ -75,6 +77,36 @@ export function useVerifyTwoFactorMutation(client: ApiClient) {
     onSuccess: (user) => {
       startSession(queryClient, user);
     },
+  });
+}
+
+/**
+ * The key of the first access. Asked once per challenge and kept only while
+ * the enrollment screen is open: no retry, no refetch, gone on unmount.
+ */
+export function twoFactorSetupQueryOptions(
+  client: ApiClient,
+  challenge: string,
+) {
+  return queryOptions({
+    queryKey: [...authQueryKeys.all, "two-factor-setup", challenge] as const,
+    queryFn: () => setupTwoFactor(client, challenge),
+    retry: false,
+    staleTime: Infinity,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+}
+
+/**
+ * Confirms the enrollment. The user goes to the cache only after the recovery
+ * codes were kept (see `startSession`), so the portal does not open before.
+ */
+export function useConfirmTwoFactorMutation(client: ApiClient) {
+  return useMutation({
+    mutationFn: (input: { challenge: string; code: string }) =>
+      confirmTwoFactor(client, input),
   });
 }
 
