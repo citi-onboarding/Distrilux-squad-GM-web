@@ -55,7 +55,7 @@ The web application SHALL hydrate the active session from `GET /api/v1/auth/me` 
 
 ### Requirement: Authenticator code after the password
 
-After a correct password whose answer asks for the code (`next: "verify"`), the web application SHALL show, still on `/entrar`, the **Digite o código** screen with a labelled 6-digit code field that accepts only digits, a **Confirmar** action, an action **Usar um código de recuperação** that switches the field to a recovery code, and an action to go back to the e-mail and password. It SHALL NOT open the portal before the second factor. A code answered with HTTP `401` and `"Código inválido."` SHALL show exactly `"Código inválido."` in an accessible alert and let the user try again; an ended, expired, or unknown challenge SHALL return to the **Entrar** form with the alert `"Sua verificação expirou. Entre com a senha de novo."`. The challenge SHALL be kept only in the screen's memory.
+After a correct password whose answer asks for the code (`next: "verify"`), the web application SHALL show, still on `/entrar`, the **Digite o código** screen with a labelled 6-digit code field that accepts only digits, a **Confirmar** action, an action **Usar um código de recuperação** that switches the field to a recovery code, and an action to go back to the e-mail and password. It SHALL NOT open the portal before the second factor. A code answered with HTTP `401` and `"Código inválido."` SHALL show exactly `"Código inválido."` in an accessible alert and let the user try again; an ended, expired, or unknown challenge SHALL return to the **Entrar** form with the alert `"Sua verificação expirou. Entre com a senha de novo."`. The challenge SHALL be kept only in the screen's memory. A recovery code SHALL be checked before it is sent: ignoring case, spaces, and hyphens, it SHALL be 10 characters among the letters `A`–`Z` and the digits `2`–`7`, and it SHALL be sent as `XXXXX-XXXXX` in uppercase; any other text SHALL show `"Digite o código como aparece na lista, por exemplo ABCDE-FGH23."` without a request.
 
 #### Scenario: Correct password leads to the code
 
@@ -96,6 +96,16 @@ After a correct password whose answer asks for the code (`next: "verify"`), the 
 
 - **WHEN** the user chooses **Usar um código de recuperação**, types one of their recovery codes, and confirms
 - **THEN** the browser sends `POST /api/v1/auth/2fa/verify` with the challenge and `recoveryCode` and opens the role home
+
+#### Scenario: Recovery code in another format
+
+- **WHEN** the user types `ABCDE-FGH2` or `ABCDE-FGH01` as a recovery code and confirms
+- **THEN** the field shows `"Digite o código como aparece na lista, por exemplo ABCDE-FGH23."` and no request is sent
+
+#### Scenario: Recovery code in lowercase or with spaces
+
+- **WHEN** the user types `abcde fgh23` as a recovery code and confirms
+- **THEN** the browser sends `recoveryCode` `ABCDE-FGH23`
 
 #### Scenario: Going back to the password
 

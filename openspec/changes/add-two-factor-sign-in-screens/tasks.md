@@ -35,3 +35,9 @@
 - [x] 6.2 Red: the ended-challenge-before-the-key test expects **Entrar**
 - [x] 6.3 Green: setup mutation started from the password's answer; remove the enrollment's own ended-challenge state
 - [x] 6.4 Refactor, reverse proofs of the changed paths, and the gates again
+
+## 7. Recovery code format
+
+- [x] 7.1 Spec first: a recovery code is checked before it is sent and sent as `XXXXX-XXXXX` (the API answers `400` to another format, which the screen showed as unavailable)
+- [x] 7.2 Red: a recovery code in another format is refused inline; one in lowercase with spaces is sent as shown in the list
+- [ ] 7.3 Green, refactor, reverse proofs, and the gates again
