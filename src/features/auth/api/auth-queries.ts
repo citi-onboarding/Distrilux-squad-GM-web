@@ -9,7 +9,7 @@ import {
 import type { ApiClient } from "@/shared/lib/api/create-client";
 import { ApiError } from "@/shared/lib/api/errors";
 
-import type { AuthenticatedUser, LoginCredentials } from "../types/auth";
+import type { LoginCredentials } from "../types/auth";
 import {
   fetchCurrentUser,
   loginWithCredentials,
@@ -45,15 +45,10 @@ export function useCurrentUserQuery(client: ApiClient) {
 }
 
 export function useLoginMutation(client: ApiClient) {
-  const queryClient = useQueryClient();
-
+  // The password answers a challenge: the session starts at the second factor.
   return useMutation({
     mutationFn: (credentials: LoginCredentials) =>
       loginWithCredentials(client, credentials),
-    onSuccess: (user: AuthenticatedUser) => {
-      forgetPreviousSessionData(queryClient);
-      queryClient.setQueryData(authQueryKeys.me(), user);
-    },
   });
 }
 
