@@ -271,6 +271,43 @@ describe("authenticator enrollment on the first access", () => {
     ).toBe(null);
   });
 
+  it("goes back to an empty Entrar form from the enrollment", async () => {
+    setupEnrollment();
+    renderAppAt("/entrar");
+    const user = await passwordStep();
+    await screen.findByRole("img", { name: /qr code/i });
+
+    await user.click(
+      screen.getByRole("button", { name: "Voltar para o e-mail e a senha" }),
+    );
+
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Entrar" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: /e-mail/i })).toHaveValue("");
+    expect(screen.queryByRole("alert")).toBe(null);
+  });
+
+  it("only offers going back when the challenge ended before the key", async () => {
+    const state = setupEnrollment({ setup: () => challengeEndedProblem() });
+    renderAppAt("/entrar");
+    const user = await passwordStep();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      CHALLENGE_ENDED_MESSAGE,
+    );
+    expect(screen.queryByRole("button", { name: "Tentar de novo" })).toBe(null);
+
+    await user.click(
+      screen.getByRole("button", { name: "Voltar para o e-mail e a senha" }),
+    );
+
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Entrar" }),
+    ).toBeInTheDocument();
+    expect(state.setupCalls).toBe(1);
+  });
+
   it("offers to try again when the key could not be prepared", async () => {
     let failing = true;
     const state = setupEnrollment({
