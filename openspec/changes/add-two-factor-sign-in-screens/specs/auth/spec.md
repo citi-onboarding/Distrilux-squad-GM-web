@@ -77,6 +77,16 @@ After a correct password whose answer asks for the code (`next: "verify"`), the 
 - **WHEN** the API answers the code with HTTP `401` and `"Sua verificação expirou. Entre com a senha de novo."`
 - **THEN** the application shows the **Entrar** form again with that alert
 
+#### Scenario: Verification unavailable
+
+- **WHEN** the API answers the code with a network error or an HTTP `5xx`
+- **THEN** the screen stays on **Digite o código** with the alert `"Não foi possível verificar agora. Tente novamente."`
+
+#### Scenario: Account changed between the steps
+
+- **WHEN** the API answers the code with HTTP `409`
+- **THEN** the application shows the **Entrar** form again with the alert `"Não foi possível continuar. Entre com a senha de novo."`
+
 #### Scenario: Code field accepts only six digits
 
 - **WHEN** the user types letters or fewer than 6 digits and confirms

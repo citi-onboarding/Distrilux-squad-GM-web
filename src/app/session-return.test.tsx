@@ -18,6 +18,12 @@ import {
   TEST_USERS,
 } from "./testing/portal-fixtures";
 import { customerListBody } from "./testing/customer-fixtures";
+import {
+  challengeBody,
+  enterCode,
+  invalidCodeProblem,
+  TEST_CODE,
+} from "./testing/two-factor-fixtures";
 
 const PASSWORD = "DistriluxDev#2026";
 
@@ -45,7 +51,11 @@ function setupSession({
   expired?: boolean;
   loginMessage?: string;
 } = {}) {
-  const state = { user, expired };
+  const state = {
+    user,
+    expired,
+    pending: null as AuthenticatedUser | null,
+  };
 
   server.use(
     http.get(`${API_BASE_URL}/api/v1/auth/me`, () =>
@@ -74,9 +84,19 @@ function setupSession({
           { status: 401 },
         );
       }
-      state.user = matched;
+      // A correct password answers the challenge; the code opens the session.
+      state.pending = matched;
+      return HttpResponse.json(challengeBody());
+    }),
+    http.post(`${API_BASE_URL}/api/v1/auth/2fa/verify`, async ({ request }) => {
+      const body = (await request.json()) as { code?: string };
+      if (!state.pending || body.code !== TEST_CODE) {
+        return invalidCodeProblem();
+      }
+      state.user = state.pending;
+      state.pending = null;
       state.expired = false;
-      return HttpResponse.json({ user: matched });
+      return HttpResponse.json({ user: state.user });
     }),
     http.post(`${API_BASE_URL}/api/v1/auth/logout`, () => {
       state.user = null;
@@ -123,6 +143,7 @@ async function signIn(email: string, password = PASSWORD) {
   );
   await user.type(screen.getByLabelText(/^senha/i), password);
   await user.click(screen.getByRole("button", { name: "Entrar" }));
+  if (password === PASSWORD) await enterCode();
 }
 
 function location(router: ReturnType<typeof renderAppAt>["router"]) {

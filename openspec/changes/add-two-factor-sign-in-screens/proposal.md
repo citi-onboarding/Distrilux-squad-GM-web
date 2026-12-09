@@ -9,7 +9,6 @@ In the 04/12 meeting, Henrique asked for a second factor at sign-in because the 
 - **Cadastre o app autenticador** (`next: "enroll"`, first access): the steps, the QR code, the key grouped for typing, and the code that confirms the enrollment.
 - **Guarde seus códigos de recuperação**: the 10 codes answered by the confirmation, shown once, with **Copiar códigos** and **Continuar** enabled only after "Guardei os códigos em um lugar seguro" is checked.
 - The challenge and the recovery codes live only in the screen's memory, never in web storage or in the query cache; the session stays the `HttpOnly` cookie.
-- A `401` from the `/2fa/*` routes no longer counts as an expired session.
 
 In scope: the sign-in screens, the `features/auth` API reading, a QR code dependency (`qrcode.react`), and unit, component, and Playwright tests with mocked API answers.
 

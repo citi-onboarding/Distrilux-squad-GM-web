@@ -42,10 +42,6 @@ Current state on `develop`:
 
 - **Alternative rejected — a QR image from an online service:** would send the key to a third party.
 
-### 6. `/2fa/*` answers are not an expired session
-
-`createPortalApiClient` also skips `/api/v1/auth/2fa/` in `onUnauthorized`, so a wrong code does not clear the cached user or the screens' data.
-
 ## Risks / Trade-offs
 
 - **Release order:** this change only works with the `pta-api` of `add-two-factor-login`, and that `pta-api` only works with this change; both, plus pta-mobile S3-11, reach `main` together.
