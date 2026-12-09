@@ -291,6 +291,55 @@ describe("authenticator code after the password", () => {
     ]);
   });
 
+  async function typeRecoveryCode(
+    user: ReturnType<typeof userEvent.setup>,
+    typed: string,
+  ) {
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Usar um código de recuperação",
+      }),
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: /código de recuperação/i }),
+      typed,
+    );
+    await user.click(screen.getByRole("button", { name: "Confirmar" }));
+  }
+
+  it.each(["ABCDE-FGH2", "ABCDE-FGH01"])(
+    "refuses the recovery code %s inline without a request",
+    async (typed) => {
+      const state = setupSignIn();
+      renderAppAt("/entrar");
+      const user = await passwordStep();
+
+      await typeRecoveryCode(user, typed);
+
+      expect(
+        screen.getByRole("textbox", { name: /código de recuperação/i }),
+      ).toHaveAccessibleDescription(
+        "Digite o código como aparece na lista, por exemplo ABCDE-FGH23.",
+      );
+      expect(state.verifyBodies).toEqual([]);
+    },
+  );
+
+  it("sends a recovery code typed in lowercase and with spaces as shown in the list", async () => {
+    const state = setupSignIn();
+    renderAppAt("/entrar");
+    const user = await passwordStep();
+
+    await typeRecoveryCode(user, "abcde fgh23");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Clientes" }),
+    ).toBeInTheDocument();
+    expect(state.verifyBodies).toEqual([
+      { challenge: SIGN_IN_CHALLENGE, recoveryCode: RECOVERY_CODE },
+    ]);
+  });
+
   it("goes back to an empty Entrar form and drops the challenge", async () => {
     const state = setupSignIn();
     renderAppAt("/entrar");
