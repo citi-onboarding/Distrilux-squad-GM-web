@@ -1,5 +1,5 @@
 import { QRCodeSVG } from "qrcode.react";
-import { useState, type FormEvent } from "react";
+import type { FormEvent } from "react";
 
 import { Banner } from "@/shared/ui/banner";
 import { Button } from "@/shared/ui/button";
@@ -7,6 +7,11 @@ import { TextField } from "@/shared/ui/text-field";
 
 import { groupKey } from "../lib/group-key";
 import { TWO_FACTOR_MESSAGES } from "../lib/two-factor-failure";
+import {
+  isSixDigitCode,
+  SIX_DIGITS_MESSAGE,
+  useCodeField,
+} from "../lib/use-code-field";
 import type { TwoFactorSetup } from "../types/auth";
 import { AuthStepCard } from "./auth-step-card";
 
@@ -24,7 +29,6 @@ export type TwoFactorEnrollmentProps = {
   failureCount?: number;
 };
 
-const SIX_DIGITS = /^\d{6}$/;
 const QR_CODE_NAME = "QR code para cadastrar o DistriLux no app autenticador";
 
 /** **Cadastre o app autenticador**: the first access, with the QR code and the key. */
@@ -38,22 +42,13 @@ export function TwoFactorEnrollment({
   errorMessage = null,
   failureCount = 0,
 }: TwoFactorEnrollmentProps) {
-  const [code, setCode] = useState("");
-  const [fieldError, setFieldError] = useState<string | undefined>(undefined);
-  const [seenFailures, setSeenFailures] = useState(failureCount);
-
-  // A refused code clears the field for another try (adjusting state while
-  // rendering, as React recommends, instead of an effect).
-  if (failureCount !== seenFailures) {
-    setSeenFailures(failureCount);
-    setCode("");
-  }
+  const field = useCodeField(failureCount);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const typed = code.trim();
-    if (!SIX_DIGITS.test(typed)) {
-      setFieldError("Digite os 6 números que aparecem no app.");
+    const typed = field.value.trim();
+    if (!isSixDigitCode(typed)) {
+      field.refuse(SIX_DIGITS_MESSAGE);
       return;
     }
     onSubmit(typed);
@@ -144,12 +139,9 @@ export function TwoFactorEnrollment({
             autoComplete="one-time-code"
             maxLength={6}
             placeholder="000000"
-            value={code}
-            onChange={(next) => {
-              setCode(next);
-              setFieldError(undefined);
-            }}
-            error={fieldError}
+            value={field.value}
+            onChange={field.change}
+            error={field.error}
             required
             disabled={isSubmitting}
           />

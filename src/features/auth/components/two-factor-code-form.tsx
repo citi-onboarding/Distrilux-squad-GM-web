@@ -4,6 +4,11 @@ import { Banner } from "@/shared/ui/banner";
 import { Button } from "@/shared/ui/button";
 import { TextField } from "@/shared/ui/text-field";
 
+import {
+  isSixDigitCode,
+  SIX_DIGITS_MESSAGE,
+  useCodeField,
+} from "../lib/use-code-field";
 import { AuthStepCard } from "./auth-step-card";
 
 export type TwoFactorCodeInput = { code: string } | { recoveryCode: string };
@@ -17,8 +22,6 @@ export type TwoFactorCodeFormProps = {
   failureCount?: number;
 };
 
-const SIX_DIGITS = /^\d{6}$/;
-
 /** **Digite o código**: the authenticator code, or a recovery code. */
 export function TwoFactorCodeForm({
   onSubmit,
@@ -28,25 +31,15 @@ export function TwoFactorCodeForm({
   failureCount = 0,
 }: TwoFactorCodeFormProps) {
   const [mode, setMode] = useState<"app" | "recovery">("app");
-  const [value, setValue] = useState("");
-  const [fieldError, setFieldError] = useState<string | undefined>(undefined);
-
-  const [seenFailures, setSeenFailures] = useState(failureCount);
-
-  // A refused code clears the field for another try (adjusting state while
-  // rendering, as React recommends, instead of an effect).
-  if (failureCount !== seenFailures) {
-    setSeenFailures(failureCount);
-    setValue("");
-  }
+  const field = useCodeField(failureCount);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const typed = value.trim();
+    const typed = field.value.trim();
 
     if (mode === "app") {
-      if (!SIX_DIGITS.test(typed)) {
-        setFieldError("Digite os 6 números que aparecem no app.");
+      if (!isSixDigitCode(typed)) {
+        field.refuse(SIX_DIGITS_MESSAGE);
         return;
       }
       onSubmit({ code: typed });
@@ -54,7 +47,7 @@ export function TwoFactorCodeForm({
     }
 
     if (!typed) {
-      setFieldError("Digite um dos seus códigos de recuperação.");
+      field.refuse("Digite um dos seus códigos de recuperação.");
       return;
     }
     onSubmit({ recoveryCode: typed });
@@ -62,8 +55,7 @@ export function TwoFactorCodeForm({
 
   function switchMode() {
     setMode((current) => (current === "app" ? "recovery" : "app"));
-    setValue("");
-    setFieldError(undefined);
+    field.clear();
   }
 
   return (
@@ -101,12 +93,9 @@ export function TwoFactorCodeForm({
             autoComplete="one-time-code"
             maxLength={6}
             placeholder="000000"
-            value={value}
-            onChange={(next) => {
-              setValue(next);
-              setFieldError(undefined);
-            }}
-            error={fieldError}
+            value={field.value}
+            onChange={field.change}
+            error={field.error}
             required
             disabled={isSubmitting}
           />
@@ -118,12 +107,9 @@ export function TwoFactorCodeForm({
             autoComplete="off"
             maxLength={40}
             placeholder="ABCDE-FGH23"
-            value={value}
-            onChange={(next) => {
-              setValue(next);
-              setFieldError(undefined);
-            }}
-            error={fieldError}
+            value={field.value}
+            onChange={field.change}
+            error={field.error}
             required
             disabled={isSubmitting}
           />
