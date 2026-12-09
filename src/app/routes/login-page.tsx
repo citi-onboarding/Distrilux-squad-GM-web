@@ -1,12 +1,12 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
   startSession,
-  twoFactorSetupQueryOptions,
   useConfirmTwoFactorMutation,
   useLoginMutation,
+  useTwoFactorSetupMutation,
   useVerifyTwoFactorMutation,
 } from "@/features/auth/api/auth-queries";
 import { AuthScreenLayout } from "@/features/auth/components/auth-screen-layout";
@@ -44,46 +44,6 @@ type SignInStep =
       recoveryCodes: string[];
     };
 
-type EnrollmentProps = {
-  challenge: string;
-  onConfirm: (code: string) => void;
-  onBack: () => void;
-  isSubmitting: boolean;
-  errorMessage: string | null;
-  failureCount: number;
-};
-
-/** The first access: asks the key once and shows the QR code. */
-function EnrollmentStep({ challenge, onConfirm, ...props }: EnrollmentProps) {
-  const apiClient = useApiClient();
-  const setupQuery = useQuery(twoFactorSetupQueryOptions(apiClient, challenge));
-
-  return (
-    <AuthScreenLayout>
-      <TwoFactorEnrollment
-        {...props}
-        setup={setupQuery.data}
-        setupError={setupErrorOf(setupQuery.error)}
-        onRetrySetup={() => void setupQuery.refetch()}
-        onSubmit={onConfirm}
-      />
-    </AuthScreenLayout>
-  );
-}
-
-/** A challenge that is over can only go back to the password; anything else can retry. */
-function setupErrorOf(
-  error: unknown,
-): "unavailable" | "challenge-ended" | null {
-  if (!error) {
-    return null;
-  }
-  const failure = twoFactorFailure(error);
-  return failure === "challenge-ended" || failure === "wrong-step"
-    ? "challenge-ended"
-    : "unavailable";
-}
-
 function resolveLoginErrorMessage(error: unknown): string | null {
   if (!error) {
     return null;
@@ -103,6 +63,7 @@ export function LoginPage() {
   const signInDestination = useSignInDestination();
   const loginMutation = useLoginMutation(apiClient);
   const verifyMutation = useVerifyTwoFactorMutation(apiClient);
+  const setupMutation = useTwoFactorSetupMutation(apiClient);
   const confirmMutation = useConfirmTwoFactorMutation(apiClient);
   const queryClient = useQueryClient();
   const [step, setStep] = useState<SignInStep>({
@@ -115,6 +76,7 @@ export function LoginPage() {
   function backToPassword(notice: string | null) {
     loginMutation.reset();
     verifyMutation.reset();
+    setupMutation.reset();
     confirmMutation.reset();
     setCodeError(null);
     setStep({ name: "password", notice });
@@ -125,11 +87,24 @@ export function LoginPage() {
     loginMutation.mutate(credentials, {
       onSuccess: ({ challenge, next }) => {
         setCodeError(null);
-        setStep(
-          next === "enroll"
-            ? { name: "enroll", challenge }
-            : { name: "verify", challenge },
-        );
+        if (next === "enroll") {
+          setStep({ name: "enroll", challenge });
+          prepareEnrollment(challenge);
+        } else {
+          setStep({ name: "verify", challenge });
+        }
+      },
+    });
+  }
+
+  /** Asks the key; an ended challenge returns to the password (design decision 6). */
+  function prepareEnrollment(challenge: string) {
+    setupMutation.mutate(challenge, {
+      onError: (error) => {
+        const failure = twoFactorFailure(error);
+        if (failure === "challenge-ended" || failure === "wrong-step") {
+          handleCodeError(error);
+        }
       },
     });
   }
@@ -182,14 +157,18 @@ export function LoginPage() {
 
   if (step.name === "enroll") {
     return (
-      <EnrollmentStep
-        challenge={step.challenge}
-        onConfirm={(code) => handleEnrollment(step.challenge, code)}
-        onBack={() => backToPassword(null)}
-        isSubmitting={confirmMutation.isPending}
-        errorMessage={codeError}
-        failureCount={failureCount}
-      />
+      <AuthScreenLayout>
+        <TwoFactorEnrollment
+          setup={setupMutation.data}
+          setupFailed={setupMutation.isError}
+          onRetrySetup={() => prepareEnrollment(step.challenge)}
+          onSubmit={(code) => handleEnrollment(step.challenge, code)}
+          onBack={() => backToPassword(null)}
+          isSubmitting={confirmMutation.isPending}
+          errorMessage={codeError}
+          failureCount={failureCount}
+        />
+      </AuthScreenLayout>
     );
   }
 

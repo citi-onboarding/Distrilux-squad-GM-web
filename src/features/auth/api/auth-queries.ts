@@ -84,21 +84,15 @@ export function useVerifyTwoFactorMutation(client: ApiClient) {
 }
 
 /**
- * The key of the first access. Asked once per challenge and kept only while
- * the enrollment screen is open: no retry, no refetch, gone on unmount.
+ * The key of the first access, asked from the password's answer (an event,
+ * never an effect). Each call makes a new key, so there is no retry; the key
+ * leaves the mutation cache once the sign-in screen closes.
  */
-export function twoFactorSetupQueryOptions(
-  client: ApiClient,
-  challenge: string,
-) {
-  return queryOptions({
-    queryKey: [...authQueryKeys.all, "two-factor-setup", challenge] as const,
-    queryFn: () => setupTwoFactor(client, challenge),
+export function useTwoFactorSetupMutation(client: ApiClient) {
+  return useMutation({
+    mutationFn: (challenge: string) => setupTwoFactor(client, challenge),
     retry: false,
-    staleTime: Infinity,
     gcTime: 0,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
   });
 }
 

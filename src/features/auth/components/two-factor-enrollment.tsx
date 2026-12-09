@@ -6,7 +6,6 @@ import { Button } from "@/shared/ui/button";
 import { TextField } from "@/shared/ui/text-field";
 
 import { groupKey } from "../lib/group-key";
-import { TWO_FACTOR_MESSAGES } from "../lib/two-factor-failure";
 import {
   isSixDigitCode,
   SIX_DIGITS_MESSAGE,
@@ -18,8 +17,8 @@ import { AuthStepCard } from "./auth-step-card";
 export type TwoFactorEnrollmentProps = {
   /** The QR code address and the key; absent while preparing or after a failure. */
   setup: TwoFactorSetup | undefined;
-  /** Why the key could not be prepared; `null` while it is fine. */
-  setupError: "unavailable" | "challenge-ended" | null;
+  /** The key could not be prepared (network or server): offer to try again. */
+  setupFailed: boolean;
   onRetrySetup: () => void;
   onSubmit: (code: string) => void;
   onBack: () => void;
@@ -34,7 +33,7 @@ const QR_CODE_NAME = "QR code para cadastrar o DistriLux no app autenticador";
 /** **Cadastre o app autenticador**: the first access, with the QR code and the key. */
 export function TwoFactorEnrollment({
   setup,
-  setupError,
+  setupFailed,
   onRetrySetup,
   onSubmit,
   onBack,
@@ -72,7 +71,7 @@ export function TwoFactorEnrollment({
         </ol>
       }
     >
-      {setupError === "unavailable" ? (
+      {setupFailed ? (
         <div className="mt-7 grid gap-4">
           <Banner tone="danger">
             Não foi possível preparar o cadastro. Tente novamente.
@@ -86,16 +85,7 @@ export function TwoFactorEnrollment({
         </div>
       ) : null}
 
-      {setupError === "challenge-ended" ? (
-        <div className="mt-7 grid gap-4">
-          <Banner tone="danger">{TWO_FACTOR_MESSAGES.challengeEnded}</Banner>
-          <Button type="button" variant="primary" onClick={onBack}>
-            Voltar para o e-mail e a senha
-          </Button>
-        </div>
-      ) : null}
-
-      {setupError === null && !setup ? (
+      {!setupFailed && !setup ? (
         <p role="status" className="text-ink-muted mt-7 text-sm">
           Preparando o cadastro...
         </p>
