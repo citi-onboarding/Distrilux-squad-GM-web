@@ -11,6 +11,7 @@ import { useErpSyncStatusQuery } from "@/features/erp-sync/api/erp-sync-queries"
 import { StaleDataWarning } from "@/features/erp-sync/components/stale-data-warning";
 import { Button } from "@/shared/ui/button";
 import { PageHeader } from "@/shared/ui/page-header";
+import { Pagination } from "@/shared/ui/pagination";
 import { TextField } from "@/shared/ui/text-field";
 
 import { useApiClient } from "../api-client";
@@ -126,29 +127,13 @@ export function CustomerSearchPage({ user }: { user: AuthenticatedUser }) {
         />
       )}
 
-      {data && totalPages > 1 ? (
-        <nav
-          aria-label="Páginas de clientes"
-          className="flex flex-wrap items-center justify-between gap-3"
-        >
-          <p className="text-ink-muted text-[13px] font-medium">
-            Página {pagina} de {totalPages}
-          </p>
-          <div className="flex gap-2">
-            <Button
-              disabled={pagina <= 1}
-              onClick={() => goTo(busca, pagina - 1)}
-            >
-              Anterior
-            </Button>
-            <Button
-              disabled={pagina >= totalPages}
-              onClick={() => goTo(busca, pagina + 1)}
-            >
-              Próxima
-            </Button>
-          </div>
-        </nav>
+      {data ? (
+        <Pagination
+          label="Páginas de clientes"
+          page={pagina}
+          totalPages={totalPages}
+          onPageChange={(next) => goTo(busca, next)}
+        />
       ) : null}
     </div>
   );

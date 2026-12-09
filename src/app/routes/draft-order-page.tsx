@@ -23,7 +23,7 @@ import { OrderMessage } from "@/features/orders/components/order-message";
 import { OrderView } from "@/features/orders/components/order-view";
 import { SendOrderButton } from "@/features/orders/components/send-order-button";
 import { ProductResults } from "@/features/orders/components/product-results";
-import { refusalDetail } from "@/features/orders/lib/api-refusal";
+import { refusalDetail, SEND_FAILED } from "@/features/orders/lib/api-refusal";
 import { formatSavedTime } from "@/features/orders/lib/order-format";
 import { ApiError } from "@/shared/lib/api/errors";
 import { Banner } from "@/shared/ui/banner";
@@ -37,7 +37,6 @@ import { TextField } from "@/shared/ui/text-field";
 import { useApiClient } from "../api-client";
 
 const SEARCH_PAUSE_MS = 300;
-const SEND_FAILED = "Não foi possível enviar o pedido. Tente de novo.";
 const LINK_CLASSES = "text-brand hover:text-brand-light font-semibold";
 
 function useDebounced(value: string, delayMs: number): string {
