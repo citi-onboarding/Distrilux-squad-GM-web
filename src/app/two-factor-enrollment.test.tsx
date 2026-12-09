@@ -288,23 +288,17 @@ describe("authenticator enrollment on the first access", () => {
     expect(screen.queryByRole("alert")).toBe(null);
   });
 
-  it("only offers going back when the challenge ended before the key", async () => {
+  it("returns to the password when the challenge ended before the key", async () => {
     const state = setupEnrollment({ setup: () => challengeEndedProblem() });
     renderAppAt("/entrar");
-    const user = await passwordStep();
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      CHALLENGE_ENDED_MESSAGE,
-    );
-    expect(screen.queryByRole("button", { name: "Tentar de novo" })).toBe(null);
-
-    await user.click(
-      screen.getByRole("button", { name: "Voltar para o e-mail e a senha" }),
-    );
+    await passwordStep();
 
     expect(
       await screen.findByRole("heading", { level: 2, name: "Entrar" }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      CHALLENGE_ENDED_MESSAGE,
+    );
     expect(state.setupCalls).toBe(1);
   });
 
