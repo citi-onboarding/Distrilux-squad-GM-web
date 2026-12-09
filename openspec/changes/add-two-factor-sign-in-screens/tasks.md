@@ -40,4 +40,4 @@
 
 - [x] 7.1 Spec first: a recovery code is checked before it is sent and sent as `XXXXX-XXXXX` (the API answers `400` to another format, which the screen showed as unavailable)
 - [x] 7.2 Red: a recovery code in another format is refused inline; one in lowercase with spaces is sent as shown in the list
-- [ ] 7.3 Green, refactor, reverse proofs, and the gates again
+- [x] 7.3 Green, refactor, reverse proofs, and the gates again
