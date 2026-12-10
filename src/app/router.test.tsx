@@ -14,6 +14,7 @@ import { ApiClientProvider } from "./api-client-provider";
 import { routes } from "./router";
 import {
   API_BASE_URL,
+  emptyCommercialPanelHandlers,
   freshSyncStatusHandler,
   TEST_USERS,
 } from "./testing/portal-fixtures";
@@ -70,6 +71,7 @@ function setupAuthMock(initialUser: AuthenticatedUser | null = null) {
     // The portal shell reads the ERP sync status on every signed-in screen.
     freshSyncStatusHandler(),
     emptyCustomersHandler(),
+    ...emptyCommercialPanelHandlers(),
     http.get(`${API_BASE_URL}/api/v1/erp-sync/runs`, () =>
       HttpResponse.json({ runs: [] }),
     ),

@@ -63,18 +63,6 @@ describe("areas that arrive in Sprint 3", () => {
       sentence: "Clientes com risco alto e quem ligou.",
     },
     {
-      role: "GERENTE" as const,
-      path: "/painel",
-      title: "Painel do comercial",
-      sentence: "Faturamento da semana, atrasos e evolução mensal.",
-    },
-    {
-      role: "FINANCEIRO" as const,
-      path: "/painel",
-      title: "Painel do comercial",
-      sentence: "Faturamento da semana, atrasos e evolução mensal.",
-    },
-    {
       role: "VENDEDOR" as const,
       path: "/importar",
       title: "Triagem de documentos",
@@ -139,7 +127,7 @@ describe("areas that arrive in Sprint 3", () => {
   );
 
   it("shows no outdated-data warning on an area that shows no data yet", async () => {
-    renderAs("GERENTE", "/painel", {
+    renderAs("GERENTE", "/contratos", {
       ...FRESH_SYNC_STATUS,
       resources: FRESH_SYNC_STATUS.resources.map((resource) => ({
         ...resource,
@@ -152,7 +140,7 @@ describe("areas that arrive in Sprint 3", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: "Painel do comercial",
+        name: "Contratos e avisos",
       }),
     ).toBeInTheDocument();
     expect(screen.getAllByText("Chega na Sprint 3").length).toBeGreaterThan(0);

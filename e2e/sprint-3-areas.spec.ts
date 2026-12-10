@@ -42,13 +42,13 @@ test("shows a Sprint 3 area without WCAG 2.1 A/AA violations", async ({
 }) => {
   await mockApi(page);
 
-  await page.goto("/painel");
+  await page.goto("/contratos");
 
   await expect(
-    page.getByRole("heading", { level: 1, name: "Painel do comercial" }),
+    page.getByRole("heading", { level: 1, name: "Contratos e avisos" }),
   ).toBeVisible();
   await expect(
-    page.getByText("Faturamento da semana, atrasos e evolução mensal."),
+    page.getByText("Contratos e avisos de renovação."),
   ).toBeVisible();
   await expect(
     page.getByText("Chega na Sprint 3").filter({ visible: true }).first(),
