@@ -9,11 +9,18 @@ import {
 import type { ApiClient } from "@/shared/lib/api/create-client";
 import { ApiError } from "@/shared/lib/api/errors";
 
-import type { AuthenticatedUser, LoginCredentials } from "../types/auth";
+import type {
+  AuthenticatedUser,
+  LoginCredentials,
+  TwoFactorCode,
+} from "../types/auth";
 import {
+  confirmTwoFactor,
   fetchCurrentUser,
   loginWithCredentials,
   logoutSession,
+  setupTwoFactor,
+  verifyTwoFactor,
 } from "./auth-api";
 
 export const authQueryKeys = {
@@ -45,15 +52,60 @@ export function useCurrentUserQuery(client: ApiClient) {
 }
 
 export function useLoginMutation(client: ApiClient) {
-  const queryClient = useQueryClient();
-
+  // The password answers a challenge: the session starts at the second factor.
+  // `gcTime: 0` drops the password and the challenge once the screen closes.
   return useMutation({
     mutationFn: (credentials: LoginCredentials) =>
       loginWithCredentials(client, credentials),
-    onSuccess: (user: AuthenticatedUser) => {
-      forgetPreviousSessionData(queryClient);
-      queryClient.setQueryData(authQueryKeys.me(), user);
+    gcTime: 0,
+  });
+}
+
+/** Puts the signed-in user in the cache, forgetting the previous session's data. */
+export function startSession(
+  queryClient: QueryClient,
+  user: AuthenticatedUser,
+) {
+  forgetPreviousSessionData(queryClient);
+  queryClient.setQueryData(authQueryKeys.me(), user);
+}
+
+/** The second factor of a later sign-in: the session starts here (S3-02). */
+export function useVerifyTwoFactorMutation(client: ApiClient) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: TwoFactorCode) => verifyTwoFactor(client, input),
+    gcTime: 0,
+    onSuccess: (user) => {
+      startSession(queryClient, user);
     },
+  });
+}
+
+/**
+ * The key of the first access, asked from the password's answer (an event,
+ * never an effect). Each call makes a new key, so there is no retry; the key
+ * leaves the mutation cache once the sign-in screen closes.
+ */
+export function useTwoFactorSetupMutation(client: ApiClient) {
+  return useMutation({
+    mutationFn: (challenge: string) => setupTwoFactor(client, challenge),
+    retry: false,
+    gcTime: 0,
+  });
+}
+
+/**
+ * Confirms the enrollment. The user goes to the cache only after the recovery
+ * codes were kept (see `startSession`), so the portal does not open before.
+ */
+export function useConfirmTwoFactorMutation(client: ApiClient) {
+  return useMutation({
+    mutationFn: (input: { challenge: string; code: string }) =>
+      confirmTwoFactor(client, input),
+    // The recovery codes leave the mutation cache once the screen closes.
+    gcTime: 0,
   });
 }
 

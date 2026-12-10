@@ -19,11 +19,18 @@ import {
   TEST_USERS,
 } from "./testing/portal-fixtures";
 import { emptyCustomersHandler } from "./testing/customer-fixtures";
+import {
+  challengeBody,
+  enterCode,
+  invalidCodeProblem,
+  TEST_CODE,
+} from "./testing/two-factor-fixtures";
 
 const USERS = TEST_USERS;
 
 function setupAuthMock(initialUser: AuthenticatedUser | null = null) {
   let activeUser: AuthenticatedUser | null = initialUser;
+  let pendingUser: AuthenticatedUser | null = null;
   let logoutCalls = 0;
 
   server.use(
@@ -65,8 +72,16 @@ function setupAuthMock(initialUser: AuthenticatedUser | null = null) {
         );
       }
 
-      activeUser = matched;
-      return HttpResponse.json({ user: matched });
+      // A correct password answers the challenge; the code opens the session.
+      pendingUser = matched;
+      return HttpResponse.json(challengeBody());
+    }),
+    http.post(`${API_BASE_URL}/api/v1/auth/2fa/verify`, async ({ request }) => {
+      const body = (await request.json()) as { code?: string };
+      if (!pendingUser || body.code !== TEST_CODE) return invalidCodeProblem();
+      activeUser = pendingUser;
+      pendingUser = null;
+      return HttpResponse.json({ user: activeUser });
     }),
     // The portal shell reads the ERP sync status on every signed-in screen.
     freshSyncStatusHandler(),
@@ -223,6 +238,7 @@ describe("application router, role menus, and portal shell", () => {
       );
       await user.type(screen.getByLabelText(/^senha/i), "DistriluxDev#2026");
       await user.click(screen.getByRole("button", { name: "Entrar" }));
+      await enterCode();
 
       expect(
         await screen.findByRole("heading", { level: 1, name: expectedHeading }),
