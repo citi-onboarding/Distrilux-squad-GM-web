@@ -15,11 +15,11 @@
 
 - [x] 3.1 Implement the `commercial-panel` feature: schemas, API calls, queries, week helpers, and components
 - [x] 3.2 Implement the route page and route `/painel` to it; remove Painel do comercial from the Sprint 3 areas
-- [ ] 3.3 Run the new tests and confirm they pass
+- [x] 3.3 Run the new tests and confirm they pass
 
 ## 4. Refactor
 
-- [ ] 4.1 Tidy names and remove duplication without changing behavior
+- [x] 4.1 Tidy names and remove duplication without changing behavior
 - [ ] 4.2 Rerun the affected tests and confirm they stay green
 
 ## 5. Consolidation

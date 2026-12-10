@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import {
@@ -8,6 +9,7 @@ import { InvoicingTable } from "@/features/commercial-panel/components/invoicing
 import { OverdueList } from "@/features/commercial-panel/components/overdue-list";
 import { WeekNavigation } from "@/features/commercial-panel/components/week-navigation";
 import { WeekSummary } from "@/features/commercial-panel/components/week-summary";
+import { invoicingRows } from "@/features/commercial-panel/lib/invoicing-rows";
 import {
   currentMonday,
   formatDataTime,
@@ -41,17 +43,30 @@ function readPortfolio(value: string | null): string | null {
   return portfolio === "" ? null : portfolio;
 }
 
-function LoadProblem({ onRetry }: { onRetry: () => void }) {
-  return (
-    <EmptyState
-      description="Não foi possível carregar o painel."
-      action={
-        <Button variant="primary" onClick={onRetry}>
-          Tentar novamente
-        </Button>
-      }
-    />
-  );
+/** A tab's failure, loading, or content, in that order. */
+function PanelTabState<TData>({
+  query,
+  children,
+}: {
+  query: { isError: boolean; data: TData | undefined; refetch: () => unknown };
+  children: (data: TData) => ReactNode;
+}) {
+  if (query.isError) {
+    return (
+      <EmptyState
+        description="Não foi possível carregar o painel."
+        action={
+          <Button variant="primary" onClick={() => void query.refetch()}>
+            Tentar novamente
+          </Button>
+        }
+      />
+    );
+  }
+  if (query.data === undefined) {
+    return <LoadingState message="Carregando o painel..." />;
+  }
+  return <>{children(query.data)}</>;
 }
 
 export function CommercialPanelPage() {
@@ -90,59 +105,54 @@ export function CommercialPanelPage() {
   const dataAsOf =
     tab === "semana" ? weekQuery.data?.dataAsOf : overdueQuery.data?.dataAsOf;
 
-  const weekContent = weekQuery.isError ? (
-    <LoadProblem onRetry={() => void weekQuery.refetch()} />
-  ) : weekQuery.data === undefined ? (
-    <LoadingState message="Carregando o painel..." />
-  ) : (
-    <div className="flex min-w-0 flex-col gap-5">
-      <WeekNavigation
-        label={formatWeekLabel(
-          weekQuery.data.currentWeek.from,
-          weekQuery.data.currentWeek.to,
-        )}
-        isCurrent={semana === null}
-        onPrevious={() => goToWeek(shiftWeek(shownMonday, -1))}
-        onNext={() => goToWeek(shiftWeek(shownMonday, 1))}
-      />
-      <WeekSummary
-        week={weekQuery.data}
-        onShowOverdue={() => change({ [TAB_PARAM]: OVERDUE_TAB })}
-      />
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <InvoicingTable
-          caption="Por vendedor"
-          nameHeader="Vendedor"
-          rows={weekQuery.data.bySeller.map((row) => ({
-            name: row.sellerName,
-            currentCents: row.currentCents,
-            previousCents: row.previousCents,
-          }))}
-        />
-        <InvoicingTable
-          caption="Por estado"
-          nameHeader="Estado"
-          rows={weekQuery.data.byState.map((row) => ({
-            name: row.state,
-            currentCents: row.currentCents,
-            previousCents: row.previousCents,
-          }))}
-        />
-      </div>
-    </div>
+  const weekContent = (
+    <PanelTabState query={weekQuery}>
+      {(week) => {
+        const rows = invoicingRows(week);
+        return (
+          <div className="flex min-w-0 flex-col gap-5">
+            <WeekNavigation
+              label={formatWeekLabel(
+                week.currentWeek.from,
+                week.currentWeek.to,
+              )}
+              isCurrent={semana === null}
+              onPrevious={() => goToWeek(shiftWeek(shownMonday, -1))}
+              onNext={() => goToWeek(shiftWeek(shownMonday, 1))}
+            />
+            <WeekSummary
+              week={week}
+              onShowOverdue={() => change({ [TAB_PARAM]: OVERDUE_TAB })}
+            />
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+              <InvoicingTable
+                caption="Por vendedor"
+                nameHeader="Vendedor"
+                rows={rows.bySeller}
+              />
+              <InvoicingTable
+                caption="Por estado"
+                nameHeader="Estado"
+                rows={rows.byState}
+              />
+            </div>
+          </div>
+        );
+      }}
+    </PanelTabState>
   );
 
-  const overdueContent = overdueQuery.isError ? (
-    <LoadProblem onRetry={() => void overdueQuery.refetch()} />
-  ) : overdueQuery.data === undefined ? (
-    <LoadingState message="Carregando o painel..." />
-  ) : (
-    <OverdueList
-      list={overdueQuery.data}
-      carteira={carteira}
-      onCarteiraChange={(next) => change({ [PORTFOLIO_PARAM]: next })}
-      profilePath={customerProfilePath}
-    />
+  const overdueContent = (
+    <PanelTabState query={overdueQuery}>
+      {(list) => (
+        <OverdueList
+          list={list}
+          carteira={carteira}
+          onCarteiraChange={(next) => change({ [PORTFOLIO_PARAM]: next })}
+          profilePath={customerProfilePath}
+        />
+      )}
+    </PanelTabState>
   );
 
   return (
