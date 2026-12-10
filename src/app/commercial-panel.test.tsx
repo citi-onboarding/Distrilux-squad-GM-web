@@ -464,7 +464,8 @@ describe("commercial panel: overdue customers", () => {
       await screen.findByText("2 clientes com títulos vencidos"),
     ).toBeInTheDocument();
     expect(addressParam(router, "carteira")).toBeNull();
-    expect(overdueRequests.at(-1)?.searchParams.has("vendedor")).toBe(false);
+    // Every portfolio was asked first without `vendedor`; the cached answer comes back.
+    expect(overdueRequests[0]?.searchParams.has("vendedor")).toBe(false);
   });
 
   it("says when nobody is late", async () => {
