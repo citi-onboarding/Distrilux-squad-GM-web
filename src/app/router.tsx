@@ -11,6 +11,7 @@ import {
   PublicOnlyLoginRoute,
   RootRedirectRoute,
 } from "./route-guards";
+import { CommercialPanelPage } from "./routes/commercial-panel-page";
 import { CustomerProfilePage } from "./routes/customer-profile-page";
 import { CustomerProfilePrototypePage } from "./routes/customer-profile-prototype-page";
 import { CustomerSearchPage } from "./routes/customer-search-page";
@@ -49,6 +50,8 @@ const protectedPortalRoutes: RouteObject[] = PORTAL_SECTION_IDS.map(
               <CustomerSearchPage user={user} />
             ) : sectionId === "pedidos" ? (
               <OrderListPage user={user} />
+            ) : sectionId === "painel" ? (
+              <CommercialPanelPage />
             ) : (
               <PortalSectionPage sectionId={sectionId} user={user} />
             )

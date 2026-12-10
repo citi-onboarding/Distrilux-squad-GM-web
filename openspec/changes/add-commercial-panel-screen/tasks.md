@@ -13,8 +13,8 @@
 
 ## 3. Green
 
-- [ ] 3.1 Implement the `commercial-panel` feature: schemas, API calls, queries, week helpers, and components
-- [ ] 3.2 Implement the route page and route `/painel` to it; remove Painel do comercial from the Sprint 3 areas
+- [x] 3.1 Implement the `commercial-panel` feature: schemas, API calls, queries, week helpers, and components
+- [x] 3.2 Implement the route page and route `/painel` to it; remove Painel do comercial from the Sprint 3 areas
 - [ ] 3.3 Run the new tests and confirm they pass
 
 ## 4. Refactor
