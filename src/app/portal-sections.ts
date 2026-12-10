@@ -37,7 +37,6 @@ const SPRINT_3_DESCRIPTIONS: Partial<
     VENDEDOR: "Lista de risco e registro da ligação.",
     GERENTE: "Clientes com risco alto e quem ligou.",
   },
-  painel: "Faturamento da semana, atrasos e evolução mensal.",
   contratos: "Contratos e avisos de renovação.",
   fila: "Aprovar ou recusar pedidos barrados.",
   usuarios:

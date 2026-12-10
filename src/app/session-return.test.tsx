@@ -14,6 +14,7 @@ import { ApiClientProvider } from "./api-client-provider";
 import { routes } from "./router";
 import {
   API_BASE_URL,
+  emptyCommercialPanelHandlers,
   FRESH_SYNC_STATUS,
   TEST_USERS,
 } from "./testing/portal-fixtures";
@@ -58,6 +59,8 @@ function setupSession({
   };
 
   server.use(
+    // A manager lands on the Painel do comercial (S3-05).
+    ...emptyCommercialPanelHandlers(),
     http.get(`${API_BASE_URL}/api/v1/auth/me`, () =>
       state.user
         ? HttpResponse.json({ user: state.user })

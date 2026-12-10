@@ -53,3 +53,31 @@ export function freshSyncStatusHandler() {
     HttpResponse.json(FRESH_SYNC_STATUS),
   );
 }
+
+/** An empty commercial panel (S3-05), for screens that pass through `/painel`. */
+export function emptyCommercialPanelHandlers() {
+  return [
+    http.get(`${API_BASE_URL}/api/v1/indicators/week`, () =>
+      HttpResponse.json({
+        currentWeek: { from: "2026-12-07", to: "2026-12-09", invoicedCents: 0 },
+        previousWeek: {
+          from: "2026-11-30",
+          to: "2026-12-02",
+          invoicedCents: 0,
+        },
+        bySeller: [],
+        byState: [],
+        overdueCustomers: 0,
+        dataAsOf: null,
+      }),
+    ),
+    http.get(`${API_BASE_URL}/api/v1/indicators/overdue`, () =>
+      HttpResponse.json({
+        customers: [],
+        totalOverdueCents: 0,
+        sellers: [],
+        dataAsOf: null,
+      }),
+    ),
+  ];
+}
