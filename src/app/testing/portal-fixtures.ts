@@ -101,3 +101,12 @@ export function emptyCustomerRiskHandlers() {
     ),
   ];
 }
+
+/** No historical load yet (S3-16), for screens that pass through `/carga`. */
+export function emptyHistoricalLoadHandlers() {
+  return [
+    http.get(`${API_BASE_URL}/api/v1/historical-load/runs/latest`, () =>
+      HttpResponse.json({ run: null }),
+    ),
+  ];
+}

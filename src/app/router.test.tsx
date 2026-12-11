@@ -16,6 +16,7 @@ import {
   API_BASE_URL,
   emptyCommercialPanelHandlers,
   emptyCustomerRiskHandlers,
+  emptyHistoricalLoadHandlers,
   freshSyncStatusHandler,
   TEST_USERS,
 } from "./testing/portal-fixtures";
@@ -89,6 +90,7 @@ function setupAuthMock(initialUser: AuthenticatedUser | null = null) {
     emptyCustomersHandler(),
     ...emptyCommercialPanelHandlers(),
     ...emptyCustomerRiskHandlers(),
+    ...emptyHistoricalLoadHandlers(),
     http.get(`${API_BASE_URL}/api/v1/erp-sync/runs`, () =>
       HttpResponse.json({ runs: [] }),
     ),
@@ -638,6 +640,10 @@ describe("application router, role menus, and portal shell", () => {
         name: "Carga do histórico",
       }),
     ).toBeInTheDocument();
+    expect(
+      await screen.findByText("A carga do histórico ainda não rodou."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Chega na Sprint 3")).not.toBeInTheDocument();
   });
 
   it("renders the not-found page inside the authenticated user's role shell with a link back to their home route and working Sair", async () => {
