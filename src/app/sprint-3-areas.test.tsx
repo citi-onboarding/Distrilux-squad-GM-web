@@ -13,6 +13,7 @@ import { ApiClientProvider } from "./api-client-provider";
 import { routes } from "./router";
 import {
   API_BASE_URL,
+  emptyFinanceQueueHandler,
   FRESH_SYNC_STATUS,
   TEST_USERS,
 } from "./testing/portal-fixtures";
@@ -31,6 +32,7 @@ function renderAs(
     http.get(`${API_BASE_URL}/api/v1/erp-sync/status`, () =>
       HttpResponse.json(syncStatus),
     ),
+    emptyFinanceQueueHandler(),
   );
   const queryClient = createQueryClient();
   const apiClient = createApiClient({
@@ -50,12 +52,6 @@ function renderAs(
 
 describe("areas that arrive in Sprint 3", () => {
   it.each([
-    {
-      role: "FINANCEIRO" as const,
-      path: "/fila",
-      title: "Fila do financeiro",
-      sentence: "Aprovar ou recusar pedidos barrados.",
-    },
     {
       role: "ADMINISTRADOR" as const,
       path: "/usuarios",
@@ -89,6 +85,7 @@ describe("areas that arrive in Sprint 3", () => {
   it.each([
     { role: "VENDEDOR" as const, path: "/pedidos", title: "Meus pedidos" },
     { role: "FINANCEIRO" as const, path: "/pedidos", title: "Pedidos" },
+    { role: "FINANCEIRO" as const, path: "/fila", title: "Fila do financeiro" },
   ])(
     "$role sees the screen of $path, which arrives in this sprint",
     async ({ role, path, title }) => {
@@ -103,7 +100,7 @@ describe("areas that arrive in Sprint 3", () => {
   );
 
   it("shows no outdated-data warning on an area that shows no data yet", async () => {
-    renderAs("FINANCEIRO", "/fila", {
+    renderAs("ADMINISTRADOR", "/usuarios", {
       ...FRESH_SYNC_STATUS,
       resources: FRESH_SYNC_STATUS.resources.map((resource) => ({
         ...resource,
@@ -116,7 +113,7 @@ describe("areas that arrive in Sprint 3", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: "Fila do financeiro",
+        name: "Usuários",
       }),
     ).toBeInTheDocument();
     expect(screen.getAllByText("Chega na Sprint 3").length).toBeGreaterThan(0);

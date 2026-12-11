@@ -9,6 +9,7 @@ import { Card } from "@/shared/ui/card";
 import { PageHeader } from "@/shared/ui/page-header";
 
 import type { Draft, OrderStatus } from "../api/orders-schemas";
+import { ForwardToFinance } from "./forward-to-finance";
 import { OrderItemsList } from "./order-items-list";
 import { OrderMessage } from "./order-message";
 import { SummaryFigures, type SummaryFigure } from "./summary-figures";
@@ -20,7 +21,16 @@ const STATUS_LABELS: Record<SentStatus, { label: string; tone: BadgeTone }> = {
   ENVIANDO: { label: "Enviando ao ERP...", tone: "info" },
   ENVIADO: { label: "Enviado ao ERP", tone: "success" },
   ERRO_ENVIO: { label: "Erro de envio", tone: "danger" },
+  AGUARDANDO_FINANCEIRO: { label: "Aguardando financeiro", tone: "warning" },
+  RECUSADO: { label: "Recusado", tone: "danger" },
 };
+
+/** The statuses whose summary shows the figures of the credit check. */
+const CHECKED_STATUSES: readonly OrderStatus[] = [
+  "BLOQUEADO_CREDITO",
+  "AGUARDANDO_FINANCEIRO",
+  "RECUSADO",
+];
 
 const LINK_CLASSES =
   "text-brand hover:text-brand-light text-center text-sm font-semibold";
@@ -32,7 +42,7 @@ function figuresOf(order: Draft): SummaryFigure[] {
     value: formatBrl(order.totalCents),
     strong: true,
   };
-  if (order.status === "BLOQUEADO_CREDITO" && order.creditCheck !== null) {
+  if (CHECKED_STATUSES.includes(order.status) && order.creditCheck !== null) {
     const check = order.creditCheck;
     return [
       { label: "Limite de crédito", value: formatBrl(check.limitCents) },
@@ -70,13 +80,18 @@ export type OrderViewProps = {
   /** The refusal or failure of the last action, if any. */
   problem: string | null;
   onReopen: () => void;
+  /** Forwards a blocked order to finance with the justification (S3-14). */
+  onForward: (justification: string) => void;
   onTryAgain: (confirmedTotalCents: number) => void;
   onRefresh: () => void;
   /** Opens a new draft for the customer after a sent order. */
   onNewOrder: () => void;
 };
 
-/** An order that can no longer be edited: blocked, sending, sent, or with a sending error. */
+/**
+ * An order that can no longer be edited: blocked, waiting for finance,
+ * refused, sending, sent, or with a sending error.
+ */
 export function OrderView({
   order,
   profilePath,
@@ -84,6 +99,7 @@ export function OrderView({
   busy,
   problem,
   onReopen,
+  onForward,
   onTryAgain,
   onRefresh,
   onNewOrder,
@@ -94,12 +110,19 @@ export function OrderView({
       Voltar para o cliente
     </Link>
   );
+  const newOrder = (
+    <Link to={newOrderPath} className={LINK_CLASSES} onClick={onNewOrder}>
+      Novo pedido
+    </Link>
+  );
   const actions: Record<SentStatus, ReactNode> = {
     BLOQUEADO_CREDITO: (
       <Button variant="primary" loading={busy} onClick={onReopen}>
         Ajustar pedido
       </Button>
     ),
+    AGUARDANDO_FINANCEIRO: null,
+    RECUSADO: newOrder,
     ENVIANDO: (
       <Button loading={busy} onClick={onRefresh}>
         Atualizar
@@ -108,9 +131,7 @@ export function OrderView({
     ENVIADO: (
       <>
         {backToCustomer}
-        <Link to={newOrderPath} className={LINK_CLASSES} onClick={onNewOrder}>
-          Novo pedido
-        </Link>
+        {newOrder}
       </>
     ),
     ERRO_ENVIO: (
@@ -153,6 +174,15 @@ export function OrderView({
               {order.status === "ENVIADO" ? null : backToCustomer}
             </div>
           </Card>
+          {order.status === "BLOQUEADO_CREDITO" ? (
+            <Card title="Encaminhar ao financeiro" titleStyle="kicker">
+              <p className="text-ink-muted mb-3 text-sm">
+                O envio está bloqueado. Reduza os itens ou encaminhe ao
+                financeiro com uma justificativa: ele decide se libera.
+              </p>
+              <ForwardToFinance busy={busy} onForward={onForward} />
+            </Card>
+          ) : null}
         </aside>
       </div>
     </div>

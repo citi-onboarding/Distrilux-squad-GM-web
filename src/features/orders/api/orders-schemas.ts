@@ -18,14 +18,20 @@ export const productPageSchema = z.strictObject({
   pageSize: z.number().int().min(1),
 });
 
-/** RN-12; only RASCUNHO can be edited. */
+/** RN-12; only RASCUNHO can be edited. The last two come with the finance queue (S3-14). */
 export const orderStatusSchema = z.enum([
   "RASCUNHO",
   "BLOQUEADO_CREDITO",
   "ENVIANDO",
   "ENVIADO",
   "ERRO_ENVIO",
+  "AGUARDANDO_FINANCEIRO",
+  "RECUSADO",
 ]);
+
+// Read as none when absent: this web may be served before the API that
+// answers them (S3-14).
+const decisionTextSchema = z.string().nullable().default(null);
 
 const orderIdSchema = z.number().int().positive();
 const orderCustomerSchema = z.strictObject({
@@ -85,6 +91,26 @@ export const orderSchema = z.strictObject({
   erpNumber: z.number().int().positive().nullable(),
   message: z.string().nullable(),
   creditCheck: creditCheckSchema.nullable(),
+  /** The seller's justification to finance (S3-14). */
+  justification: decisionTextSchema,
+  /** Why finance refused the order (S3-14). */
+  refusalReason: decisionTextSchema,
+});
+
+/** pta-api's `FinanceQueueResponse` (S3-14): the orders waiting, the longest waiting first. */
+export const financeQueueSchema = z.strictObject({
+  orders: z.array(
+    z.strictObject({
+      id: orderIdSchema,
+      customer: orderCustomerSchema,
+      sellerName: z.string(),
+      forwardedAt: z.iso.datetime(),
+      justification: z.string(),
+      totalCents: centsSchema,
+      availableCents: centsSchema,
+      exceedsByCents: centsSchema,
+    }),
+  ),
 });
 
 /** pta-api's `OrderListResponse` (S2-11): a page of orders, newest first. */
@@ -131,3 +157,5 @@ export type OrderList = z.output<typeof orderListSchema>;
 export type ListedOrder = OrderList["orders"][number];
 export type OrderHistory = z.output<typeof orderHistorySchema>;
 export type OrderHistoryEntry = OrderHistory["history"][number];
+export type FinanceQueue = z.output<typeof financeQueueSchema>;
+export type QueuedOrder = FinanceQueue["orders"][number];

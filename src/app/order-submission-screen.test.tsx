@@ -370,6 +370,120 @@ describe("an order blocked by credit", () => {
   });
 });
 
+describe("forwarding a blocked order to finance", () => {
+  const JUSTIFICATION_FIELD = "Justificativa para o financeiro";
+
+  function forwards(api: ReturnType<typeof createFakeOrdersApi>) {
+    return api.requests.filter((r) => r.path === "/api/v1/orders/1/forward");
+  }
+
+  it("forwards it with the justification and shows it waiting for finance", async () => {
+    const user = userEvent.setup();
+    const { api } = renderOrder({
+      lines: TWO_SOCKETS,
+      openedOrder: BLOCKED_ORDER,
+    });
+    await findOrderHeading();
+
+    await user.type(
+      screen.getByRole("textbox", { name: JUSTIFICATION_FIELD }),
+      "  Cliente antigo, paga em dia ",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Encaminhar ao financeiro" }),
+    );
+
+    expect(await screen.findByText("Aguardando financeiro")).toBeVisible();
+    expect(screen.getByText("Pedido encaminhado ao financeiro.")).toBeVisible();
+    expect(forwards(api).map((r) => r.body)).toEqual([
+      { justification: "Cliente antigo, paga em dia" },
+    ]);
+    expect(
+      screen.queryByRole("button", { name: "Encaminhar ao financeiro" }),
+    ).not.toBeInTheDocument();
+    expectReadOnly();
+  });
+
+  it("asks for a justification and sends nothing without one", async () => {
+    const user = userEvent.setup();
+    const { api } = renderOrder({
+      lines: TWO_SOCKETS,
+      openedOrder: BLOCKED_ORDER,
+    });
+    await findOrderHeading();
+
+    await user.type(
+      screen.getByRole("textbox", { name: JUSTIFICATION_FIELD }),
+      "   ",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Encaminhar ao financeiro" }),
+    );
+
+    expect(
+      await screen.findByText("Escreva a justificativa para encaminhar."),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("textbox", { name: JUSTIFICATION_FIELD }),
+    ).toHaveAccessibleDescription("Escreva a justificativa para encaminhar.");
+    expect(forwards(api)).toEqual([]);
+  });
+
+  it("shows the API's refusal and keeps the order blocked", async () => {
+    const user = userEvent.setup();
+    renderOrder({
+      lines: TWO_SOCKETS,
+      openedOrder: BLOCKED_ORDER,
+      forwardAnswer: {
+        problem: 409,
+        detail:
+          "Só um pedido bloqueado por crédito pode ser encaminhado ao financeiro.",
+      },
+    });
+    await findOrderHeading();
+
+    await user.type(
+      screen.getByRole("textbox", { name: JUSTIFICATION_FIELD }),
+      "Cliente antigo",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Encaminhar ao financeiro" }),
+    );
+
+    expect(
+      await screen.findByText(
+        "Só um pedido bloqueado por crédito pode ser encaminhado ao financeiro.",
+      ),
+    ).toBeVisible();
+  });
+});
+
+describe("a forward that fails without an answer", () => {
+  it("says the forward failed, not the sending", async () => {
+    const user = userEvent.setup();
+    renderOrder({
+      lines: TWO_SOCKETS,
+      openedOrder: BLOCKED_ORDER,
+      forwardAnswer: "network",
+    });
+    await findOrderHeading();
+
+    await user.type(
+      screen.getByRole("textbox", { name: "Justificativa para o financeiro" }),
+      "Cliente antigo",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Encaminhar ao financeiro" }),
+    );
+
+    expect(
+      await screen.findByText(
+        "Não foi possível encaminhar o pedido. Tente de novo.",
+      ),
+    ).toBeVisible();
+  });
+});
+
 describe("an order sent to the ERP", () => {
   it("shows the ERP number, the credit after the order, and where to go next", async () => {
     renderOrder({ lines: TWO_SOCKETS, openedOrder: SENT_ORDER });

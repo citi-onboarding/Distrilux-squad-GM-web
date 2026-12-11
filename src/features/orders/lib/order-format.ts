@@ -25,6 +25,18 @@ export function formatHistoryTime(absoluteIso: string): string {
   return `${recifeDayFormatter.format(instant)} às ${recifeTimeFormatter.format(instant)}`;
 }
 
+const recifeDayMonthFormatter = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "2-digit",
+  timeZone: "America/Recife",
+});
+
+/** `2026-12-11T13:00:00Z` → `11/12 às 10:00`, in Recife time (S3-14). */
+export function formatDayAndTime(absoluteIso: string): string {
+  const instant = parseAbsolute(absoluteIso);
+  return `${recifeDayMonthFormatter.format(instant)} às ${recifeTimeFormatter.format(instant)}`;
+}
+
 /** `2026-12-05T13:15:00Z` → `10:15`, in Recife time (ADR-002 of pta-api). */
 export function formatSavedTime(absoluteIso: string): string {
   return recifeTimeFormatter.format(parseAbsolute(absoluteIso));
