@@ -32,7 +32,6 @@ export type PortalSectionAvailability =
 const SPRINT_3_DESCRIPTIONS: Partial<
   Record<PortalSectionId, string | Partial<Record<UserRole, string>>>
 > = {
-  importar: "O agente lê os PDFs dos clientes.",
   contratos: "Contratos e avisos de renovação.",
   fila: "Aprovar ou recusar pedidos barrados.",
   usuarios:

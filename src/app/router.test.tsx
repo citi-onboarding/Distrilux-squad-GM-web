@@ -373,6 +373,16 @@ describe("application router, role menus, and portal shell", () => {
     },
     {
       role: "FINANCEIRO" as const,
+      forbiddenPath: "/importar/00000000-0000-4000-8000-0000000000d1",
+      ownHomePath: "/fila",
+    },
+    {
+      role: "ADMINISTRADOR" as const,
+      forbiddenPath: "/importar/00000000-0000-4000-8000-0000000000d1",
+      ownHomePath: "/usuarios",
+    },
+    {
+      role: "FINANCEIRO" as const,
       forbiddenPath: "/usuarios",
       ownHomePath: "/fila",
     },

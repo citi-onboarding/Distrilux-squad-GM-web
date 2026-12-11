@@ -51,12 +51,6 @@ function renderAs(
 describe("areas that arrive in Sprint 3", () => {
   it.each([
     {
-      role: "VENDEDOR" as const,
-      path: "/importar",
-      title: "Triagem de documentos",
-      sentence: "O agente lê os PDFs dos clientes.",
-    },
-    {
       role: "GERENTE" as const,
       path: "/contratos",
       title: "Contratos e avisos",

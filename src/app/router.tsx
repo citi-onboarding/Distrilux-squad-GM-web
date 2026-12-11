@@ -18,12 +18,14 @@ import { CustomerProfilePrototypePage } from "./routes/customer-profile-prototyp
 import { CustomerSearchPage } from "./routes/customer-search-page";
 import { DraftOrderPage } from "./routes/draft-order-page";
 import { DesignSystemShowcasePage } from "./routes/design-system-showcase-page";
+import { DocumentTriagePage } from "./routes/document-triage-page";
 import { LoginPage } from "./routes/login-page";
 import { OrderListPage } from "./routes/order-list-page";
 import { NotFoundPage } from "./routes/not-found-page";
 import { OrderDetailPage } from "./routes/order-detail-page";
 import { PortalSectionPage } from "./routes/portal-section-page";
 import { RouteErrorPage } from "./routes/route-error-page";
+import { TriageResultPage } from "./routes/triage-result-page";
 
 const PORTAL_SECTION_IDS: readonly PortalSectionId[] = [
   "clientes",
@@ -55,6 +57,8 @@ const protectedPortalRoutes: RouteObject[] = PORTAL_SECTION_IDS.map(
               <CommercialPanelPage />
             ) : sectionId === "risco" ? (
               <CustomerRiskPage user={user} />
+            ) : sectionId === "importar" ? (
+              <DocumentTriagePage user={user} />
             ) : (
               <PortalSectionPage sectionId={sectionId} user={user} />
             )
@@ -88,6 +92,17 @@ const orderDetailRoute: RouteObject = {
   errorElement: <RouteErrorPage />,
 };
 
+// A triage result, for those who send documents (S3-09); the API checks the sender.
+const triageResultRoute: RouteObject = {
+  path: "/importar/:id",
+  element: (
+    <ProtectedRoleRoute allowedRoles={PORTAL_ROUTE_PERMISSIONS["/importar"]}>
+      {(user) => <TriageResultPage user={user} />}
+    </ProtectedRoleRoute>
+  ),
+  errorElement: <RouteErrorPage />,
+};
+
 const customerProfileRoute: RouteObject = {
   path: "/clientes/:code",
   element: (
@@ -115,6 +130,7 @@ export const routes: RouteObject[] = [
   },
   ...protectedPortalRoutes,
   customerProfileRoute,
+  triageResultRoute,
   draftOrderRoute,
   orderDetailRoute,
   {

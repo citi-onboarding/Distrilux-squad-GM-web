@@ -90,3 +90,26 @@ export function formatRecifeDate(instant: Date): string {
 
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
+
+const recifeInstantFormatter = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: RECIFE_TIME_ZONE,
+});
+
+/** "DD/MM/AAAA" and "HH:MM" of an instant (ISO, with its offset) in America/Recife. */
+export function recifeDayAndTime(iso: string): { day: string; time: string } {
+  const parts = Object.fromEntries(
+    recifeInstantFormatter
+      .formatToParts(new Date(parseAbsolute(iso)))
+      .map((part) => [part.type, part.value]),
+  );
+  return {
+    day: `${parts.day}/${parts.month}/${parts.year}`,
+    time: `${parts.hour}:${parts.minute}`,
+  };
+}
