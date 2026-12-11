@@ -1,14 +1,9 @@
-import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import type { AuthenticatedUser } from "@/features/auth/types/auth";
-import {
-  useRecordCallMutation,
-  useRiskListQuery,
-} from "@/features/customer-risk/api/customer-risk-queries";
-import type { RiskListRow } from "@/features/customer-risk/api/customer-risk-schemas";
-import { RecordCallDialog } from "@/features/customer-risk/components/record-call-dialog";
+import { useRiskListQuery } from "@/features/customer-risk/api/customer-risk-queries";
 import { RiskTable } from "@/features/customer-risk/components/risk-table";
+import { useRecordCallFlow } from "@/features/customer-risk/components/use-record-call-flow";
 import {
   fewCasesNote,
   formatCalculatedAt,
@@ -22,7 +17,6 @@ import { EmptyState } from "@/shared/ui/empty-state";
 import { LoadingState } from "@/shared/ui/loading-state";
 import { PageHeader } from "@/shared/ui/page-header";
 import { SelectField } from "@/shared/ui/select-field";
-import { Toast } from "@/shared/ui/toast";
 
 import { useApiClient } from "../api-client";
 import { PORTAL_SECTION_ERP_RESOURCES } from "../portal-sections";
@@ -60,9 +54,7 @@ export function CustomerRiskPage({ user }: { user: AuthenticatedUser }) {
   };
   const statusQuery = useErpSyncStatusQuery(apiClient);
   const listQuery = useRiskListQuery(apiClient, filters);
-  const recordCall = useRecordCallMutation(apiClient);
-  const [calling, setCalling] = useState<RiskListRow | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const callFlow = useRecordCallFlow(apiClient);
 
   function changeFilter(param: string, value: string) {
     const next = new URLSearchParams(searchParams);
@@ -134,10 +126,7 @@ export function CustomerRiskPage({ user }: { user: AuthenticatedUser }) {
               : "Nenhum cliente em risco."
           }
           profilePath={customerProfilePath}
-          onRecordCall={(row) => {
-            recordCall.reset();
-            setCalling(row);
-          }}
+          onRecordCall={callFlow.open}
         />
       </div>
     );
@@ -158,27 +147,7 @@ export function CustomerRiskPage({ user }: { user: AuthenticatedUser }) {
         }
       />
       {content}
-      {calling ? (
-        <RecordCallDialog
-          key={calling.code}
-          customerName={calling.legalName}
-          saving={recordCall.isPending}
-          failed={recordCall.isError}
-          onClose={() => setCalling(null)}
-          onSubmit={(call) =>
-            recordCall.mutate(
-              { code: calling.code, call },
-              {
-                onSuccess: () => {
-                  setCalling(null);
-                  setToast("Ligação registrada.");
-                },
-              },
-            )
-          }
-        />
-      ) : null}
-      <Toast message={toast} onDismiss={() => setToast(null)} />
+      {callFlow.element}
     </div>
   );
 }

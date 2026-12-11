@@ -1,15 +1,13 @@
-import { useState } from "react";
 import { useParams } from "react-router-dom";
 
 import type { AuthenticatedUser } from "@/features/auth/types/auth";
 import {
   useCustomerCallsQuery,
   useCustomerRiskQuery,
-  useRecordCallMutation,
 } from "@/features/customer-risk/api/customer-risk-queries";
 import { CallHistory } from "@/features/customer-risk/components/call-history";
-import { RecordCallDialog } from "@/features/customer-risk/components/record-call-dialog";
 import { RiskCard } from "@/features/customer-risk/components/risk-card";
+import { useRecordCallFlow } from "@/features/customer-risk/components/use-record-call-flow";
 
 import { useCustomerProfileQuery } from "@/features/customers/api/customers-queries";
 import { CustomerLoadProblem } from "@/features/customers/components/customer-load-problem";
@@ -18,7 +16,6 @@ import { useErpSyncStatusQuery } from "@/features/erp-sync/api/erp-sync-queries"
 import { StaleDataWarning } from "@/features/erp-sync/components/stale-data-warning";
 import { ApiError } from "@/shared/lib/api/errors";
 import { LoadingState } from "@/shared/ui/loading-state";
-import { Toast } from "@/shared/ui/toast";
 
 import { useApiClient } from "../api-client";
 import { PORTAL_SECTION_ERP_RESOURCES } from "../portal-sections";
@@ -37,9 +34,7 @@ export function CustomerProfilePage({ user }: { user: AuthenticatedUser }) {
   const profileQuery = useCustomerProfileQuery(apiClient, code);
   const riskQuery = useCustomerRiskQuery(apiClient, code);
   const callsQuery = useCustomerCallsQuery(apiClient, code);
-  const recordCall = useRecordCallMutation(apiClient);
-  const [calling, setCalling] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const callFlow = useRecordCallFlow(apiClient);
   // Sellers of the portfolio and managers record calls; finance only reads.
   const canRecord = user.papel === "VENDEDOR" || user.papel === "GERENTE";
 
@@ -60,44 +55,20 @@ export function CustomerProfilePage({ user }: { user: AuthenticatedUser }) {
   } else {
     const profile = profileQuery.data;
     content = (
-      <>
-        <CustomerProfileView
-          profile={profile}
-          followUp={
-            <>
-              <RiskCard data={riskQuery.data} failed={riskQuery.isError} />
-              <CallHistory
-                calls={callsQuery.data}
-                failed={callsQuery.isError}
-                canRecord={canRecord}
-                onRecord={() => {
-                  recordCall.reset();
-                  setCalling(true);
-                }}
-              />
-            </>
-          }
-        />
-        {calling ? (
-          <RecordCallDialog
-            customerName={profile.legalName}
-            saving={recordCall.isPending}
-            failed={recordCall.isError}
-            onClose={() => setCalling(false)}
-            onSubmit={(call) =>
-              recordCall.mutate(
-                { code: profile.code, call },
-                {
-                  onSuccess: () => {
-                    setCalling(false);
-                    setToast("Ligação registrada.");
-                  },
-                },
-              )
-            }
-          />
-        ) : null}
-      </>
+      <CustomerProfileView
+        profile={profile}
+        followUp={
+          <>
+            <RiskCard data={riskQuery.data} failed={riskQuery.isError} />
+            <CallHistory
+              calls={callsQuery.data}
+              failed={callsQuery.isError}
+              canRecord={canRecord}
+              onRecord={() => callFlow.open(profile)}
+            />
+          </>
+        }
+      />
     );
   }
 
@@ -108,7 +79,7 @@ export function CustomerProfilePage({ user }: { user: AuthenticatedUser }) {
         resources={PORTAL_SECTION_ERP_RESOURCES.clientes}
       />
       {content}
-      <Toast message={toast} onDismiss={() => setToast(null)} />
+      {callFlow.element}
     </div>
   );
 }
