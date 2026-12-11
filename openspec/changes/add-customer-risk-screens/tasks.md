@@ -13,8 +13,8 @@
 
 ## 3. Green
 
-- [ ] 3.1 Implement the `customer-risk` feature: schemas, API calls, queries and mutation, labels, and components
-- [ ] 3.2 Implement the `/risco` page, the `followUp` slot of the profile, and the profile page composition; remove Clientes em risco from the Sprint 3 areas
+- [x] 3.1 Implement the `customer-risk` feature: schemas, API calls, queries and mutation, labels, and components
+- [x] 3.2 Implement the `/risco` page, the `followUp` slot of the profile, and the profile page composition; remove Clientes em risco from the Sprint 3 areas
 - [ ] 3.3 Run the new tests and confirm they pass
 
 ## 4. Refactor
