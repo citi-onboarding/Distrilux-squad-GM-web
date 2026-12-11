@@ -15,6 +15,7 @@ import { routes } from "./router";
 import {
   API_BASE_URL,
   emptyCommercialPanelHandlers,
+  emptyFinanceQueueHandler,
   emptyCustomerRiskHandlers,
   emptyHistoricalLoadHandlers,
   freshSyncStatusHandler,
@@ -89,6 +90,7 @@ function setupAuthMock(initialUser: AuthenticatedUser | null = null) {
     freshSyncStatusHandler(),
     emptyCustomersHandler(),
     ...emptyCommercialPanelHandlers(),
+    emptyFinanceQueueHandler(),
     ...emptyCustomerRiskHandlers(),
     ...emptyHistoricalLoadHandlers(),
     http.get(`${API_BASE_URL}/api/v1/erp-sync/runs`, () =>

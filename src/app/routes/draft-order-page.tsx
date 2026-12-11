@@ -23,7 +23,11 @@ import { OrderMessage } from "@/features/orders/components/order-message";
 import { OrderView } from "@/features/orders/components/order-view";
 import { SendOrderButton } from "@/features/orders/components/send-order-button";
 import { ProductResults } from "@/features/orders/components/product-results";
-import { refusalDetail, SEND_FAILED } from "@/features/orders/lib/api-refusal";
+import {
+  FORWARD_FAILED,
+  refusalDetail,
+  SEND_FAILED,
+} from "@/features/orders/lib/api-refusal";
 import { formatSavedTime } from "@/features/orders/lib/order-format";
 import { ApiError } from "@/shared/lib/api/errors";
 import { Banner } from "@/shared/ui/banner";
@@ -224,7 +228,10 @@ function SentOrder({
   const action = useOrderAction(apiClient, order);
   const startNewOrder = useStartNewOrder(order.customer.code);
   const problem =
-    action.error === null ? null : (refusalDetail(action.error) ?? SEND_FAILED);
+    action.error === null
+      ? null
+      : (refusalDetail(action.error) ??
+        (action.variables?.kind === "forward" ? FORWARD_FAILED : SEND_FAILED));
   return (
     <OrderView
       order={order}
@@ -233,6 +240,9 @@ function SentOrder({
       busy={action.isPending || refreshing}
       problem={problem}
       onReopen={() => action.mutate({ kind: "reopen" })}
+      onForward={(justification) =>
+        action.mutate({ kind: "forward", justification })
+      }
       onTryAgain={(confirmedTotalCents) =>
         action.mutate({ kind: "submit", confirmedTotalCents })
       }

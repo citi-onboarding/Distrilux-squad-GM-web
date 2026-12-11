@@ -91,6 +91,8 @@ export interface FakeOrdersApiOptions {
   submitAnswers?: FakeSubmitAnswer[];
   /** Delay of a sending, to see "Enviando ao ERP...". */
   submitDelayMs?: number;
+  /** A refusal of POST /orders/1/forward, or a network failure, instead of the forward (S3-14). */
+  forwardAnswer?: { problem: number; detail: string } | "network";
 }
 
 export interface RecordedRequest {
@@ -121,6 +123,7 @@ export function createFakeOrdersApi({
     { order: { status: "ENVIADO", erpNumber: 70_001, message: SENT_MESSAGE } },
   ],
   submitDelayMs = 0,
+  forwardAnswer,
 }: FakeOrdersApiOptions = {}) {
   const requests: RecordedRequest[] = [];
   let draftLines = lines.map((line) => ({ ...line }));
@@ -379,6 +382,25 @@ export function createFakeOrdersApi({
         ],
       });
     }),
+    // S3-14: the forward of a blocked order; `forwardAnswer` overrides it.
+    http.post(
+      `${API_BASE_URL}/api/v1/orders/1/forward`,
+      async ({ request }) => {
+        await record(request);
+        if (forwardAnswer === "network") return HttpResponse.error();
+        if (forwardAnswer !== undefined) {
+          return problem(forwardAnswer.problem, forwardAnswer.detail);
+        }
+        const body = requests.at(-1)?.body as { justification: string };
+        orderFields = {
+          ...orderFields,
+          status: "AGUARDANDO_FINANCEIRO",
+          message: "Pedido encaminhado ao financeiro.",
+          justification: body.justification,
+        };
+        return HttpResponse.json({ ...draft(), ...orderFields });
+      },
+    ),
     http.post(`${API_BASE_URL}/api/v1/orders/1/reopen`, async ({ request }) => {
       await record(request);
       orderFields = {

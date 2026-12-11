@@ -82,6 +82,13 @@ export function emptyCommercialPanelHandlers() {
   ];
 }
 
+/** An empty Fila do financeiro (S3-14), for screens that pass through `/fila`. */
+export function emptyFinanceQueueHandler() {
+  return http.get(`${API_BASE_URL}/api/v1/finance-queue`, () =>
+    HttpResponse.json({ orders: [] }),
+  );
+}
+
 /** No customer at risk and no calls (S3-10), for screens that pass through them. */
 export function emptyCustomerRiskHandlers() {
   return [

@@ -25,6 +25,7 @@ import { LoginPage } from "./routes/login-page";
 import { OrderListPage } from "./routes/order-list-page";
 import { NotFoundPage } from "./routes/not-found-page";
 import { OrderDetailPage } from "./routes/order-detail-page";
+import { FinanceQueuePage } from "./routes/finance-queue-page";
 import { PortalSectionPage } from "./routes/portal-section-page";
 import { RouteErrorPage } from "./routes/route-error-page";
 import { SupplyContractsPage } from "./routes/supply-contracts-page";
@@ -64,6 +65,8 @@ const protectedPortalRoutes: RouteObject[] = PORTAL_SECTION_IDS.map(
               <DocumentTriagePage user={user} />
             ) : sectionId === "contratos" ? (
               <SupplyContractsPage />
+            ) : sectionId === "fila" ? (
+              <FinanceQueuePage />
             ) : sectionId === "carga" ? (
               <HistoricalLoadPage />
             ) : (

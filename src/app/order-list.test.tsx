@@ -176,6 +176,8 @@ describe("order list", () => {
     ["BLOQUEADO_CREDITO", "Bloqueado por crédito"],
     ["ENVIANDO", "Enviando"],
     ["ERRO_ENVIO", "Erro de envio"],
+    ["AGUARDANDO_FINANCEIRO", "Aguardando financeiro"],
+    ["RECUSADO", "Recusado"],
   ])("labels the status %s", async (status, label) => {
     renderList("VENDEDOR", "/pedidos", () =>
       HttpResponse.json(listBody([listedOrder({ status })])),
@@ -269,6 +271,31 @@ describe("order list", () => {
 });
 
 describe("order list filters", () => {
+  it("lets a manager filter the refused orders", async () => {
+    const user = userEvent.setup();
+    const { requests } = renderList("GERENTE", "/pedidos", (url) =>
+      HttpResponse.json(
+        listBody(
+          url.searchParams.get("status") === "RECUSADO"
+            ? [listedOrder({ status: "RECUSADO" })]
+            : [listedOrder()],
+        ),
+      ),
+    );
+    await findOrders();
+
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Status" }),
+      "Recusado",
+    );
+
+    await waitFor(() =>
+      expect(requests.at(-1)?.searchParams.get("status")).toBe("RECUSADO"),
+    );
+    const table = await findOrders();
+    expect(await within(table).findByText("Recusado")).toBeInTheDocument();
+  });
+
   it("filters by customer and status and keeps both in the address", async () => {
     const user = userEvent.setup();
     const { router, requests } = renderList("VENDEDOR");
@@ -309,6 +336,8 @@ describe("order list filters", () => {
       "Enviando",
       "Enviado ao ERP",
       "Erro de envio",
+      "Aguardando financeiro",
+      "Recusado",
     ]);
   });
 

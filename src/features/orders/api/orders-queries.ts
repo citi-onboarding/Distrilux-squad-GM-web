@@ -11,12 +11,16 @@ import { ApiError } from "@/shared/lib/api/errors";
 
 import {
   addItem,
+  approveOrder,
+  fetchFinanceQueue,
   changeItem,
   fetchOrder,
   fetchOrderHistory,
   fetchOrders,
   fetchProducts,
+  forwardOrder,
   openDraft,
+  refuseOrder,
   removeItem,
   reopenOrder,
   submitOrder,
@@ -36,6 +40,7 @@ export const orderQueryKeys = {
   list: (filters: OrderListFilters) => ["orders", "list", filters] as const,
   order: (orderId: number) => ["orders", "order", orderId] as const,
   history: (orderId: number) => ["orders", "history", orderId] as const,
+  financeQueue: ["orders", "finance-queue"] as const,
 };
 
 // Opening is idempotent on the API (it answers the open order in any status
@@ -156,7 +161,30 @@ export function useDraftChanges(client: ApiClient, draft: Draft) {
 }
 
 export type OrderAction =
-  { kind: "submit"; confirmedTotalCents: number } | { kind: "reopen" };
+  | { kind: "submit"; confirmedTotalCents: number }
+  | { kind: "reopen" }
+  | { kind: "forward"; justification: string }
+  | { kind: "approve"; confirmedTotalCents: number }
+  | { kind: "refuse"; reason: string };
+
+function runOrderAction(
+  client: ApiClient,
+  orderId: number,
+  action: OrderAction,
+): Promise<Draft> {
+  switch (action.kind) {
+    case "submit":
+      return submitOrder(client, orderId, action.confirmedTotalCents);
+    case "reopen":
+      return reopenOrder(client, orderId);
+    case "forward":
+      return forwardOrder(client, orderId, action.justification);
+    case "approve":
+      return approveOrder(client, orderId, action.confirmedTotalCents);
+    case "refuse":
+      return refuseOrder(client, orderId, action.reason);
+  }
+}
 
 /** The order may have changed on the server: a conflict, or no answer to read. */
 /**
@@ -179,6 +207,9 @@ function markOrderCopiesStale(
   void queryClient.invalidateQueries({
     queryKey: [...orderQueryKeys.all, "list"],
   });
+  void queryClient.invalidateQueries({
+    queryKey: orderQueryKeys.financeQueue,
+  });
 }
 
 function orderMayHaveChanged(error: unknown): boolean {
@@ -197,9 +228,7 @@ export function useOrderAction(client: ApiClient, draft: Draft) {
   const key = orderQueryKeys.draft(draft.customer.code);
   return useMutation({
     mutationFn: (action: OrderAction) =>
-      action.kind === "submit"
-        ? submitOrder(client, draft.id, action.confirmedTotalCents)
-        : reopenOrder(client, draft.id),
+      runOrderAction(client, draft.id, action),
     onSuccess: (updated) => {
       queryClient.setQueryData(key, updated);
       markOrderCopiesStale(queryClient, draft.id);
@@ -214,6 +243,16 @@ export function useOrderAction(client: ApiClient, draft: Draft) {
 }
 
 const ORDER_LIST_STALE_MS = 30_000;
+
+/** The Fila do financeiro (S3-14), as stale as the order list. */
+export function useFinanceQueueQuery(client: ApiClient) {
+  return useQuery({
+    queryKey: orderQueryKeys.financeQueue,
+    queryFn: ({ signal }) => fetchFinanceQueue(client, signal),
+    staleTime: ORDER_LIST_STALE_MS,
+    retry: false,
+  });
+}
 
 export function useOrdersQuery(client: ApiClient, filters: OrderListFilters) {
   return useQuery({
@@ -247,15 +286,16 @@ export function useOrderHistoryQuery(
 }
 
 /**
- * Sends an order with a sending error again from its detail (S2-11). The
- * answer replaces the cached order and the history and lists are read again;
- * after a conflict or a failure without an answer, the order is read again.
+ * An action on the order detail: sending again after an error (S2-11),
+ * forwarding to finance, or finance's approval or refusal (S3-14). The answer replaces the cached order and the
+ * history and lists are read again; after a conflict or a failure without an
+ * answer, the order is read again.
  */
-export function useTryOrderAgain(client: ApiClient, orderId: number) {
+export function useOrderDetailAction(client: ApiClient, orderId: number) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (confirmedTotalCents: number) =>
-      submitOrder(client, orderId, confirmedTotalCents),
+    mutationFn: (action: OrderAction) =>
+      runOrderAction(client, orderId, action),
     onSuccess: (updated) => {
       queryClient.setQueryData(orderQueryKeys.order(orderId), updated);
       // The builder of the customer keeps its own copy of the open order.
