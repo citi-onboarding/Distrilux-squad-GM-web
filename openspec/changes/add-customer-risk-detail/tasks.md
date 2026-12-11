@@ -13,17 +13,17 @@
 ## 3. Green
 
 - [x] 3.1 Optional `factors` in the schema, the labels, the card's numbers, the row and "Ver cliente"
-- [ ] 3.2 Run the tests and confirm they pass
+- [x] 3.2 Run the tests and confirm they pass
 
 ## 4. Refactor
 
-- [ ] 4.1 Tidy names and remove duplication with every test still green
+- [x] 4.1 Tidy names and remove duplication with every test still green
 
 ## 5. Consolidation
 
-- [ ] 5.1 Playwright + axe: `/risco` and a profile with the numbers at desktop width and at 390 px
-- [ ] 5.2 Reverse proofs: break each rule once and confirm a test fails
-- [ ] 5.3 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e`
-- [ ] 5.4 Manual check in the browser against the local API with seller, manager, and finance
-- [ ] 5.5 Write `docs/changes/add-customer-risk-detail.md` from the template, add it to the index, and evaluate an ADR
+- [x] 5.1 Playwright + axe: `/risco` and a profile with the numbers at desktop width and at 390 px
+- [x] 5.2 Reverse proofs: break each rule once and confirm a test fails
+- [x] 5.3 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e`
+- [x] 5.4 Manual check in the browser against the local API with seller, manager, and finance
+- [x] 5.5 Write `docs/changes/add-customer-risk-detail.md` from the template, add it to the index, and evaluate an ADR
 - [ ] 5.6 Review with `citi-review-change` and write the pull request texts of both repositories
