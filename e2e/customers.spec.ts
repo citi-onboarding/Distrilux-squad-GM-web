@@ -167,3 +167,71 @@ for (const width of [1100, 1280]) {
     );
   });
 }
+
+test("refreshes a customer profile from the ERP and preserves the old timestamp on failure without WCAG violations", async ({
+  page,
+}) => {
+  await mockApi(page);
+  let attempt = 0;
+  await page.route("**/api/v1/customers/C0003/refresh", (route) => {
+    attempt += 1;
+    if (attempt === 1) {
+      return route.fulfill({
+        status: 200,
+        json: {
+          ...BLOCKED_PROFILE,
+          dataAsOf: "2026-12-11T14:20:00.000Z",
+        },
+      });
+    }
+    if (attempt === 2) {
+      return route.fulfill({
+        status: 429,
+        contentType: "application/problem+json",
+        json: {
+          type: "https://distrilux.dev/problems/erp-rate-limited",
+          status: 429,
+          title: "Too Many Requests",
+        },
+      });
+    }
+    return route.fulfill({
+      status: 503,
+      contentType: "application/problem+json",
+      json: {
+        type: "https://distrilux.dev/problems/erp-unavailable",
+        status: 503,
+        title: "Service Unavailable",
+      },
+    });
+  });
+
+  await page.goto("/clientes/C0003");
+  await page.getByRole("button", { name: "Atualizar do ERP" }).click();
+  await expect(
+    page.getByText("Dados de 11/12/2026 11:20", { exact: true }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Atualizar do ERP" }).click();
+  await expect(
+    page.getByText(
+      "O ERP atingiu o limite de uso. Não foi possível atualizar agora. Mostrando dados de 11/12/2026 11:20.",
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Dados de 11/12/2026 11:20", { exact: true }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Atualizar do ERP" }).click();
+  await expect(
+    page.getByText(
+      "Não foi possível atualizar agora. Mostrando dados de 11/12/2026 11:20.",
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Dados de 11/12/2026 11:20", { exact: true }),
+  ).toBeVisible();
+
+  await expectNoAccessibilityViolations(page);
+  await expectNoHorizontalOverflow(page);
+});

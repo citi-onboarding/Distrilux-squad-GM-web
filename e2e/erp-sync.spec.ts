@@ -51,9 +51,12 @@ async function mockApi(page: Page) {
   await page.route("**/api/v1/erp-sync/status", (route) =>
     route.fulfill({ status: 200, json: OUTAGE_STATUS }),
   );
-  await page.route("**/api/v1/erp-sync/runs", (route) =>
-    route.fulfill({ status: 200, json: RUNS }),
-  );
+  await page.route("**/api/v1/erp-sync/runs", (route) => {
+    if (route.request().method() === "GET") {
+      return route.fulfill({ status: 200, json: RUNS });
+    }
+    return route.fallback();
+  });
 }
 
 test("shows the ERP outage and today's runs to the administrator without WCAG 2.1 A/AA violations", async ({
@@ -102,4 +105,98 @@ test("keeps the Synchronization screen within 390px", async ({ page }) => {
       document.documentElement.clientWidth,
   );
   expect(overflow).toBe(false);
+});
+
+test("triggers manual sync with success, cooldown 429, and outage 503 without WCAG 2.1 A/AA violations", async ({
+  page,
+}) => {
+  await mockApi(page);
+  let attempt = 0;
+  const freshRun = {
+    id: "run-3",
+    startedAt: "2026-11-30T15:14:55.000Z",
+    finishedAt: "2026-11-30T15:15:00.000Z",
+    result: "success",
+    resources: ["customers", "products", "receivables"].map((resource) => ({
+      resource,
+      mode: "incremental",
+      ok: true,
+      read: 4,
+      changed: 1,
+      rejected: 0,
+      errorKind: null,
+    })),
+  };
+  await page.route("**/api/v1/erp-sync/runs", (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    attempt += 1;
+    if (attempt === 1) {
+      return route.fulfill({
+        status: 200,
+        json: {
+          run: freshRun,
+          status: {
+            resources: ["customers", "products", "receivables"].map(
+              (resource) => ({
+                resource,
+                lastSuccessAt: "2026-11-30T15:15:00.000Z",
+                stale: false,
+              }),
+            ),
+            oldestSuccessAt: "2026-11-30T15:15:00.000Z",
+            lastRun: {
+              startedAt: freshRun.startedAt,
+              finishedAt: freshRun.finishedAt,
+              result: "success",
+            },
+            erpUnavailable: false,
+          },
+        },
+      });
+    }
+    if (attempt === 2) {
+      return route.fulfill({
+        status: 429,
+        contentType: "application/problem+json",
+        json: {
+          type: "https://distrilux.dev/problems/erp-sync-cooldown",
+          status: 429,
+          title: "Too Many Requests",
+          detail:
+            "Uma sincronização manual foi iniciada há menos de 5 minutos. Tente novamente às 12:19.",
+          retryAfterAt: "2026-11-30T15:19:55.000Z",
+        },
+      });
+    }
+    return route.fulfill({
+      status: 503,
+      contentType: "application/problem+json",
+      json: {
+        type: "https://distrilux.dev/problems/erp-unavailable",
+        status: 503,
+        title: "Service Unavailable",
+      },
+    });
+  });
+
+  await page.goto("/sync");
+  await page.getByRole("button", { name: "Sincronizar agora" }).click();
+  await expect(
+    page.getByText("Sincronização concluída. Dados atualizados às 12:15."),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Sincronizar agora" }).click();
+  await expect(page.getByText(/Tente novamente às 12:19\./)).toBeVisible();
+
+  await page.getByRole("button", { name: "Sincronizar agora" }).click();
+  await expect(
+    page.getByText(
+      "Não foi possível atualizar agora. Mantendo dados das 12:15.",
+    ),
+  ).toBeVisible();
+
+  const accessibility = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(accessibility.violations).toEqual([]);
 });
