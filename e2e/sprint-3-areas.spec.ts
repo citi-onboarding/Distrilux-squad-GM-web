@@ -1,17 +1,17 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const MANAGER = {
-  id: "00000000-0000-4000-8000-000000000020",
-  nome: "Fernanda Cavalcanti",
-  email: "fernanda.cavalcanti@distrilux.dev",
-  papel: "GERENTE",
+const FINANCE = {
+  id: "00000000-0000-4000-8000-000000000030",
+  nome: "Sérgio Barros",
+  email: "sergio.barros@distrilux.dev",
+  papel: "FINANCEIRO",
   vendedorErp: null,
 };
 
 async function mockApi(page: Page) {
   await page.route("**/api/v1/auth/me", (route) =>
-    route.fulfill({ status: 200, json: { user: MANAGER } }),
+    route.fulfill({ status: 200, json: { user: FINANCE } }),
   );
   await page.route("**/api/v1/erp-sync/status", (route) =>
     route.fulfill({
@@ -42,13 +42,13 @@ test("shows a Sprint 3 area without WCAG 2.1 A/AA violations", async ({
 }) => {
   await mockApi(page);
 
-  await page.goto("/contratos");
+  await page.goto("/fila");
 
   await expect(
-    page.getByRole("heading", { level: 1, name: "Contratos e avisos" }),
+    page.getByRole("heading", { level: 1, name: "Fila do financeiro" }),
   ).toBeVisible();
   await expect(
-    page.getByText("Contratos e avisos de renovação."),
+    page.getByText("Aprovar ou recusar pedidos barrados."),
   ).toBeVisible();
   await expect(
     page.getByText("Chega na Sprint 3").filter({ visible: true }).first(),
@@ -62,9 +62,9 @@ test("keeps a Sprint 3 area within 390px without WCAG 2.1 A/AA violations", asyn
   await page.setViewportSize({ width: 390, height: 844 });
   await mockApi(page);
 
-  await page.goto("/contratos");
+  await page.goto("/fila");
   await expect(
-    page.getByText("Contratos e avisos de renovação."),
+    page.getByText("Aprovar ou recusar pedidos barrados."),
   ).toBeVisible();
 
   const overflow = await page.evaluate(

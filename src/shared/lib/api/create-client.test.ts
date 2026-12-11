@@ -202,4 +202,71 @@ describe("createApiClient", () => {
       client.request("https://malicious.example/users", { schema: userSchema }),
     ).rejects.toThrow("relative URLs");
   });
+
+  it("sends a binary body as is, with the caller's content type", async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(Response.json({ id: "1", name: "Ada" }));
+    const client = createApiClient({
+      baseUrl: "https://api.example.com",
+      fetch: fetchMock,
+    });
+    const pdf = new Blob(["%PDF-1.7"], { type: "application/pdf" });
+
+    await client.request("documents", {
+      method: "POST",
+      schema: userSchema,
+      body: pdf,
+      headers: { "Content-Type": "application/pdf" },
+    });
+
+    const init = fetchMock.mock.calls[0][1];
+    expect(init?.body).toBe(pdf);
+    expect(new Headers(init?.headers).get("Content-Type")).toBe(
+      "application/pdf",
+    );
+  });
+
+  it("reads a binary answer with requestBlob", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      // A string body: the Blob of jsdom cannot be streamed into a Response.
+      new Response("%PDF-1.7", {
+        headers: { "Content-Type": "application/pdf" },
+      }),
+    );
+    const client = createApiClient({
+      baseUrl: "https://api.example.com",
+      credentials: "include",
+      fetch: fetchMock,
+    });
+
+    const blob = await client.requestBlob("documents/1/content");
+
+    expect(await blob.text()).toBe("%PDF-1.7");
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toBe("https://api.example.com/documents/1/content");
+    expect(init?.credentials).toBe("include");
+    expect(new Headers(init?.headers).get("Accept")).toBe("application/pdf");
+  });
+
+  it("throws ApiError and runs the unauthorized hook for a refused binary answer", async () => {
+    const onUnauthorized = vi.fn();
+    const client = createApiClient({
+      baseUrl: "https://api.example.com",
+      onUnauthorized,
+      fetch: vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(
+          Response.json({ detail: "Sessão ausente." }, { status: 401 }),
+        ),
+    });
+
+    const error = await client
+      .requestBlob("documents/1/content")
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 401 });
+    expect(onUnauthorized).toHaveBeenCalledOnce();
+  });
 });

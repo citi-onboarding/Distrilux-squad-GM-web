@@ -1,13 +1,10 @@
+import { formatCalendarDay } from "@/shared/lib/datetime";
 import { formatBrl } from "@/shared/lib/format-money";
 import { Badge } from "@/shared/ui/badge";
 import { Card } from "@/shared/ui/card";
 
 import type { CustomerRisk } from "../api/customer-risk-schemas";
-import {
-  formatCalendarDay,
-  formatRecifeDay,
-  riskBandLabel,
-} from "../lib/risk-labels";
+import { formatRecifeDay, riskBandLabel } from "../lib/risk-labels";
 
 const BAND_TONES = {
   ALTO: "danger",

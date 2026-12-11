@@ -29,12 +29,26 @@ export type RequestOptions<TSchema extends z.ZodType> = Omit<
   timeoutMs?: number;
 };
 
+export type BlobRequestOptions = {
+  signal?: AbortSignal;
+  timeoutMs?: number;
+  /** What the caller accepts; `application/pdf` by default. */
+  accept?: string;
+};
+
 export type ApiClient = {
   request<TSchema extends z.ZodType>(
     path: string,
     options: RequestOptions<TSchema>,
   ): Promise<z.output<TSchema>>;
+  /** A binary answer (a PDF), with the same session and error handling. */
+  requestBlob(path: string, options?: BlobRequestOptions): Promise<Blob>;
 };
+
+/** A file goes as is; anything else is JSON. */
+function isBinary(body: unknown): body is Blob | ArrayBuffer {
+  return body instanceof Blob || body instanceof ArrayBuffer;
+}
 
 function createUrl(
   baseUrl: URL,
@@ -127,6 +141,55 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
   );
   const fetchImplementation = config.fetch ?? globalThis.fetch.bind(globalThis);
 
+  async function send(
+    url: URL,
+    init: RequestInit,
+    signal: AbortSignal | undefined,
+    timeoutMs: number,
+  ): Promise<Response> {
+    const requestSignal = createRequestSignal(signal, timeoutMs);
+    try {
+      return await fetchImplementation(url, {
+        ...init,
+        credentials: config.credentials ?? "same-origin",
+        signal: requestSignal.signal,
+      });
+    } finally {
+      requestSignal.cleanup();
+    }
+  }
+
+  /** Runs the unauthorized hook and throws ApiError for a refused answer. */
+  async function refuse(url: URL, response: Response): Promise<void> {
+    const unauthorizedResponse =
+      response.status === 401 ? response.clone() : null;
+    const responseBody = await readResponseBody(response);
+    let unauthorizedCause: unknown;
+
+    if (unauthorizedResponse && config.onUnauthorized) {
+      try {
+        await config.onUnauthorized(unauthorizedResponse);
+      } catch (error) {
+        unauthorizedCause = error;
+      }
+    }
+
+    throw new ApiError(errorMessage(response, responseBody), {
+      status: response.status,
+      url: url.toString(),
+      body: responseBody,
+      cause: unauthorizedCause,
+    });
+  }
+
+  async function headersFor(requestHeaders?: HeadersInit): Promise<Headers> {
+    const headers = new Headers(await config.getAuthHeaders?.());
+    new Headers(requestHeaders).forEach((value, key) =>
+      headers.set(key, value),
+    );
+    return headers;
+  }
+
   return {
     async request<TSchema extends z.ZodType>(
       path: string,
@@ -142,11 +205,7 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
         ...requestInit
       } = options;
       const url = createUrl(baseUrl, path, params);
-      const headers = new Headers(await config.getAuthHeaders?.());
-
-      new Headers(requestHeaders).forEach((value, key) =>
-        headers.set(key, value),
-      );
+      const headers = await headersFor(requestHeaders);
 
       if (!headers.has("Accept")) {
         headers.set("Accept", "application/json");
@@ -156,42 +215,27 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
         headers.set("Content-Type", "application/json");
       }
 
-      const requestSignal = createRequestSignal(signal, timeoutMs);
-      let response: Response;
-
-      try {
-        response = await fetchImplementation(url, {
+      const response = await send(
+        url,
+        {
           ...requestInit,
           headers,
-          body: body === undefined ? undefined : JSON.stringify(body),
-          credentials: config.credentials ?? "same-origin",
-          signal: requestSignal.signal,
-        });
-      } finally {
-        requestSignal.cleanup();
-      }
-      const unauthorizedResponse =
-        response.status === 401 ? response.clone() : null;
-      const responseBody = await readResponseBody(response);
-      let unauthorizedCause: unknown;
-
-      if (unauthorizedResponse && config.onUnauthorized) {
-        try {
-          await config.onUnauthorized(unauthorizedResponse);
-        } catch (error) {
-          unauthorizedCause = error;
-        }
-      }
+          body:
+            body === undefined
+              ? undefined
+              : isBinary(body)
+                ? body
+                : JSON.stringify(body),
+        },
+        signal,
+        timeoutMs,
+      );
 
       if (!response.ok) {
-        throw new ApiError(errorMessage(response, responseBody), {
-          status: response.status,
-          url: url.toString(),
-          body: responseBody,
-          cause: unauthorizedCause,
-        });
+        await refuse(url, response);
       }
 
+      const responseBody = await readResponseBody(response);
       const parsedBody = schema.safeParse(responseBody);
 
       if (!parsedBody.success) {
@@ -204,6 +248,25 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
       }
 
       return parsedBody.data;
+    },
+
+    async requestBlob(path, options = {}) {
+      const url = createUrl(baseUrl, path, undefined);
+      const headers = await headersFor();
+      headers.set("Accept", options.accept ?? "application/pdf");
+
+      const response = await send(
+        url,
+        { method: "GET", headers },
+        options.signal,
+        options.timeoutMs ?? config.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+      );
+
+      if (!response.ok) {
+        await refuse(url, response);
+      }
+
+      return response.blob();
     },
   };
 }

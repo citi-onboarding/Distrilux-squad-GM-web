@@ -1,4 +1,4 @@
-import { parseAbsolute, RECIFE_TIME_ZONE } from "@/shared/lib/datetime";
+import { formatCalendarDay, recifeDayAndTime } from "@/shared/lib/datetime";
 
 import type {
   CallResult,
@@ -37,37 +37,9 @@ export function callResultLabel(result: CallResult): string {
   return CALL_RESULT_LABELS[result];
 }
 
-const instantFormatter = new Intl.DateTimeFormat("pt-BR", {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-  timeZone: RECIFE_TIME_ZONE,
-});
-
-/** "DD/MM/AAAA" and "HH:MM" of an instant in America/Recife. */
-function recifeParts(iso: string): { day: string; time: string } {
-  const parts = Object.fromEntries(
-    instantFormatter
-      .formatToParts(new Date(parseAbsolute(iso)))
-      .map((part) => [part.type, part.value]),
-  );
-  return {
-    day: `${parts.day}/${parts.month}/${parts.year}`,
-    time: `${parts.hour}:${parts.minute}`,
-  };
-}
-
-/** "DD/MM/AAAA" of a calendar day `YYYY-MM-DD`. */
-export function formatCalendarDay(day: string): string {
-  return `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(0, 4)}`;
-}
-
 /** "DD/MM/AAAA" of an instant in America/Recife. */
 export function formatRecifeDay(iso: string): string {
-  return recifeParts(iso).day;
+  return recifeDayAndTime(iso).day;
 }
 
 /** "10/12/2026 às 09:00 · Fernanda Cavalcanti · Conversou com o cliente". */
@@ -76,13 +48,13 @@ export function formatCallLine(call: {
   calledBy: string;
   result: CallResult;
 }): string {
-  const { day, time } = recifeParts(call.calledAt);
+  const { day, time } = recifeDayAndTime(call.calledAt);
   return `${day} às ${time} · ${call.calledBy} · ${callResultLabel(call.result)}`;
 }
 
 export function formatCalculatedAt(calculatedAt: string | null): string {
   if (calculatedAt === null) return "O risco ainda não foi calculado.";
-  const { day, time } = recifeParts(calculatedAt);
+  const { day, time } = recifeDayAndTime(calculatedAt);
   return `Calculado em ${day} às ${time} e recalculado toda semana.`;
 }
 

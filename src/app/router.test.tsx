@@ -379,6 +379,26 @@ describe("application router, role menus, and portal shell", () => {
     },
     {
       role: "FINANCEIRO" as const,
+      forbiddenPath: "/importar/00000000-0000-4000-8000-0000000000d1",
+      ownHomePath: "/fila",
+    },
+    {
+      role: "ADMINISTRADOR" as const,
+      forbiddenPath: "/importar/00000000-0000-4000-8000-0000000000d1",
+      ownHomePath: "/usuarios",
+    },
+    {
+      role: "VENDEDOR" as const,
+      forbiddenPath: "/contratos/conferir/00000000-0000-4000-8000-0000000000c2",
+      ownHomePath: "/clientes",
+    },
+    {
+      role: "FINANCEIRO" as const,
+      forbiddenPath: "/contratos/conferir/00000000-0000-4000-8000-0000000000c2",
+      ownHomePath: "/fila",
+    },
+    {
+      role: "FINANCEIRO" as const,
       forbiddenPath: "/usuarios",
       ownHomePath: "/fila",
     },
@@ -425,6 +445,30 @@ describe("application router, role menus, and portal shell", () => {
         name: "Ir para o início",
       });
       expect(backLink).toHaveAttribute("href", ownHomePath);
+    },
+  );
+
+  it.each(["VENDEDOR", "FINANCEIRO"] as const)(
+    "does not read the contract triage for %s",
+    async (role) => {
+      setupAuthMock(USERS[role]);
+      const triageReads: string[] = [];
+      server.use(
+        http.get(`${API_BASE_URL}/api/v1/documents/:id`, ({ params }) => {
+          triageReads.push(String(params.id));
+          return HttpResponse.json({}, { status: 500 });
+        }),
+      );
+
+      renderAppAt("/contratos/conferir/00000000-0000-4000-8000-0000000000c2");
+
+      expect(
+        await screen.findByRole("heading", {
+          level: 1,
+          name: "Você não tem acesso a esta página",
+        }),
+      ).toBeInTheDocument();
+      expect(triageReads).toEqual([]);
     },
   );
 

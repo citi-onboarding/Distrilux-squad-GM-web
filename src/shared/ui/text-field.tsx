@@ -8,7 +8,7 @@ export type TextFieldProps = {
   onChange: (value: string) => void;
   id?: string;
   name?: string;
-  type?: "text" | "search" | "email" | "password" | "number";
+  type?: "text" | "search" | "email" | "password" | "number" | "date";
   placeholder?: string;
   helperText?: string;
   error?: string;
@@ -18,6 +18,8 @@ export type TextFieldProps = {
   /** Which on-screen keyboard to show, such as `numeric` for codes. */
   inputMode?: HTMLAttributes<HTMLInputElement>["inputMode"];
   maxLength?: number;
+  /** Ids of more text that describes the field, read after the helper. */
+  describedBy?: string;
   leadingIcon?: ReactNode;
   trailingAction?: ReactNode;
 };
@@ -37,6 +39,7 @@ export function TextField({
   autoComplete,
   inputMode,
   maxLength,
+  describedBy: extraDescribedBy,
   leadingIcon,
   trailingAction,
 }: TextFieldProps) {
@@ -71,7 +74,10 @@ export function TextField({
             inputMode={inputMode}
             maxLength={maxLength}
             aria-invalid={invalid}
-            aria-describedby={describedBy}
+            aria-describedby={
+              [describedBy, extraDescribedBy].filter(Boolean).join(" ") ||
+              undefined
+            }
             className={`ds-input text-ink placeholder:text-ink-subtle min-h-10 w-full rounded-md border py-2 text-sm transition-[border-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-45 ${
               leadingIcon ? "pl-10" : "pl-3"
             } ${trailingAction ? "pr-12" : "pr-3"} ${
