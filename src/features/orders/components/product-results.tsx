@@ -133,6 +133,10 @@ export type ProductResultsProps = {
   total: number;
   busy: boolean;
   onAdd: (body: AddItemBody) => void;
+  /** The list's name; the catalog names its own (S3-19). */
+  label?: string;
+  /** Paged lists (the catalog) have no "Refine a busca" note. */
+  paged?: boolean;
 };
 
 export function ProductResults({
@@ -140,13 +144,15 @@ export function ProductResults({
   total,
   busy,
   onAdd,
+  label = "Produtos encontrados",
+  paged = false,
 }: ProductResultsProps) {
   if (products.length === 0) {
     return <p className="text-ink-muted text-sm">Nenhum produto encontrado.</p>;
   }
   return (
     <div>
-      <ul aria-label="Produtos encontrados" className="m-0 list-none p-0">
+      <ul aria-label={label} className="m-0 list-none p-0">
         {products.map((product) => (
           <ProductResult
             key={product.code}
@@ -156,7 +162,7 @@ export function ProductResults({
           />
         ))}
       </ul>
-      {total > products.length ? (
+      {!paged && total > products.length ? (
         <p className="text-ink-muted mt-2 text-[13px]">
           Mostrando {products.length} de {total} produtos. Refine a busca.
         </p>

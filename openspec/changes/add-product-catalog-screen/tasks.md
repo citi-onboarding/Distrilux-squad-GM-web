@@ -6,11 +6,11 @@
 ## 2. Red
 
 - [x] 2.1 Catalog tests: open without typing, categories with counts, one category, category and search, pages and back to page 1, add with meters, add an existing product, close, empty, failure and retry
-- [ ] 2.2 Run the tests and confirm they fail for the expected reason
+- [x] 2.2 Run the tests and confirm they fail for the expected reason
 
 ## 3. Green
 
-- [ ] 3.1 Schemas, calls, and queries of the categories and the catalog page; the catalog component; `paged` in `ProductResults`; "Ver catálogo" on the page
+- [x] 3.1 Schemas, calls, and queries of the categories and the catalog page; the catalog component; `paged` in `ProductResults`; "Ver catálogo" on the page
 - [ ] 3.2 Run the tests and confirm they pass
 
 ## 4. Refactor
