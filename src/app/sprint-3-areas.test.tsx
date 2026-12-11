@@ -52,18 +52,6 @@ describe("areas that arrive in Sprint 3", () => {
   it.each([
     {
       role: "VENDEDOR" as const,
-      path: "/risco",
-      title: "Clientes em risco",
-      sentence: "Lista de risco e registro da ligação.",
-    },
-    {
-      role: "GERENTE" as const,
-      path: "/risco",
-      title: "Clientes em risco",
-      sentence: "Clientes com risco alto e quem ligou.",
-    },
-    {
-      role: "VENDEDOR" as const,
       path: "/importar",
       title: "Triagem de documentos",
       sentence: "O agente lê os PDFs dos clientes.",
