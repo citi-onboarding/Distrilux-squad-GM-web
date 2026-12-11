@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import type { AuthenticatedUser } from "@/features/auth/types/auth";
 import { useRiskListQuery } from "@/features/customer-risk/api/customer-risk-queries";
@@ -46,6 +46,7 @@ function options(
 export function CustomerRiskPage({ user }: { user: AuthenticatedUser }) {
   const apiClient = useApiClient();
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const isSeller = user.papel === "VENDEDOR";
   // A seller's list is already one portfolio: their address filters are ignored.
   const filters = {
@@ -126,6 +127,7 @@ export function CustomerRiskPage({ user }: { user: AuthenticatedUser }) {
               : "Nenhum cliente em risco."
           }
           profilePath={customerProfilePath}
+          onOpenCustomer={(row) => void navigate(customerProfilePath(row.code))}
           onRecordCall={callFlow.open}
         />
       </div>

@@ -5,14 +5,14 @@
 
 ## 2. Red
 
-- [ ] 2.1 Labels of the numbers (score, days, interval, drop)
-- [ ] 2.2 List: row click and Enter open the profile, "Ver cliente" by click and keyboard, "Registrar ligação" by click and Enter stays on the list
-- [ ] 2.3 Profile: the numbers, single purchase and no drop, API without the numbers, seller, manager, and finance
-- [ ] 2.4 Run the tests and confirm they fail for the expected reason
+- [x] 2.1 Labels of the numbers (score, days, interval, drop)
+- [x] 2.2 List: row click and Enter open the profile, "Ver cliente" by click and keyboard, "Registrar ligação" by click and Enter stays on the list
+- [x] 2.3 Profile: the numbers, single purchase and no drop, API without the numbers, seller, manager, and finance
+- [x] 2.4 Run the tests and confirm they fail for the expected reason
 
 ## 3. Green
 
-- [ ] 3.1 Optional `factors` in the schema, the labels, the card's numbers, the row and "Ver cliente"
+- [x] 3.1 Optional `factors` in the schema, the labels, the card's numbers, the row and "Ver cliente"
 - [ ] 3.2 Run the tests and confirm they pass
 
 ## 4. Refactor

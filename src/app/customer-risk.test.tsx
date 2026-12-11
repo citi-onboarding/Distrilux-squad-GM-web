@@ -244,7 +244,7 @@ describe("customers at risk: the list", () => {
       "Última compra",
       "Faturamento 12 meses",
       "Última ligação",
-      "Ação",
+      "Ações",
     ]);
     const [first, second] = rowsOf(table) as [HTMLElement, HTMLElement];
     expect(
