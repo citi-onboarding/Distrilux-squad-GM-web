@@ -113,3 +113,8 @@ export function recifeDayAndTime(iso: string): { day: string; time: string } {
     time: `${parts.hour}:${parts.minute}`,
   };
 }
+
+/** "DD/MM/AAAA" of a calendar day `YYYY-MM-DD` (no time zone involved). */
+export function formatCalendarDay(day: string): string {
+  return `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(0, 4)}`;
+}

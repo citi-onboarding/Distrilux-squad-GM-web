@@ -42,7 +42,7 @@ Replace the "Chega na Sprint 3" state of `/importar` with the real Triagem de do
 - **Security:** the PDF is read through the session and shown from a `blob:` address, never stored by the browser; the portfolio rule stays in the API (RN-08); text written inside a document is shown as text only; nothing is saved without the person's confirmation.
 - **Cost:** each upload is one paid AI call in the API; the screens add no other call.
 - **Specification:** new `document-triage`; `portal-navigation` modified on top of `add-customer-risk-screens`, which must be archived first.
-- **Dependency between pull requests:** "Conferir o cadastro" links to the S3-08 web screen, which comes in its own pull request; until it is merged the link opens the not-found page.
+- **S3-08 screens in the same pull request:** "Conferir o cadastro" opens the S3-08 web screen (`add-supply-contract-screens`), shipped in this same pull request.
 
 ## Validations executed
 
@@ -62,7 +62,7 @@ Run on `feat/s3-09-document-triage-web` (cut from `develop` at `7f922bb`) on 202
 - `pnpm test:coverage` → `Tests 671 passed (671)`, 97.12% statements, 90.19% branches, 97.86% functions, 97.5% lines. In a first run one Sprint 2 test (`draft-order-screen.test.tsx`, "leaves to the customer profile and shows the same draft when opened again") failed once and passed in the next four runs.
 - `pnpm build` → built.
 - `pnpm test:e2e` → `39 passed` (the list, an order to review, the open-draft dialog, and another document at desktop and 390 px with axe; removing the quantity label made axe report `label`).
-- Manual check on 2026-12-11 in the browser, against the local `pta-api` of PR #19 and a local database (the ERP address pointed nowhere and the sync off), with three fictional PDFs and three real AI calls: as a seller, an order read with three lines and the credit alert, the customer chosen by search, a line reviewed and one removed, draft order 2 created with two items; a bank slip summarized and forwarded to finance; a contract proposed with its dates and forwarded to the manager; the list with the three statuses. It found the two fixes recorded above (the customer the person chose in the list, in the API; the step results in Portuguese). The manager's "Conferir o cadastro" was not checked by hand; it is covered by the screen tests.
+- Manual check on 2026-12-11 in the browser, against the local `pta-api` of PR #19 and a local database (the ERP address pointed nowhere and the sync off), with three fictional PDFs and three real AI calls: as a seller, an order read with three lines and the credit alert, the customer chosen by search, a line reviewed and one removed, draft order 2 created with two items; a bank slip summarized and forwarded to finance; a contract proposed with its dates and forwarded to the manager; the list with the three statuses. It found the two fixes recorded above (the customer the person chose in the list, in the API; the step results in Portuguese). The manager's "Conferir o cadastro" was checked by hand afterwards with the S3-08 screens (`add-supply-contract-screens.md`).
 
 ## Related artifacts
 

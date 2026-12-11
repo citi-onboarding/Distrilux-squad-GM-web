@@ -1,3 +1,4 @@
+import { formatCalendarDay } from "@/shared/lib/datetime";
 import { Link } from "react-router-dom";
 
 import { formatBrl } from "@/shared/lib/format-money";
@@ -6,11 +7,7 @@ import { Button } from "@/shared/ui/button";
 import { DataTable, type DataTableColumn } from "@/shared/ui/data-table";
 
 import type { RiskListRow } from "../api/customer-risk-schemas";
-import {
-  bandLabel,
-  formatCalendarDay,
-  formatCallLine,
-} from "../lib/risk-labels";
+import { bandLabel, formatCallLine } from "../lib/risk-labels";
 
 export type RiskTableProps = {
   rows: readonly RiskListRow[];

@@ -12,6 +12,7 @@ import {
   RootRedirectRoute,
 } from "./route-guards";
 import { CommercialPanelPage } from "./routes/commercial-panel-page";
+import { ContractCheckPage } from "./routes/contract-check-page";
 import { CustomerProfilePage } from "./routes/customer-profile-page";
 import { CustomerRiskPage } from "./routes/customer-risk-page";
 import { CustomerProfilePrototypePage } from "./routes/customer-profile-prototype-page";
@@ -25,6 +26,7 @@ import { NotFoundPage } from "./routes/not-found-page";
 import { OrderDetailPage } from "./routes/order-detail-page";
 import { PortalSectionPage } from "./routes/portal-section-page";
 import { RouteErrorPage } from "./routes/route-error-page";
+import { SupplyContractsPage } from "./routes/supply-contracts-page";
 import { TriageResultPage } from "./routes/triage-result-page";
 
 const PORTAL_SECTION_IDS: readonly PortalSectionId[] = [
@@ -59,6 +61,8 @@ const protectedPortalRoutes: RouteObject[] = PORTAL_SECTION_IDS.map(
               <CustomerRiskPage user={user} />
             ) : sectionId === "importar" ? (
               <DocumentTriagePage user={user} />
+            ) : sectionId === "contratos" ? (
+              <SupplyContractsPage />
             ) : (
               <PortalSectionPage sectionId={sectionId} user={user} />
             )
@@ -87,6 +91,17 @@ const orderDetailRoute: RouteObject = {
   element: (
     <ProtectedRoleRoute allowedRoles={PORTAL_ROUTE_PERMISSIONS["/pedidos"]}>
       {(user) => <OrderDetailPage user={user} />}
+    </ProtectedRoleRoute>
+  ),
+  errorElement: <RouteErrorPage />,
+};
+
+// The manager checks a contract's proposed registration (S3-08).
+const contractCheckRoute: RouteObject = {
+  path: "/contratos/conferir/:id",
+  element: (
+    <ProtectedRoleRoute allowedRoles={PORTAL_ROUTE_PERMISSIONS["/contratos"]}>
+      {() => <ContractCheckPage />}
     </ProtectedRoleRoute>
   ),
   errorElement: <RouteErrorPage />,
@@ -131,6 +146,7 @@ export const routes: RouteObject[] = [
   ...protectedPortalRoutes,
   customerProfileRoute,
   triageResultRoute,
+  contractCheckRoute,
   draftOrderRoute,
   orderDetailRoute,
   {

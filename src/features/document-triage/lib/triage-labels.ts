@@ -1,4 +1,4 @@
-import { recifeDayAndTime } from "@/shared/lib/datetime";
+import { formatCalendarDay, recifeDayAndTime } from "@/shared/lib/datetime";
 
 import type { DocumentKind } from "../api/document-triage-schemas";
 
@@ -45,9 +45,7 @@ export function formatSentAt(iso: string): string {
 
 /** "DD/MM/AAAA" of a calendar day `YYYY-MM-DD`, or "—". */
 export function formatDay(day: string | null): string {
-  return day
-    ? `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(0, 4)}`
-    : "—";
+  return day ? formatCalendarDay(day) : "—";
 }
 
 export const FORWARD_FAILED = "Não foi possível encaminhar. Tente novamente.";

@@ -1,4 +1,4 @@
-import { recifeDayAndTime } from "@/shared/lib/datetime";
+import { formatCalendarDay, recifeDayAndTime } from "@/shared/lib/datetime";
 
 import type {
   CallResult,
@@ -35,11 +35,6 @@ export function riskBandLabel(band: RiskBand): string {
 
 export function callResultLabel(result: CallResult): string {
   return CALL_RESULT_LABELS[result];
-}
-
-/** "DD/MM/AAAA" of a calendar day `YYYY-MM-DD`. */
-export function formatCalendarDay(day: string): string {
-  return `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(0, 4)}`;
 }
 
 /** "DD/MM/AAAA" of an instant in America/Recife. */
