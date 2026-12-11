@@ -55,6 +55,23 @@ const RISK_CARD = {
   revenue12mCents: 1_200_000,
 };
 
+const FACTORS = {
+  daysWithoutBuying: 75,
+  averageIntervalDays: 30.5,
+  purchases12m: 9,
+  revenueLast3mCents: 200_000,
+  revenuePrevious3mCents: 800_000,
+  revenueDrop: 0.75,
+};
+
+function riskWithFactors(factors: object = FACTORS) {
+  return () =>
+    HttpResponse.json({
+      risk: { ...RISK_CARD, score: 2.6, factors },
+      calculatedAt: CALCULATION.calculatedAt,
+    });
+}
+
 function listRow(code: string, overrides: object = {}) {
   return {
     code,
@@ -596,4 +613,151 @@ describe("customer profile: risk and calls", () => {
       screen.getByRole("heading", { level: 1, name: ACTIVE_PROFILE.legalName }),
     ).toBeInTheDocument();
   });
+});
+
+/** The value next to a term of the risk card's numbers. */
+function numberOf(card: HTMLElement, term: string) {
+  return within(card).getByText(term, { selector: "dt" }).nextElementSibling
+    ?.textContent;
+}
+
+describe("customers at risk: opening the customer", () => {
+  it("opens the profile from a click anywhere on the row", async () => {
+    const user = userEvent.setup();
+    const { router } = renderAt("GERENTE", "/risco");
+
+    const [first] = rowsOf(await findRiskTable()) as [HTMLElement];
+    await user.click(within(first).getByText(RISK_CARD.reason));
+
+    expect(router.state.location.pathname).toBe("/clientes/C0001");
+  });
+
+  it("opens the profile with Enter on the focused row", async () => {
+    const user = userEvent.setup();
+    const { router } = renderAt("GERENTE", "/risco");
+
+    const row = (await findRiskTable()).querySelector<HTMLElement>(
+      'tr[aria-label="Abrir a ficha de Comercial Fictícia Dois"]',
+    );
+    expect(row).not.toBeNull();
+    row?.focus();
+    await user.keyboard("{Enter}");
+
+    expect(router.state.location.pathname).toBe("/clientes/C0002");
+  });
+
+  it("offers Ver cliente on each row, by click and by keyboard", async () => {
+    const user = userEvent.setup();
+    const { router } = renderAt("VENDEDOR", "/risco");
+
+    await findRiskTable();
+    const link = screen.getByRole("link", {
+      name: "Ver cliente Elétrica Fictícia Um",
+    });
+    expect(link).toHaveAttribute("href", "/clientes/C0001");
+    expect(
+      screen.getByRole("link", { name: "Ver cliente Comercial Fictícia Dois" }),
+    ).toHaveAttribute("href", "/clientes/C0002");
+
+    link.focus();
+    await user.keyboard("{Enter}");
+
+    expect(router.state.location.pathname).toBe("/clientes/C0001");
+  });
+
+  it("keeps the list when Registrar ligação is clicked or pressed", async () => {
+    const user = userEvent.setup();
+    const { router } = renderAt("GERENTE", "/risco");
+
+    const [first, second] = rowsOf(await findRiskTable()) as [
+      HTMLElement,
+      HTMLElement,
+    ];
+    await user.click(
+      within(first).getByRole("button", { name: /Registrar ligação/ }),
+    );
+    expect(
+      screen.getByRole("dialog", { name: "Registrar ligação" }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/risco");
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+
+    within(second)
+      .getByRole("button", { name: /Registrar ligação/ })
+      .focus();
+    await user.keyboard("{Enter}");
+    expect(
+      await screen.findByRole("dialog", { name: "Registrar ligação" }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/risco");
+  });
+});
+
+describe("customer profile: numbers of the calculation", () => {
+  it("shows the score and the numbers behind it, with the reason", async () => {
+    renderAt("GERENTE", "/clientes/C0001", { risk: riskWithFactors() });
+
+    const risk = await screen.findByRole("region", { name: "Risco de perda" });
+    await within(risk).findByText("Pontuação", { selector: "dt" });
+    expect(numberOf(risk, "Pontuação")).toBe("2,60");
+    expect(numberOf(risk, "Dias sem comprar")).toBe("75 dias");
+    expect(numberOf(risk, "Intervalo médio de compra")).toBe("a cada 31 dias");
+    expect(numberOf(risk, "Compras em 12 meses")).toBe("9");
+    expect(numberOf(risk, "Queda dos últimos 3 meses")).toContain("75%");
+    expect(
+      within(risk).getByText(
+        "R$ 2.000,00 contra R$ 8.000,00 nos 3 meses anteriores",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(risk).getByText(
+        "Sem comprar há 74 dias; costumava comprar a cada 28.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("says when there is no interval and no drop", async () => {
+    renderAt("GERENTE", "/clientes/C0001", {
+      risk: riskWithFactors({
+        daysWithoutBuying: 1,
+        averageIntervalDays: null,
+        purchases12m: 1,
+        revenueLast3mCents: 0,
+        revenuePrevious3mCents: 0,
+        revenueDrop: 0,
+      }),
+    });
+
+    const risk = await screen.findByRole("region", { name: "Risco de perda" });
+    await within(risk).findByText("Pontuação", { selector: "dt" });
+    expect(numberOf(risk, "Intervalo médio de compra")).toBe(
+      "Menos de 2 datas de compra em 12 meses",
+    );
+    expect(numberOf(risk, "Dias sem comprar")).toBe("1 dia");
+    expect(numberOf(risk, "Queda dos últimos 3 meses")).toContain("Sem queda");
+  });
+
+  it("keeps the card without the numbers when the API does not answer them", async () => {
+    renderAt("GERENTE", "/clientes/C0001");
+
+    const risk = await screen.findByRole("region", { name: "Risco de perda" });
+    expect(await within(risk).findByText("Risco alto")).toBeInTheDocument();
+    expect(
+      within(risk).getByText("Calculado em 07/12/2026"),
+    ).toBeInTheDocument();
+    expect(within(risk).queryByText("Pontuação")).not.toBeInTheDocument();
+  });
+
+  it.each(["VENDEDOR", "GERENTE", "FINANCEIRO"] as const)(
+    "shows the numbers to %s",
+    async (role) => {
+      renderAt(role, "/clientes/C0001", { risk: riskWithFactors() });
+
+      const risk = await screen.findByRole("region", {
+        name: "Risco de perda",
+      });
+      await within(risk).findByText("Pontuação", { selector: "dt" });
+      expect(numberOf(risk, "Pontuação")).toBe("2,60");
+    },
+  );
 });
