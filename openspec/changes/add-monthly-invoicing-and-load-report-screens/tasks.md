@@ -5,9 +5,9 @@
 
 ## 2. Cycle 1: Evolução mensal
 
-- [ ] 2.1 Red: month labels; the tab (address, chart, legend, partial, table, both sources, failure and retry, only the monthly request)
-- [ ] 2.2 Green: schema, call, query, labels, chart, and table in `commercial-panel`; the third tab of `/painel`
-- [ ] 2.3 Refactor with every test still green
+- [x] 2.1 Red: month labels; the tab (address, chart, legend, partial, table, both sources, failure and retry, only the monthly request)
+- [x] 2.2 Green: schema, call, query, labels, chart, and table in `commercial-panel`; the third tab of `/painel`
+- [x] 2.3 Refactor with every test still green
 
 ## 3. Cycle 2: Carga do histórico
 

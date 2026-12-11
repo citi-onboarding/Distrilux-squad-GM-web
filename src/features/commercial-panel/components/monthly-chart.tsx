@@ -49,6 +49,8 @@ export function MonthlyChart({ months }: MonthlyChartProps) {
             const historyHeight = scale(entry.historyCents);
             const erpHeight = scale(entry.erpCents);
             const top = baseline - historyHeight - erpHeight;
+            // A month at zero still gets a visible outline above the baseline.
+            const outlineTop = Math.min(top, baseline - 4) - 2;
             return (
               <g key={entry.month}>
                 <rect
@@ -71,15 +73,15 @@ export function MonthlyChart({ months }: MonthlyChartProps) {
                   <>
                     <rect
                       x={x - 2}
-                      y={Math.min(top, baseline - 4) - 2}
+                      y={outlineTop}
                       width={BAR + 4}
-                      height={baseline - Math.min(top, baseline - 4) + 2}
+                      height={baseline - outlineTop}
                       className="stroke-ink-muted fill-none"
                       strokeDasharray="4 3"
                     />
                     <text
                       x={center}
-                      y={Math.min(top, baseline - 4) - 8}
+                      y={outlineTop - 6}
                       textAnchor="middle"
                       className="fill-ink-muted text-[10px]"
                     >
