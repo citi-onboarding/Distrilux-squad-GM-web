@@ -161,6 +161,11 @@ describe("product catalog on the order screen", () => {
     );
 
     await waitFor(() => expect(catalogCodes()).toEqual(["P00002"]));
+    // The catalog takes the search: no plain results under it.
+    expect(screen.queryByText("Buscando produtos...")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("list", { name: "Produtos encontrados" }),
+    ).not.toBeInTheDocument();
     const searched = productRequests(api.requests).filter(
       (r) => r.search.get("q") === "2,5",
     );
@@ -181,6 +186,8 @@ describe("product catalog on the order screen", () => {
     const { user, api } = await openCatalog({ catalog: many });
 
     expect(await screen.findByText("Página 1 de 3")).toBeInTheDocument();
+    // Pages replace the "refine" note of the plain search.
+    expect(screen.queryByText(/Refine a busca/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Próxima" }));
     await screen.findByText("Página 2 de 3");
     await user.click(screen.getByRole("button", { name: "Próxima" }));
