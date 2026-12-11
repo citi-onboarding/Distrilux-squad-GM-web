@@ -1,5 +1,14 @@
 import { useParams } from "react-router-dom";
 
+import type { AuthenticatedUser } from "@/features/auth/types/auth";
+import {
+  useCustomerCallsQuery,
+  useCustomerRiskQuery,
+} from "@/features/customer-risk/api/customer-risk-queries";
+import { CallHistory } from "@/features/customer-risk/components/call-history";
+import { RiskCard } from "@/features/customer-risk/components/risk-card";
+import { useRecordCallFlow } from "@/features/customer-risk/components/use-record-call-flow";
+
 import { useCustomerProfileQuery } from "@/features/customers/api/customers-queries";
 import { CustomerLoadProblem } from "@/features/customers/components/customer-load-problem";
 import { CustomerProfileView } from "@/features/customers/components/customer-profile-view";
@@ -18,11 +27,16 @@ function refusalMessage(error: unknown): string | null {
   return null;
 }
 
-export function CustomerProfilePage() {
+export function CustomerProfilePage({ user }: { user: AuthenticatedUser }) {
   const { code = "" } = useParams();
   const apiClient = useApiClient();
   const statusQuery = useErpSyncStatusQuery(apiClient);
   const profileQuery = useCustomerProfileQuery(apiClient, code);
+  const riskQuery = useCustomerRiskQuery(apiClient, code);
+  const callsQuery = useCustomerCallsQuery(apiClient, code);
+  const callFlow = useRecordCallFlow(apiClient);
+  // Sellers of the portfolio and managers record calls; finance only reads.
+  const canRecord = user.papel === "VENDEDOR" || user.papel === "GERENTE";
 
   let content;
   if (profileQuery.isPending) {
@@ -39,7 +53,23 @@ export function CustomerProfilePage() {
         <CustomerLoadProblem message={refusal} />
       );
   } else {
-    content = <CustomerProfileView profile={profileQuery.data} />;
+    const profile = profileQuery.data;
+    content = (
+      <CustomerProfileView
+        profile={profile}
+        followUp={
+          <>
+            <RiskCard data={riskQuery.data} failed={riskQuery.isError} />
+            <CallHistory
+              calls={callsQuery.data}
+              failed={callsQuery.isError}
+              canRecord={canRecord}
+              onRecord={() => callFlow.open(profile)}
+            />
+          </>
+        }
+      />
+    );
   }
 
   return (
@@ -49,6 +79,7 @@ export function CustomerProfilePage() {
         resources={PORTAL_SECTION_ERP_RESOURCES.clientes}
       />
       {content}
+      {callFlow.element}
     </div>
   );
 }

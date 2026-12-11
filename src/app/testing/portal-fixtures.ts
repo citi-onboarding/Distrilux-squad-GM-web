@@ -81,3 +81,23 @@ export function emptyCommercialPanelHandlers() {
     ),
   ];
 }
+
+/** No customer at risk and no calls (S3-10), for screens that pass through them. */
+export function emptyCustomerRiskHandlers() {
+  return [
+    http.get(`${API_BASE_URL}/api/v1/risk`, () =>
+      HttpResponse.json({
+        calculation: { calculatedAt: null, validation: null },
+        customers: [],
+        sellers: [],
+        segments: [],
+      }),
+    ),
+    http.get(`${API_BASE_URL}/api/v1/customers/:code/risk`, () =>
+      HttpResponse.json({ risk: null, calculatedAt: null }),
+    ),
+    http.get(`${API_BASE_URL}/api/v1/customers/:code/calls`, () =>
+      HttpResponse.json({ calls: [] }),
+    ),
+  ];
+}

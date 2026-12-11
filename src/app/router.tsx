@@ -13,6 +13,7 @@ import {
 } from "./route-guards";
 import { CommercialPanelPage } from "./routes/commercial-panel-page";
 import { CustomerProfilePage } from "./routes/customer-profile-page";
+import { CustomerRiskPage } from "./routes/customer-risk-page";
 import { CustomerProfilePrototypePage } from "./routes/customer-profile-prototype-page";
 import { CustomerSearchPage } from "./routes/customer-search-page";
 import { DraftOrderPage } from "./routes/draft-order-page";
@@ -52,6 +53,8 @@ const protectedPortalRoutes: RouteObject[] = PORTAL_SECTION_IDS.map(
               <OrderListPage user={user} />
             ) : sectionId === "painel" ? (
               <CommercialPanelPage />
+            ) : sectionId === "risco" ? (
+              <CustomerRiskPage user={user} />
             ) : (
               <PortalSectionPage sectionId={sectionId} user={user} />
             )
@@ -89,7 +92,7 @@ const customerProfileRoute: RouteObject = {
   path: "/clientes/:code",
   element: (
     <ProtectedRoleRoute allowedRoles={PORTAL_ROUTE_PERMISSIONS["/clientes"]}>
-      {() => <CustomerProfilePage />}
+      {(user) => <CustomerProfilePage user={user} />}
     </ProtectedRoleRoute>
   ),
   errorElement: <RouteErrorPage />,

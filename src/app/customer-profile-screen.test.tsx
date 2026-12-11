@@ -20,6 +20,7 @@ import {
 } from "./testing/customer-fixtures";
 import {
   API_BASE_URL,
+  emptyCustomerRiskHandlers,
   FRESH_SYNC_STATUS,
   TEST_USERS,
 } from "./testing/portal-fixtures";
@@ -41,6 +42,7 @@ function renderProfile(
       HttpResponse.json(syncStatus),
     ),
     emptyCustomersHandler(),
+    ...emptyCustomerRiskHandlers(),
     http.get(`${API_BASE_URL}/api/v1/customers/:code`, ({ request }) => {
       requests.push(new URL(request.url));
       return answer();
@@ -143,7 +145,7 @@ describe("customer profile", () => {
     expect(screen.getByText("Nenhum título vencido.")).toBeInTheDocument();
   });
 
-  it("shows the empty portal orders and the Sprint 3 blocks", async () => {
+  it("shows the empty portal orders, no risk, and no calls instead of the Sprint 3 blocks", async () => {
     renderProfile("VENDEDOR", "/clientes/C0001");
 
     await findProfileHeading();
@@ -153,8 +155,13 @@ describe("customer profile", () => {
     ).toBeInTheDocument();
     const risk = screen.getByRole("region", { name: "Risco de perda" });
     const calls = screen.getByRole("region", { name: "Ligações" });
-    expect(within(risk).getByText("Chega na Sprint 3")).toBeInTheDocument();
-    expect(within(calls).getByText("Chega na Sprint 3")).toBeInTheDocument();
+    expect(
+      await within(risk).findByText("Sem risco calculado para este cliente."),
+    ).toBeInTheDocument();
+    expect(
+      await within(calls).findByText("Nenhuma ligação registrada."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Chega na Sprint 3")).not.toBeInTheDocument();
   });
 
   it("opens a new order for a customer that can order", async () => {

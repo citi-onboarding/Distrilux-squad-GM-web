@@ -1,7 +1,7 @@
 import { useId } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
-import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { DataTable } from "@/shared/ui/data-table";
@@ -141,24 +141,14 @@ function OverdueReceivables({
   );
 }
 
-function Sprint3Block({
-  title,
-  description,
+export function CustomerProfileView({
+  profile,
+  followUp,
 }: {
-  title: string;
-  description: string;
+  profile: CustomerProfile;
+  /** The risk and the calls, composed by the page (S3-10); features do not import each other. */
+  followUp?: ReactNode;
 }) {
-  return (
-    <Card title={title} titleStyle="kicker">
-      <div className="flex flex-col items-start gap-2">
-        <Badge tone="info">Chega na Sprint 3</Badge>
-        <p className="text-ink-muted text-sm">{description}</p>
-      </div>
-    </Card>
-  );
-}
-
-export function CustomerProfileView({ profile }: { profile: CustomerProfile }) {
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <PageHeader
@@ -209,14 +199,7 @@ export function CustomerProfileView({ profile }: { profile: CustomerProfile }) {
           aria-label="Crédito e acompanhamento"
         >
           <CreditBreakdown credit={profile.credit} />
-          <Sprint3Block
-            title="Risco de perda"
-            description="O alerta de risco deste cliente aparece aqui."
-          />
-          <Sprint3Block
-            title="Ligações"
-            description="As ligações registradas para este cliente aparecem aqui."
-          />
+          {followUp}
         </aside>
       </div>
     </div>
