@@ -758,8 +758,13 @@
   .ds-spin,
   .ds-live::after,
   .ds-skeleton::after,
-  .ds-sign-in-border::before {
+  .ds-sign-in-border::before,
+  .ds-sheet {
     animation: none;
+  }
+
+  .ds-meter-fill {
+    transition: none;
   }
 
   /* The sign-in scene stands still and the mark shows already lit. */
@@ -786,5 +791,29 @@
   .ds-card-interactive:hover,
   .ds-btn-primary:hover:not(:disabled) {
     transform: none;
+  }
+}
+
+/* Customer profile sheet (show-customers-as-cards): slides in by transform. */
+@layer components {
+  .ds-sheet-backdrop {
+    background: rgba(3, 8, 18, 0.72);
+  }
+
+  .ds-sheet {
+    animation: ds-sheet-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .ds-meter-fill {
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@keyframes ds-sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
   }
 }

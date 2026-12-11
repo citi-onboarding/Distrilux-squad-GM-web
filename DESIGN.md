@@ -213,6 +213,8 @@ Every animation must stay smooth on a slow phone (DevTools CPU 6× slower at 390
 - **Reduced motion:** the mark shows already lit, and nothing moves.
 - **Form:** it works from the first frame.
 
+**Customer cards** (`CustomerCards`, change `show-customers-as-cards`): the `/clientes` list is a grid of cards (one column on phones, two from `md`, three from `xl`), each a single link without underline: initials, legal name, code, city and state, status, available credit, and CNPJ (seller) or seller name. A card opens the profile in a `Sheet` over the list at `/clientes/:code`; a direct link shows the full page. The profile's credit card has a `CreditMeter`: the share of the limit in use, blue, amber from 80%, red from 100%, filled by `scaleX`.
+
 **Checks:** `src/shared/styles/design-tokens.test.ts` rejects any other property in a `@keyframes` block and any blurred surface without its `@supports not` fallback, and `e2e/visual-identity.spec.ts` measures, per screen, idle layout (CDP `LayoutCount`), running infinite animations, blurred surfaces, and reduced motion. Each change that adds a screen or an animation adds that screen to the e2e spec and records the manual 6× CPU check in its change summary.
 
 ## Components
@@ -237,6 +239,7 @@ All primitives below are implemented in [`pta-web/src/shared/ui`](src/shared/ui)
 - **SyncStatus (`sync-status.tsx`):** Live pulsing dot pill showing ERP online (`success-subtle` / `success`) or offline (`warning-subtle` / `warning`) state with last sync timestamp.
 - **Timeline (`timeline.tsx`):** Vertical status history list with glowing tone dots and gradient connector line.
 - **Dialog (`dialog.tsx`):** Accessible modal (`role="dialog"`, `aria-modal="true"`, `aria-labelledby`, focus entry on open, stable focus during controlled-input re-renders, `Tab`/`Shift+Tab` focus trap, focus restoration on close, `Escape` and backdrop dismiss) over a blurred navy overlay.
+- **Sheet (`sheet.tsx`):** Modal side panel (`role="dialog"`, `aria-modal="true"`, named by `label`) fixed to the right, full width under 640 px, opaque, sliding in by `transform`. It shares `Escape` and the focus trap with `Dialog` (`use-modal-keyboard.ts`) and has a labelled close button. Used for the customer profile over the list.
 - **Toast (`toast.tsx`):** Floating bottom-center gold-bordered status toast (`role="status"`).
 - **DataTable (`data-table.tsx`):** Shared domain-independent semantic `<table>` with `<caption className="sr-only">`, `<th scope="col">` uppercase headers on `surface-header` (`#071328`), `border-subtle` row dividers, gold left accent hover on interactive rows, `font-mono` and right-aligned `font-display tabular-nums` column tones, polite `role="status"` count announcement, built-in `LoadingState`, and built-in `EmptyState`. For detail-navigation tables (e.g., S2-07 customer list), prefer placing an accessible link in the primary cell and using row click as a pointer shortcut.
 - **EmptyState (`empty-state.tsx`):** Standardized empty state used across all screens and tables. Variants `card` (full dark navy card with icon medallion, title, description, and optional CTA) and `inline` (dashed dark navy elevated container for empty filtered lists or order drafts).

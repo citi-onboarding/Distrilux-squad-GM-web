@@ -1,12 +1,11 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 
 import type { AuthenticatedUser } from "@/features/auth/types/auth";
 import { CUSTOMER_SEARCH_MAX_LENGTH } from "@/features/customers/api/customers-api";
 import { useCustomersQuery } from "@/features/customers/api/customers-queries";
-import { CustomerResultsTable } from "@/features/customers/components/customer-results-table";
+import { CustomerCards } from "@/features/customers/components/customer-cards";
 import { CustomerLoadProblem } from "@/features/customers/components/customer-load-problem";
-import { customerProfilePath } from "@/features/customers/lib/customer-paths";
 import { useErpSyncStatusQuery } from "@/features/erp-sync/api/erp-sync-queries";
 import { StaleDataWarning } from "@/features/erp-sync/components/stale-data-warning";
 import { Button } from "@/shared/ui/button";
@@ -68,10 +67,18 @@ function SearchForm({
   );
 }
 
-export function CustomerSearchPage({ user }: { user: AuthenticatedUser }) {
+export function CustomerSearchPage({
+  user,
+  listSearch,
+}: {
+  user: AuthenticatedUser;
+  /** Set when the list sits behind the profile sheet, at another address. */
+  listSearch?: string;
+}) {
   const apiClient = useApiClient();
-  const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [addressParams, setSearchParams] = useSearchParams();
+  const searchParams =
+    listSearch === undefined ? addressParams : new URLSearchParams(listSearch);
   const busca = readSearch(searchParams.get(SEARCH_PARAM));
   const pagina = readPage(searchParams.get(PAGE_PARAM));
   const statusQuery = useErpSyncStatusQuery(apiClient);
@@ -117,13 +124,16 @@ export function CustomerSearchPage({ user }: { user: AuthenticatedUser }) {
           retry={() => void customersQuery.refetch()}
         />
       ) : (
-        <CustomerResultsTable
+        <CustomerCards
           customers={data?.customers ?? []}
           total={data?.total ?? 0}
           showSeller={!isSeller}
           searching={busca !== ""}
           loading={customersQuery.isPending}
-          onOpen={(code) => void navigate(customerProfilePath(code))}
+          restoreFocus={listSearch === undefined}
+          listSearch={
+            searchParams.size > 0 ? `?${searchParams.toString()}` : ""
+          }
         />
       )}
 

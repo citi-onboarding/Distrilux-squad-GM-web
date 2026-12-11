@@ -60,7 +60,34 @@ const SCREENS = [
     path: "/clientes",
     signedIn: true,
   },
+  {
+    name: "customer sheet",
+    path: "/clientes",
+    signedIn: true,
+  },
 ] as const;
+
+const PROFILE = {
+  code: "C0001",
+  legalName: "Atacado Boa Vista Ltda",
+  cnpj: "12345678000190",
+  city: "Recife",
+  state: "PE",
+  segment: "Atacado",
+  sellerName: "Patrícia Lins",
+  status: "ATIVO",
+  credit: {
+    limitCents: 5000000,
+    openCents: 3800000,
+    overdueCents: 400000,
+    availableCents: 800000,
+    canOrder: true,
+    orderBlock: null,
+  },
+  overdueReceivables: [],
+  portalOrders: [],
+  dataAsOf: "2026-11-30T14:50:00.000Z",
+};
 
 async function mockApi(page: Page, signedIn: boolean) {
   await page.route("**/api/v1/auth/me", (route) =>
@@ -97,6 +124,9 @@ async function mockApi(page: Page, signedIn: boolean) {
       json: { customers: CUSTOMERS, total: 3, page: 1, pageSize: 50 },
     }),
   );
+  await page.route("**/api/v1/customers/C0001", (route) =>
+    route.fulfill({ status: 200, json: PROFILE }),
+  );
 }
 
 async function openScreen(page: Page, screen: (typeof SCREENS)[number]) {
@@ -107,6 +137,16 @@ async function openScreen(page: Page, screen: (typeof SCREENS)[number]) {
       ? page.getByRole("heading", { level: 1, name: "Clientes" })
       : page.getByRole("heading", { level: 2, name: "Entrar" }),
   ).toBeVisible();
+  if (screen.name === "customer sheet") {
+    await page.getByRole("link", { name: /C0001/ }).click();
+    await expect(
+      page
+        .getByRole("dialog", { name: PROFILE.legalName })
+        .getByRole("meter", { name: "Limite usado" }),
+    ).toBeVisible();
+    // Let the sheet finish sliding in before measuring idle work.
+    await page.waitForTimeout(500);
+  }
   await page.evaluate(() => document.fonts.ready);
 }
 
@@ -382,4 +422,43 @@ test("with reduced motion, the sign-in mark is lit from the start", async ({
   await expect(page.locator("[data-mark-layer='lit']")).toBeAttached();
 
   expect(await litOpacity(page)).toBe(1);
+});
+
+test.describe("customer sheet motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  test("with reduced motion, the customer sheet appears without sliding", async ({
+    page,
+  }) => {
+    await mockApi(page, true);
+    await page.goto("/clientes");
+    await page.getByRole("link", { name: /C0001/ }).click();
+    const sheet = page.locator("[data-sheet]");
+    await expect(sheet).toBeAttached();
+
+    // Read right away: a slide would still be running.
+    expect(
+      await sheet.evaluate((element) => element.getAnimations().length),
+    ).toBe(0);
+  });
+});
+
+test.describe("customer sheet placement", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  test("the customer sheet covers the whole window, over the top bar, after the page animates in", async ({
+    page,
+  }) => {
+    await mockApi(page, true);
+    await page.goto("/clientes");
+    await page.getByRole("link", { name: /C0001/ }).click();
+    const sheet = page.getByRole("dialog", { name: PROFILE.legalName });
+    await expect(sheet).toBeVisible();
+    await page.waitForTimeout(600);
+
+    const viewport = page.viewportSize();
+    const backdrop = await page.locator("[data-sheet-backdrop]").boundingBox();
+    expect(backdrop).toMatchObject({ x: 0, y: 0, width: viewport?.width });
+    expect((await sheet.boundingBox())?.y).toBe(0);
+  });
 });
