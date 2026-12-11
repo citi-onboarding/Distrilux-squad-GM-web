@@ -31,10 +31,7 @@ export type PortalSectionAvailability =
 
 const SPRINT_3_DESCRIPTIONS: Partial<
   Record<PortalSectionId, string | Partial<Record<UserRole, string>>>
-> = {
-  usuarios:
-    "Cadastrar acessos. Nesta sprint, os acessos são criados pela equipe.",
-};
+> = {};
 
 export function getPortalSectionAvailability(
   sectionId: PortalSectionId,

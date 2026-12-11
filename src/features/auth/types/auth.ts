@@ -45,8 +45,13 @@ export type LoginChallenge = {
   /** Opaque, valid for 5 minutes; kept only in the screen's memory. */
   challenge: string;
   expiresAt: string;
-  /** `enroll`: first access; `verify`: type the authenticator code. */
-  next: "enroll" | "verify";
+  /** `change-password`: first access with initial password; `enroll`: register 2FA; `verify`: type the authenticator code. */
+  next: "change-password" | "enroll" | "verify";
+};
+
+export type InitialPasswordChangeInput = {
+  challenge: string;
+  newPassword: string;
 };
 
 export type TwoFactorSetup = {

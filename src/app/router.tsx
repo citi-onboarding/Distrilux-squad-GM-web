@@ -30,6 +30,7 @@ import { PortalSectionPage } from "./routes/portal-section-page";
 import { RouteErrorPage } from "./routes/route-error-page";
 import { SupplyContractsPage } from "./routes/supply-contracts-page";
 import { TriageResultPage } from "./routes/triage-result-page";
+import { UsersPage } from "./routes/users-page";
 
 const PORTAL_SECTION_IDS: readonly PortalSectionId[] = [
   "clientes",
@@ -67,6 +68,8 @@ const protectedPortalRoutes: RouteObject[] = PORTAL_SECTION_IDS.map(
               <SupplyContractsPage />
             ) : sectionId === "fila" ? (
               <FinanceQueuePage />
+            ) : sectionId === "usuarios" ? (
+              <UsersPage currentUserId={user.id} />
             ) : sectionId === "carga" ? (
               <HistoricalLoadPage />
             ) : (

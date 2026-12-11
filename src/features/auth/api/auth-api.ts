@@ -4,6 +4,7 @@ import { ApiError } from "@/shared/lib/api/errors";
 import type {
   AuthenticatedUser,
   EnrolledSession,
+  InitialPasswordChangeInput,
   LoginChallenge,
   LoginCredentials,
   TwoFactorCode,
@@ -46,6 +47,18 @@ export function loginWithCredentials(
   return client.request("/api/v1/auth/login", {
     method: "POST",
     body: credentials,
+    schema: loginChallengeSchema,
+  });
+}
+
+/** Replaces an administrator-generated initial password before 2FA (S3-15). */
+export function changeInitialPassword(
+  client: ApiClient,
+  input: InitialPasswordChangeInput,
+): Promise<LoginChallenge> {
+  return client.request("/api/v1/auth/password/change", {
+    method: "POST",
+    body: input,
     schema: loginChallengeSchema,
   });
 }

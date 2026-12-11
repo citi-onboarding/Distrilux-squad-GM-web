@@ -14,11 +14,10 @@ import { routes } from "./router";
 import {
   API_BASE_URL,
   emptyFinanceQueueHandler,
+  emptyUsersHandler,
   FRESH_SYNC_STATUS,
   TEST_USERS,
 } from "./testing/portal-fixtures";
-
-const USERS = TEST_USERS;
 
 function renderAs(
   role: AuthenticatedUser["papel"],
@@ -27,12 +26,13 @@ function renderAs(
 ) {
   server.use(
     http.get(`${API_BASE_URL}/api/v1/auth/me`, () =>
-      HttpResponse.json({ user: USERS[role] }),
+      HttpResponse.json({ user: TEST_USERS[role] }),
     ),
     http.get(`${API_BASE_URL}/api/v1/erp-sync/status`, () =>
       HttpResponse.json(syncStatus),
     ),
     emptyFinanceQueueHandler(),
+    emptyUsersHandler(),
   );
   const queryClient = createQueryClient();
   const apiClient = createApiClient({
@@ -50,37 +50,14 @@ function renderAs(
   );
 }
 
-describe("areas that arrive in Sprint 3", () => {
-  it.each([
-    {
-      role: "ADMINISTRADOR" as const,
-      path: "/usuarios",
-      title: "Usuários",
-      sentence:
-        "Cadastrar acessos. Nesta sprint, os acessos são criados pela equipe.",
-    },
-  ])(
-    "$role sees $path arriving in Sprint 3 with its sentence",
-    async ({ role, path, title, sentence }) => {
-      renderAs(role, path);
-
-      expect(
-        await screen.findByRole("heading", { level: 1, name: title }),
-      ).toBeInTheDocument();
-      expect(screen.getAllByText("Chega na Sprint 3").length).toBeGreaterThan(
-        0,
-      );
-      expect(screen.getByText(sentence)).toBeInTheDocument();
-      expect(screen.queryByText("Área provisória")).not.toBeInTheDocument();
-    },
-  );
-
+describe("retired Sprint 3 placeholder screens", () => {
   it.each([
     { role: "VENDEDOR" as const, path: "/pedidos", title: "Meus pedidos" },
     { role: "FINANCEIRO" as const, path: "/pedidos", title: "Pedidos" },
     { role: "FINANCEIRO" as const, path: "/fila", title: "Fila do financeiro" },
+    { role: "ADMINISTRADOR" as const, path: "/usuarios", title: "Usuários" },
   ])(
-    "$role sees the screen of $path, which arrives in this sprint",
+    "$role sees the real screen of $path without provisional or Sprint 3 badges",
     async ({ role, path, title }) => {
       renderAs(role, path);
 
@@ -89,10 +66,15 @@ describe("areas that arrive in Sprint 3", () => {
       ).toBeInTheDocument();
       expect(screen.queryByText("Área provisória")).not.toBeInTheDocument();
       expect(screen.queryByText("Chega na Sprint 3")).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(
+          "Cadastrar acessos. Nesta sprint, os acessos são criados pela equipe.",
+        ),
+      ).not.toBeInTheDocument();
     },
   );
 
-  it("shows no outdated-data warning on an area that shows no data yet", async () => {
+  it("shows no outdated-data warning on /usuarios even when ERP resources are stale", async () => {
     renderAs("ADMINISTRADOR", "/usuarios", {
       ...FRESH_SYNC_STATUS,
       resources: FRESH_SYNC_STATUS.resources.map((resource) => ({
@@ -104,13 +86,9 @@ describe("areas that arrive in Sprint 3", () => {
     });
 
     expect(
-      await screen.findByRole("heading", {
-        level: 1,
-        name: "Usuários",
-      }),
+      await screen.findByRole("heading", { level: 1, name: "Usuários" }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText("Chega na Sprint 3").length).toBeGreaterThan(0);
-    // The status has loaded: the top bar shows its time.
+    expect(screen.queryByText("Chega na Sprint 3")).not.toBeInTheDocument();
     expect(
       (await screen.findAllByText("Sincronizado com o ERP às 09:00")).length,
     ).toBeGreaterThan(0);

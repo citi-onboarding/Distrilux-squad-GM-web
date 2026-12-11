@@ -117,3 +117,10 @@ export function emptyHistoricalLoadHandlers() {
     ),
   ];
 }
+
+/** Empty user management response (S3-15), for screens that pass through `/usuarios`. */
+export function emptyUsersHandler() {
+  return http.get(`${API_BASE_URL}/api/v1/users`, () =>
+    HttpResponse.json({ users: [], erpSellers: [] }),
+  );
+}

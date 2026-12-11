@@ -19,7 +19,7 @@ export const authUserResponseSchema = z.strictObject({
 export const loginChallengeSchema = z.strictObject({
   challenge: z.string().min(1),
   expiresAt: z.iso.datetime(),
-  next: z.enum(["enroll", "verify"]),
+  next: z.enum(["change-password", "enroll", "verify"]),
 });
 
 export const twoFactorSetupSchema = z.strictObject({
