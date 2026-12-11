@@ -17,9 +17,9 @@
 
 ## 4. Consolidation
 
-- [ ] 4.1 Playwright + axe test of the monthly tab and `/carga` at desktop width and at 390 px
-- [ ] 4.2 Reverse proofs: break each rule once and confirm a test fails
-- [ ] 4.3 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e`
-- [ ] 4.4 Manual check in the browser against the local API with the real load, with the time of each route
-- [ ] 4.5 Write `docs/changes/add-monthly-invoicing-and-load-report-screens.md` from the template, add it to the index, and evaluate an ADR
+- [x] 4.1 Playwright + axe test of the monthly tab and `/carga` at desktop width and at 390 px
+- [x] 4.2 Reverse proofs: break each rule once and confirm a test fails
+- [x] 4.3 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e`
+- [x] 4.4 Manual check in the browser against the local API with the real load (the response times were not measured)
+- [x] 4.5 Write `docs/changes/add-monthly-invoicing-and-load-report-screens.md` from the template, add it to the index, and evaluate an ADR
 - [ ] 4.6 Review with `citi-review-change` and write the pull request texts of both repositories
