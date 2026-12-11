@@ -11,9 +11,9 @@
 
 ## 3. Cycle 2: Carga do histórico
 
-- [ ] 3.1 Red: rule labels; the report (time, counts, problems, unknown rule, pending row opened, empty file, failed load, never ran, failure and retry); Sprint 3 areas and router tests
-- [ ] 3.2 Green: `historical-load` feature and `/carga`; Carga do histórico leaves the Sprint 3 areas
-- [ ] 3.3 Refactor with every test still green
+- [x] 3.1 Red: rule labels; the report (time, counts, problems, unknown rule, pending row opened, empty file, failed load, never ran, failure and retry); Sprint 3 areas and router tests
+- [x] 3.2 Green: `historical-load` feature and `/carga`; Carga do histórico leaves the Sprint 3 areas
+- [x] 3.3 Refactor with every test still green
 
 ## 4. Consolidation
 
