@@ -4,12 +4,14 @@ import { useNavigate } from "react-router-dom";
 
 import {
   startSession,
+  useChangeInitialPasswordMutation,
   useConfirmTwoFactorMutation,
   useLoginMutation,
   useTwoFactorSetupMutation,
   useVerifyTwoFactorMutation,
 } from "@/features/auth/api/auth-queries";
 import { AuthScreenLayout } from "@/features/auth/components/auth-screen-layout";
+import { InitialPasswordStep } from "@/features/auth/components/initial-password-step";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { RecoveryCodesNotice } from "@/features/auth/components/recovery-codes-notice";
 import {
@@ -36,6 +38,7 @@ import { useSignInDestination } from "../use-sign-in-destination";
  */
 type SignInStep =
   | { name: "password"; notice: string | null }
+  | { name: "change-password"; challenge: string }
   | { name: "verify"; challenge: string }
   | { name: "enroll"; challenge: string }
   | {
@@ -43,6 +46,17 @@ type SignInStep =
       user: AuthenticatedUser;
       recoveryCodes: string[];
     };
+
+function hasProblemType(error: ApiError, suffix: string): boolean {
+  const { body } = error;
+  return (
+    body !== null &&
+    typeof body === "object" &&
+    "type" in body &&
+    typeof body.type === "string" &&
+    body.type.endsWith(suffix)
+  );
+}
 
 function resolveLoginErrorMessage(error: unknown): string | null {
   if (!error) {
@@ -62,6 +76,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const signInDestination = useSignInDestination();
   const loginMutation = useLoginMutation(apiClient);
+  const changePasswordMutation = useChangeInitialPasswordMutation(apiClient);
   const verifyMutation = useVerifyTwoFactorMutation(apiClient);
   const setupMutation = useTwoFactorSetupMutation(apiClient);
   const confirmMutation = useConfirmTwoFactorMutation(apiClient);
@@ -71,30 +86,87 @@ export function LoginPage() {
     notice: null,
   });
   const [codeError, setCodeError] = useState<string | null>(null);
+  const [passwordChangeError, setPasswordChangeError] = useState<string | null>(
+    null,
+  );
   const [failureCount, setFailureCount] = useState(0);
 
   function backToPassword(notice: string | null) {
     loginMutation.reset();
+    changePasswordMutation.reset();
     verifyMutation.reset();
     setupMutation.reset();
     confirmMutation.reset();
     setCodeError(null);
+    setPasswordChangeError(null);
     setStep({ name: "password", notice });
+  }
+
+  function advanceFromChallenge(
+    challenge: string,
+    next: "change-password" | "enroll" | "verify",
+  ) {
+    setCodeError(null);
+    setPasswordChangeError(null);
+    if (next === "change-password") {
+      setStep({ name: "change-password", challenge });
+    } else if (next === "enroll") {
+      setStep({ name: "enroll", challenge });
+      prepareEnrollment(challenge);
+    } else {
+      setStep({ name: "verify", challenge });
+    }
   }
 
   function handlePassword(credentials: LoginCredentials) {
     setStep({ name: "password", notice: null });
     loginMutation.mutate(credentials, {
       onSuccess: ({ challenge, next }) => {
-        setCodeError(null);
-        if (next === "enroll") {
-          setStep({ name: "enroll", challenge });
-          prepareEnrollment(challenge);
-        } else {
-          setStep({ name: "verify", challenge });
-        }
+        advanceFromChallenge(challenge, next);
       },
     });
+  }
+
+  function handleInitialPasswordChange(challenge: string, newPassword: string) {
+    setPasswordChangeError(null);
+    changePasswordMutation.mutate(
+      { challenge, newPassword },
+      {
+        onSuccess: ({ challenge: nextChallenge, next }) => {
+          advanceFromChallenge(nextChallenge, next);
+        },
+        onError: (error) => {
+          if (error instanceof ApiError) {
+            if (
+              error.status === 409 &&
+              hasProblemType(error, "/problems/password-unchanged")
+            ) {
+              setPasswordChangeError(
+                "A nova senha deve ser diferente da senha inicial.",
+              );
+              return;
+            }
+            if (error.status === 400) {
+              setPasswordChangeError(
+                "A nova senha deve ter pelo menos 8 caracteres.",
+              );
+              return;
+            }
+            if (error.status === 401) {
+              backToPassword(TWO_FACTOR_MESSAGES.challengeEnded);
+              return;
+            }
+            if (error.status === 409) {
+              backToPassword(TWO_FACTOR_MESSAGES.wrongStep);
+              return;
+            }
+          }
+          setPasswordChangeError(
+            "Não foi possível salvar a nova senha agora. Tente novamente.",
+          );
+        },
+      },
+    );
   }
 
   /** Asks the key; an ended challenge returns to the password (design decision 6). */
@@ -153,6 +225,21 @@ export function LoginPage() {
   function handleCodesKept(user: AuthenticatedUser) {
     startSession(queryClient, user);
     void navigate(signInDestination(user.papel), { replace: true });
+  }
+
+  if (step.name === "change-password") {
+    return (
+      <AuthScreenLayout>
+        <InitialPasswordStep
+          onSubmit={(newPassword) =>
+            handleInitialPasswordChange(step.challenge, newPassword)
+          }
+          onBack={() => backToPassword(null)}
+          isSubmitting={changePasswordMutation.isPending}
+          errorMessage={passwordChangeError}
+        />
+      </AuthScreenLayout>
+    );
   }
 
   if (step.name === "enroll") {
