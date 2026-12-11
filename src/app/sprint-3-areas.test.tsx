@@ -59,13 +59,6 @@ describe("areas that arrive in Sprint 3", () => {
       sentence:
         "Cadastrar acessos. Nesta sprint, os acessos são criados pela equipe.",
     },
-    {
-      role: "ADMINISTRADOR" as const,
-      path: "/carga",
-      title: "Carga do histórico",
-      sentence:
-        "Os dados do histórico já entram no banco; a tela do relatório vem depois.",
-    },
   ])(
     "$role sees $path arriving in Sprint 3 with its sentence",
     async ({ role, path, title, sentence }) => {

@@ -34,8 +34,6 @@ const SPRINT_3_DESCRIPTIONS: Partial<
 > = {
   usuarios:
     "Cadastrar acessos. Nesta sprint, os acessos são criados pela equipe.",
-  carga:
-    "Os dados do histórico já entram no banco; a tela do relatório vem depois.",
 };
 
 export function getPortalSectionAvailability(

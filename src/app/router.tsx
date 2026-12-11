@@ -20,6 +20,7 @@ import { CustomerSearchPage } from "./routes/customer-search-page";
 import { DraftOrderPage } from "./routes/draft-order-page";
 import { DesignSystemShowcasePage } from "./routes/design-system-showcase-page";
 import { DocumentTriagePage } from "./routes/document-triage-page";
+import { HistoricalLoadPage } from "./routes/historical-load-page";
 import { LoginPage } from "./routes/login-page";
 import { OrderListPage } from "./routes/order-list-page";
 import { NotFoundPage } from "./routes/not-found-page";
@@ -66,6 +67,8 @@ const protectedPortalRoutes: RouteObject[] = PORTAL_SECTION_IDS.map(
               <SupplyContractsPage />
             ) : sectionId === "fila" ? (
               <FinanceQueuePage />
+            ) : sectionId === "carga" ? (
+              <HistoricalLoadPage />
             ) : (
               <PortalSectionPage sectionId={sectionId} user={user} />
             )

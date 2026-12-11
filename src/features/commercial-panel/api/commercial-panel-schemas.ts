@@ -51,6 +51,22 @@ export const overdueListSchema = z.strictObject({
   dataAsOf: z.iso.datetime({ offset: true }).nullable(),
 });
 
+const monthSchema = z.strictObject({
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+  historyCents: centsSchema,
+  erpCents: centsSchema,
+  totalCents: centsSchema,
+  partial: z.boolean(),
+});
+
+/** `GET /api/v1/indicators/monthly` (pta-api `add-monthly-invoicing-and-load-report`). */
+export const monthlyInvoicingSchema = z.strictObject({
+  months: z.array(monthSchema),
+  dataAsOf: z.iso.datetime({ offset: true }).nullable(),
+});
+
 export type PanelWeek = z.infer<typeof panelWeekSchema>;
 export type OverdueList = z.infer<typeof overdueListSchema>;
 export type OverdueCustomer = OverdueList["customers"][number];
+export type MonthlyInvoicing = z.infer<typeof monthlyInvoicingSchema>;
+export type InvoicingMonth = MonthlyInvoicing["months"][number];

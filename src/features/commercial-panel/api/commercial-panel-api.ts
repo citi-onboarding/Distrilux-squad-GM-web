@@ -1,8 +1,10 @@
 import type { ApiClient } from "@/shared/lib/api/create-client";
 
 import {
+  monthlyInvoicingSchema,
   overdueListSchema,
   panelWeekSchema,
+  type MonthlyInvoicing,
   type OverdueList,
   type PanelWeek,
 } from "./commercial-panel-schemas";
@@ -31,6 +33,18 @@ export async function fetchOverdueList(
     method: "GET",
     schema: overdueListSchema,
     params: { vendedor: carteira },
+    signal,
+  });
+}
+
+/** The invoicing per month since January 2025, history and ERP apart. */
+export async function fetchMonthlyInvoicing(
+  client: ApiClient,
+  signal?: AbortSignal,
+): Promise<MonthlyInvoicing> {
+  return client.request("/api/v1/indicators/monthly", {
+    method: "GET",
+    schema: monthlyInvoicingSchema,
     signal,
   });
 }

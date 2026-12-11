@@ -87,6 +87,49 @@ function overdueBody(customers = OVERDUE_CUSTOMERS) {
   };
 }
 
+type Month = {
+  month: string;
+  historyCents: number;
+  erpCents: number;
+  totalCents: number;
+  partial: boolean;
+};
+
+const MONTHS: Month[] = [
+  {
+    month: "2025-03",
+    historyCents: 100_000,
+    erpCents: 0,
+    totalCents: 100_000,
+    partial: false,
+  },
+  {
+    month: "2026-10",
+    historyCents: 30_000,
+    erpCents: 52_000,
+    totalCents: 82_000,
+    partial: false,
+  },
+  {
+    month: "2026-11",
+    historyCents: 0,
+    erpCents: 260_000,
+    totalCents: 260_000,
+    partial: false,
+  },
+  {
+    month: "2026-12",
+    historyCents: 0,
+    erpCents: 50_000,
+    totalCents: 50_000,
+    partial: true,
+  },
+];
+
+function monthlyBody(months = MONTHS) {
+  return { months, dataAsOf: "2026-12-09T13:00:00.000Z" };
+}
+
 type Answer = (url: URL) => Response | Promise<Response>;
 
 function renderPanel({
@@ -94,10 +137,12 @@ function renderPanel({
   path = "/painel",
   week = (() => HttpResponse.json(weekBody())) as Answer,
   overdue = (() => HttpResponse.json(overdueBody())) as Answer,
+  monthly = (() => HttpResponse.json(monthlyBody())) as Answer,
   syncStatus = FRESH_SYNC_STATUS as object,
 } = {}) {
   const weekRequests: URL[] = [];
   const overdueRequests: URL[] = [];
+  const monthlyRequests: URL[] = [];
   server.use(
     http.get(`${API_BASE_URL}/api/v1/auth/me`, () =>
       HttpResponse.json({ user: TEST_USERS[role] }),
@@ -115,6 +160,11 @@ function renderPanel({
       overdueRequests.push(url);
       return overdue(url);
     }),
+    http.get(`${API_BASE_URL}/api/v1/indicators/monthly`, ({ request }) => {
+      const url = new URL(request.url);
+      monthlyRequests.push(url);
+      return monthly(url);
+    }),
   );
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(
@@ -129,7 +179,7 @@ function renderPanel({
       </ApiClientProvider>
     </QueryClientProvider>,
   );
-  return { router, weekRequests, overdueRequests };
+  return { router, weekRequests, overdueRequests, monthlyRequests };
 }
 
 function addressParam(
@@ -555,5 +605,120 @@ describe("commercial panel: time, loading, and failure", () => {
         screen.queryByText("Faturamento da semana"),
       ).not.toBeInTheDocument(),
     );
+  });
+});
+
+describe("commercial panel: monthly evolution", () => {
+  it("opens the monthly tab with the chart, the legend, and the table, and keeps it in the address", async () => {
+    const user = userEvent.setup();
+    const { router } = renderPanel();
+
+    await user.click(
+      await screen.findByRole("tab", { name: "Evolução mensal" }),
+    );
+
+    const table = await screen.findByRole("table", {
+      name: "Faturamento por mês",
+    });
+    expect(addressParam(router, "aba")).toBe("evolucao");
+    expect(
+      screen.getByText(
+        "Faturamento por mês, de janeiro de 2025 até o mês atual.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "Gráfico do faturamento por mês" }),
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list", { name: "Legenda do gráfico" });
+    expect(
+      within(legend)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Histórico das planilhas", "ERP"]);
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((cell) => cell.textContent),
+    ).toEqual(["Mês", "Histórico das planilhas", "ERP", "Total"]);
+    expect(rowsOf(table)).toEqual([
+      ["mar/2025", "R$ 1.000,00", "R$ 0,00", "R$ 1.000,00"],
+      ["out/2026", "R$ 300,00", "R$ 520,00", "R$ 820,00"],
+      ["nov/2026", "R$ 0,00", "R$ 2.600,00", "R$ 2.600,00"],
+      ["dez/2026 (parcial)", "R$ 0,00", "R$ 500,00", "R$ 500,00"],
+    ]);
+    expect(
+      screen.getByText(
+        "Um título que está no histórico e no ERP conta uma vez, pelo ERP.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Atualizado com a sincronização de 09/12/2026 às 10:00"),
+    ).toBeInTheDocument();
+  });
+
+  it("labels the current month's bar as partial", async () => {
+    renderPanel({ path: "/painel?aba=evolucao" });
+
+    const chart = await screen.findByRole("img", {
+      name: "Gráfico do faturamento por mês",
+    });
+    expect(within(chart).getByText("parcial")).toBeInTheDocument();
+    expect(within(chart).getAllByText("parcial")).toHaveLength(1);
+  });
+
+  it("opens from the address and asks only for the monthly invoicing", async () => {
+    const { weekRequests, overdueRequests, monthlyRequests } = renderPanel({
+      role: "FINANCEIRO",
+      path: "/painel?aba=evolucao",
+    });
+
+    expect(
+      await screen.findByRole("table", { name: "Faturamento por mês" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: "Evolução mensal" }),
+    ).toHaveAttribute("aria-selected", "true");
+    expect(monthlyRequests).toHaveLength(1);
+    expect(weekRequests).toHaveLength(0);
+    expect(overdueRequests).toHaveLength(0);
+  });
+
+  it("offers to try again after a failure", async () => {
+    const user = userEvent.setup();
+    let fail = true;
+    renderPanel({
+      path: "/painel?aba=evolucao",
+      monthly: () =>
+        fail
+          ? HttpResponse.json({ title: "Error" }, { status: 500 })
+          : HttpResponse.json(monthlyBody()),
+    });
+
+    expect(
+      await screen.findByText("Não foi possível carregar o painel."),
+    ).toBeInTheDocument();
+    fail = false;
+    await user.click(screen.getByRole("button", { name: "Tentar novamente" }));
+
+    expect(
+      await screen.findByRole("table", { name: "Faturamento por mês" }),
+    ).toBeInTheDocument();
+  });
+
+  it("waits for the API before showing the months", async () => {
+    renderPanel({
+      path: "/painel?aba=evolucao",
+      monthly: () => new Promise<Response>(() => undefined),
+    });
+
+    expect(
+      await screen.findByText("Carregando o painel..."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: "Evolução mensal" }),
+    ).toHaveAttribute("aria-selected", "true");
+    expect(
+      screen.queryByRole("table", { name: "Faturamento por mês" }),
+    ).not.toBeInTheDocument();
   });
 });
