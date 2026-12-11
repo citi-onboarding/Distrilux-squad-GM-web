@@ -909,6 +909,9 @@ describe("commercial panel: monthly evolution", () => {
       await screen.findByText("Carregando o painel..."),
     ).toBeInTheDocument();
     expect(
+      screen.getByRole("tab", { name: "Evolução mensal" }),
+    ).toHaveAttribute("aria-selected", "true");
+    expect(
       screen.queryByRole("table", { name: "Faturamento por mês" }),
     ).not.toBeInTheDocument();
   });
