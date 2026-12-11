@@ -350,6 +350,232 @@
     transform: translateX(-100%);
     animation: ds-shimmer 1.6s ease-in-out infinite;
   }
+
+  /* Visual v2 sign-in: the power grid scene (energize-sign-in-screen). */
+  .ds-grid-pole {
+    stroke: rgba(140, 175, 230, 0.28);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .ds-grid-insulator {
+    fill: #203a62;
+  }
+
+  .ds-grid-cable {
+    fill: none;
+    stroke: rgba(120, 160, 220, 0.22);
+    stroke-width: 1.4;
+  }
+
+  .ds-grid-cable-main {
+    stroke: rgba(140, 175, 230, 0.3);
+    stroke-width: 2.2;
+  }
+
+  .ds-grid-floor {
+    fill: none;
+    stroke: rgba(90, 140, 220, 0.16);
+    stroke-width: 1;
+  }
+
+  .ds-grid-pulse {
+    fill: none;
+    stroke-linecap: round;
+    stroke-width: 2.6;
+    stroke-dasharray: 4 96;
+    stroke-dashoffset: 100;
+    animation: ds-cable-run 7s linear infinite;
+  }
+
+  .ds-grid-pulse-gold {
+    stroke: #fff3c2;
+  }
+
+  .ds-grid-pulse-blue {
+    stroke: #cfe2ff;
+    animation-duration: 9s;
+    animation-delay: -4s;
+  }
+
+  .ds-grid-horizon {
+    position: absolute;
+    inset-inline: 0;
+    top: 58%;
+    height: 42%;
+    background: radial-gradient(
+      60% 70% at 50% 0%,
+      rgba(242, 183, 5, 0.12),
+      transparent 70%
+    );
+  }
+
+  .ds-grid-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 70% 60% at 50% 45%,
+      transparent 40%,
+      rgba(2, 5, 12, 0.75)
+    );
+  }
+
+  /* The card: almost opaque, no blur (it sits over moving cables). Its 1 px
+     edge is the frame behind the panel; a light runs once around it. */
+  .ds-sign-in-card {
+    position: relative;
+    z-index: 1;
+    border-radius: 28px;
+    background: rgba(150, 185, 240, 0.2);
+    box-shadow:
+      0 40px 120px rgba(0, 0, 0, 0.6),
+      0 0 0 1px rgba(242, 183, 5, 0.05);
+  }
+
+  .ds-sign-in-card::after {
+    content: "";
+    position: absolute;
+    inset-inline: 8%;
+    top: 100%;
+    height: 90px;
+    background: radial-gradient(
+      50% 60% at 50% 0%,
+      rgba(242, 183, 5, 0.22),
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+
+  .ds-sign-in-border {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .ds-sign-in-border::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: conic-gradient(
+      transparent 0 70%,
+      rgba(242, 183, 5, 0.9) 78%,
+      transparent 86% 100%
+    );
+    opacity: 0;
+    animation: ds-border-sweep 1.6s ease-out 0.2s 1 both;
+  }
+
+  .ds-sign-in-panel {
+    position: relative;
+    margin: 1px;
+    border-radius: 27px;
+    background: linear-gradient(
+      180deg,
+      rgba(14, 30, 58, 0.97),
+      rgba(6, 14, 30, 0.98)
+    );
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  /* The cable down to the card; its pulse layer moves by transform. */
+  .ds-feed {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 1px);
+    width: 14px;
+    height: 46vh;
+    margin-left: -7px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .ds-feed::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    width: 2px;
+    height: 100%;
+    background: linear-gradient(
+      180deg,
+      rgba(140, 175, 230, 0),
+      rgba(140, 175, 230, 0.35)
+    );
+  }
+
+  .ds-feed-run {
+    position: absolute;
+    inset: 0;
+    transform: translateY(-100%);
+    animation: ds-feed-run 7s cubic-bezier(0.5, 0, 0.9, 0.6) 0.3s infinite;
+  }
+
+  .ds-feed-run::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 4px;
+    width: 6px;
+    height: 60px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, transparent, #fff3c2 70%, #f2b705);
+    box-shadow: 0 0 10px #f2b705;
+  }
+
+  /* The mark lights up when the pulse arrives (≈1.35 s), once. */
+  .ds-mark-seal {
+    background: radial-gradient(
+      circle at 50% 40%,
+      rgba(242, 183, 5, 0.1),
+      rgba(8, 20, 40, 0.9) 70%
+    );
+    border: 1px solid rgba(242, 183, 5, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .ds-mark-halo {
+    position: absolute;
+    inset: -26px;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle,
+      rgba(242, 183, 5, 0.45),
+      rgba(242, 183, 5, 0) 65%
+    );
+    opacity: 0;
+    animation:
+      ds-halo-power 2.1s ease-out 1.3s forwards,
+      ds-halo-breathe 7s ease-in-out 3.4s infinite;
+  }
+
+  .ds-mark-dim {
+    color: #3a4a66;
+    opacity: 0.6;
+  }
+
+  .ds-mark-lit {
+    opacity: 0;
+    filter: drop-shadow(0 0 10px rgba(242, 183, 5, 0.8));
+    animation: ds-mark-power 2.1s linear 1.3s forwards;
+  }
+
+  .ds-mark-sparks {
+    opacity: 0;
+    transform-origin: left center;
+    animation: ds-sparks-burst 2.1s ease-out 1.3s forwards;
+  }
+
+  /* Visual v2 rule: an element marked paused by usePauseWhenHidden stops
+     every animation inside it. */
+  [data-motion="paused"] *,
+  [data-motion="paused"] *::before,
+  [data-motion="paused"] *::after {
+    animation-play-state: paused !important;
+  }
 }
 
 @keyframes ds-shimmer {
@@ -405,12 +631,156 @@
   }
 }
 
+@keyframes ds-cable-run {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ds-feed-run {
+  0% {
+    transform: translateY(-100%);
+    opacity: 1;
+  }
+  15% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  16%,
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+
+@keyframes ds-border-sweep {
+  0% {
+    opacity: 0;
+    transform: rotate(0deg);
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ds-mark-power {
+  0% {
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  10% {
+    opacity: 0.15;
+  }
+  16%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes ds-sparks-burst {
+  0%,
+  4% {
+    opacity: 0;
+    transform: translateX(3px) scale(0.6);
+  }
+  8% {
+    opacity: 1;
+    transform: none;
+  }
+  12% {
+    opacity: 0.25;
+  }
+  18% {
+    opacity: 1;
+    transform: translateX(-1px) scale(1.08);
+  }
+  40% {
+    opacity: 0.75;
+  }
+  48% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(2px) scale(0.8);
+  }
+}
+
+@keyframes ds-halo-power {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  16% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+}
+
+@keyframes ds-halo-breathe {
+  0%,
+  10% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  16% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  35%,
+  100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ds-fade,
   .ds-spin,
   .ds-live::after,
-  .ds-skeleton::after {
+  .ds-skeleton::after,
+  .ds-sign-in-border::before {
     animation: none;
+  }
+
+  /* The sign-in scene stands still and the mark shows already lit. */
+  .ds-grid-pulse,
+  .ds-feed-run {
+    display: none;
+  }
+
+  .ds-mark-lit {
+    animation: none;
+    opacity: 1;
+  }
+
+  .ds-mark-halo {
+    animation: none;
+    opacity: 0.8;
+  }
+
+  .ds-mark-sparks {
+    animation: none;
+    opacity: 0;
   }
 
   .ds-card-interactive:hover,

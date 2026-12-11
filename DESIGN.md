@@ -24,7 +24,7 @@ Dark navy theme (`color-scheme: dark`). Tokens extend Tailwind's standard theme 
 | Token              | Hex       | Use                                                                   |
 | ------------------ | --------- | --------------------------------------------------------------------- |
 | `background`       | `#081428` | Primary page canvas base (with ambient radial glow and dot grid)      |
-| `background-deep`  | `#050C18` | Sidebar footer/base, login hero backdrop, dark action button          |
+| `background-deep`  | `#050C18` | Sidebar footer/base, sign-in scene backdrop, dark action button       |
 | `surface`          | `#0B1C35` | Card surface base (topped with subtle blue highlight gradient on web) |
 | `surface-input`    | `#0A1A31` | Text inputs, selects, and textareas                                   |
 | `surface-elevated` | `#0E213D` | Menus, dropdowns, segmented controls, toasts, upload dropzones        |
@@ -126,7 +126,6 @@ Every pair below is verified automatically by [`pta-web/src/shared/styles/design
 
 | Role                      | Size / line height   | Weight  | Family    | Web classes                                                                    |
 | ------------------------- | -------------------- | ------- | --------- | ------------------------------------------------------------------------------ |
-| Hero headline             | 56 / 56 px           | 700     | `Saira`   | `font-display text-[56px] leading-none font-bold`                              |
 | Page title (`h1`)         | 36 / 38 px (28px sm) | 700     | `Saira`   | `font-display text-[28px] sm:text-4xl leading-tight font-bold text-ink-strong` |
 | KPI value                 | 36–40 / 40 px        | 700     | `Saira`   | `font-display text-4xl font-bold tabular-nums`                                 |
 | Modal / card title (`h2`) | 20–22 / 28 px        | 700     | `Manrope` | `text-xl font-bold text-ink-strong`                                            |
@@ -178,7 +177,7 @@ Base unit: 4 px (Tailwind spacing scale). Prototype layout and rhythm values are
 - **Ambient canvas (`.ds-canvas`):** Deep navy `#081428` layered with subtle top-right electric gold radial glow (`rgba(242,183,5,.10)`), bottom-left electric blue glow (`rgba(61,123,224,.12)`), and a 28 px subtle dot pattern (`rgba(140,175,225,.10)`).
 - **Card surface (`.ds-card`):** `linear-gradient(180deg, rgba(28,78,156,.20), rgba(28,78,156,.05)), #0B1C35`, 1 px `border`, `radius-xl`, top inner edge highlight `inset 0 1px 0 rgba(255,255,255,.04)`, and elevation shadow `0 12px 32px rgba(0,0,0,.25)`.
 - **Featured KPI (`.ds-kpi-featured`):** Radial gold glow at top-right, deep navy gradient `#12305A → #0A1A33`, gold accent border, and luminous gold value.
-- **Glass surface (`.ds-glass`):** Frosted translucent gradient card with `backdrop-filter: blur(10px)` for authentication and spotlight overlays.
+- **Glass surface (`.ds-glass`):** Frosted translucent gradient card with `backdrop-filter: blur(10px)` for spotlight overlays (`Card variant="glass"`). The sign-in card no longer uses it: it sits over moving cables, so it is almost opaque (`.ds-sign-in-panel`).
 - **Sticky topbar (`.ds-topbar`):** Translucent navy `rgba(8,20,40,.72)` with `backdrop-filter: blur(12px)` and `border-subtle` bottom hairline.
 - **Modal overlay (`.ds-overlay`):** Deep navy veil `rgba(3,8,18,.66)` with `backdrop-filter: blur(6px)`.
 
@@ -195,11 +194,24 @@ Every animation must stay smooth on a slow phone (DevTools CPU 6× slower at 390
 2. An idle screen does no layout work.
 3. At most 4 infinite animations run on a screen. Static glows (`box-shadow`, `drop-shadow`) are free; blinking is reserved for something happening.
 4. At most 2 visible surfaces use `backdrop-filter`, never list items and never over an animated area, with an opaque fallback under `@supports not (backdrop-filter: blur(1px))`.
-5. Decorative infinite animations (cables, pulses, sparks) pause when off screen (`IntersectionObserver`) or when the tab is hidden. The shared status indicators (spinner, skeleton sheen, live sync dot) are exempt: they are small, move only by `transform` and `opacity` on the compositor, and the spinner and the skeleton last only while something loads.
+5. Decorative infinite animations (cables, pulses, sparks) pause when off screen (`IntersectionObserver`) or when the tab is hidden: wrap the scene with `usePauseWhenHidden(ref)` (`src/shared/lib/motion`), which sets `data-motion="paused"` on it, and a global rule pauses every animation inside. The shared status indicators (spinner, skeleton sheen, live sync dot) are exempt: they are small, move only by `transform` and `opacity` on the compositor, and the spinner and the skeleton last only while something loads.
 6. Pointer-following effects run only under `(hover: hover) and (pointer: fine)`, update at most once per frame with `requestAnimationFrame`, and move by `transform`.
 7. Counters use `requestAnimationFrame`, last at most 800 ms, use `tabular-nums`, and expose only the final value to assistive technologies.
 8. `will-change` is set only while an animation runs.
 9. Animation never delays using the screen: controls work while it runs.
+
+**Sign-in scene** (`AuthScreenLayout`, change `energize-sign-in-screen`): the power grid at night (`PowerGridScene`), with one card in the center and a cable down to it.
+
+- **Motion:**
+  - A pulse runs down the cable to the card (`translateY`).
+  - The mark lights up when the pulse arrives, about 1.3 s in: a lamp flicker by opacity between a dim and a lit layer, a spark burst, and a halo.
+  - The halo then breathes every 7 s.
+  - A gold light runs once around the card's border.
+  - Two cable pulses (`stroke-dashoffset`) keep the grid alive.
+- **Budget:** 4 infinite animations in all.
+- **Card:** almost opaque, with no blur, because it sits over moving cables.
+- **Reduced motion:** the mark shows already lit, and nothing moves.
+- **Form:** it works from the first frame.
 
 **Checks:** `src/shared/styles/design-tokens.test.ts` rejects any other property in a `@keyframes` block and any blurred surface without its `@supports not` fallback, and `e2e/visual-identity.spec.ts` measures, per screen, idle layout (CDP `LayoutCount`), running infinite animations, blurred surfaces, and reduced motion. Each change that adds a screen or an animation adds that screen to the e2e spec and records the manual 6× CPU check in its change summary.
 
@@ -208,6 +220,7 @@ Every animation must stay smooth on a slow phone (DevTools CPU 6× slower at 390
 All primitives below are implemented in [`pta-web/src/shared/ui`](src/shared/ui) and tested with Vitest + Testing Library.
 
 - **BrandMark (`brand-mark.tsx`):** The official plug-and-bolt mark (visual v2.2: the D is a plug with two pins, the L is a bolt) in `brand` gold with a static gold glow, decorative (`aria-hidden`), paired with the "DistriLux" wordmark in `Saira` and an optional subtitle. The browser tab icon is the seal `public/favicon.svg` (the mark on a rounded navy square with a gold border).
+- **PowerGridScene (`power-grid-scene.tsx`):** Decorative SVG of the power grid at night (poles with insulators, three sagging cables, a perspective floor), a horizon glow, and a vignette, with two cable pulses. Used by the sign-in screens.
 - **AppShell (`app-shell.tsx`):** Responsive portal layout combining the deep-navy gradient sidebar (brand mark, navigation links with a glowing gold left bar on the current item (`.ds-nav-active::before`, static) and badge counters, user identity footer with logout button), frosted sticky topbar (date + `SyncStatus`), optional offline ERP warning banner, and `max-w-[1360px]` `<main>` container.
 - **PageHeader (`page-header.tsx`):** Optional gold back action, `Saira` `<h1>` page title, inline status badge/subtitle metadata, and right-aligned action cluster.
 - **Button (`button.tsx`):** Variants `primary` (`brand` gold fill + `ink-inverse` bold text + hover glow), `secondary` (`surface-muted` fill + `border-strong` outline + `ink`), `ghost` (transparent + `brand` gold text), `dark` (`background-deep` fill + `border-strong` + `ink-strong`), and `danger` (`danger-dot` fill + `ink-inverse` bold text). Sizes `sm` (`32px`), `md` (`40px`), `lg` (`46px`). Supports `loading` with inline `Spinner` and accessible `aria-busy`.

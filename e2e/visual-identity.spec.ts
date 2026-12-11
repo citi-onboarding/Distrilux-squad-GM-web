@@ -54,13 +54,11 @@ const SCREENS = [
     name: "sign-in",
     path: "/entrar",
     signedIn: false,
-    brandSubtitle: "Distribuidora de materiais elétricos",
   },
   {
     name: "Clientes",
     path: "/clientes",
     signedIn: true,
-    brandSubtitle: "Portal de Pedidos",
   },
 ] as const;
 
@@ -218,19 +216,20 @@ for (const screen of SCREENS) {
 
     await openScreen(page, screen);
 
-    // Signed in, the brand sits in the menu (wide screen); on sign-in, in the
-    // header of the page. The innermost block holding both the subtitle and
-    // the mark is the brand itself, so the name must sit right beside them.
-    const area = screen.signedIn ? page.getByRole("complementary") : page;
+    // Signed in, the brand sits in the menu (wide screen), beside its
+    // subtitle; on sign-in, at the top of the card (energize-sign-in-screen).
     const mark = page.locator(
       "svg[aria-hidden='true'][viewBox='0.5 -2 64 64']",
     );
-    const brand = area
-      .locator("div")
-      .filter({ has: page.getByText(screen.brandSubtitle, { exact: true }) })
-      .filter({ has: mark })
-      .last();
-    await expect(brand.locator(mark)).toBeVisible();
+    const brand = screen.signedIn
+      ? page
+          .getByRole("complementary")
+          .locator("div")
+          .filter({ has: page.getByText("Portal de Pedidos", { exact: true }) })
+          .filter({ has: mark })
+          .last()
+      : page.locator("[data-sign-in-card]");
+    await expect(brand.locator(mark).first()).toBeVisible();
     await expect(brand.getByText("DistriLux", { exact: true })).toBeVisible();
 
     await expect(page.locator("link[rel='icon']")).toHaveAttribute(
@@ -268,3 +267,119 @@ for (const screen of SCREENS) {
     });
   }
 }
+
+// Visual v2 sign-in (energize-sign-in-screen): the mark lights up when the
+// pulse arrives, never delays the form, and the scene pauses when hidden.
+/** Plays every animation 10× slower, so a slow machine cannot outrun the power-on. */
+async function slowAnimations(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Animation.enable");
+  await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.1 });
+}
+
+async function litOpacity(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const lit = document.querySelector("[data-mark-layer='lit']");
+    return lit ? Number(getComputedStyle(lit).opacity) : -1;
+  });
+}
+
+test.describe("energized sign-in with motion allowed", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  test("the mark starts dim and is fully lit within 4 seconds", async ({
+    page,
+  }) => {
+    await mockApi(page, false);
+    await page.goto("/entrar");
+    await expect(page.locator("[data-mark-layer='lit']")).toBeAttached();
+
+    expect(await litOpacity(page)).toBeLessThan(0.5);
+    await expect.poll(() => litOpacity(page), { timeout: 4000 }).toBe(1);
+  });
+
+  test("the form takes focus and typing while the mark is still dim", async ({
+    page,
+  }) => {
+    await mockApi(page, false);
+    await slowAnimations(page);
+    await page.goto("/entrar");
+
+    const email = page.getByRole("textbox", { name: /e-mail/i });
+    await email.click();
+    await page.keyboard.type("ana@distrilux.dev");
+
+    await expect(email).toBeFocused();
+    await expect(email).toHaveValue("ana@distrilux.dev");
+    expect(await litOpacity(page)).toBeLessThan(1);
+  });
+
+  test("no animation of the scene keeps running while the tab is hidden", async ({
+    page,
+  }) => {
+    await mockApi(page, false);
+    await page.goto("/entrar");
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Entrar" }),
+    ).toBeVisible();
+    expect(await runningInfiniteAnimations(page)).toBeGreaterThan(0);
+
+    const setHidden = (hidden: boolean) =>
+      page.evaluate((value) => {
+        Object.defineProperty(document, "hidden", {
+          configurable: true,
+          get: () => value,
+        });
+        document.dispatchEvent(new Event("visibilitychange"));
+      }, hidden);
+
+    await setHidden(true);
+    await expect.poll(() => runningAnimations(page)).toBe(0);
+    await setHidden(false);
+    await expect.poll(() => runningInfiniteAnimations(page)).toBeGreaterThan(0);
+  });
+});
+
+test.describe("energized sign-in across steps", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  test("the mark stays lit when the password step leads to the code step", async ({
+    page,
+  }) => {
+    await mockApi(page, false);
+    await page.route("**/api/v1/auth/login", (route) =>
+      route.fulfill({
+        status: 200,
+        json: {
+          challenge: "e2e-challenge",
+          expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
+          next: "verify",
+        },
+      }),
+    );
+    await page.goto("/entrar");
+    await expect.poll(() => litOpacity(page), { timeout: 4000 }).toBe(1);
+
+    await page
+      .getByRole("textbox", { name: /e-mail/i })
+      .fill("ana@distrilux.dev");
+    await page.getByLabel(/^senha/i).fill("senha-de-teste");
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Digite o código" }),
+    ).toBeVisible();
+
+    // The scene and the card stay: the mark does not go dark again.
+    expect(await litOpacity(page)).toBe(1);
+  });
+});
+
+test("with reduced motion, the sign-in mark is lit from the start", async ({
+  page,
+}) => {
+  await mockApi(page, false);
+  await page.goto("/entrar");
+  await expect(page.locator("[data-mark-layer='lit']")).toBeAttached();
+
+  expect(await litOpacity(page)).toBe(1);
+});

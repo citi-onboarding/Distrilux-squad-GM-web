@@ -8,15 +8,10 @@ export type BrandMarkProps = {
  * the L is a bolt. The view box keeps the prototype's offset for optical
  * centering. Decorative: the name next to it is what assistive tech reads.
  */
-function BrandMarkGlyph({ size }: { size: number }) {
+/** The mark's drawing, in `currentColor`, for a `0.5 -2 64 64` view box. */
+export function BrandMarkPaths() {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0.5 -2 64 64"
-      aria-hidden="true"
-      className="text-brand flex-none drop-shadow-[0_0_10px_rgba(242,183,5,0.35)]"
-    >
+    <>
       <rect x="2" y="20" width="14" height="6" rx="3" fill="currentColor" />
       <rect x="2" y="38" width="14" height="6" rx="3" fill="currentColor" />
       <path d="M14 10h8a22 22 0 0 1 0 44h-8z" fill="currentColor" />
@@ -35,6 +30,20 @@ function BrandMarkGlyph({ size }: { size: number }) {
         strokeLinejoin="round"
         strokeLinecap="round"
       />
+    </>
+  );
+}
+
+function BrandMarkGlyph({ size }: { size: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0.5 -2 64 64"
+      aria-hidden="true"
+      className="text-brand flex-none drop-shadow-[0_0_10px_rgba(242,183,5,0.35)]"
+    >
+      <BrandMarkPaths />
     </svg>
   );
 }
