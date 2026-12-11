@@ -1,6 +1,7 @@
 import { focusManager, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
-import { http, HttpResponse } from "msw";
+import userEvent from "@testing-library/user-event";
+import { delay, http, HttpResponse } from "msw";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -29,6 +30,22 @@ const ADMIN: AuthenticatedUser = {
   nome: "Lucas Moura",
   email: "lucas.moura@distrilux.dev",
   papel: "ADMINISTRADOR",
+  vendedorErp: null,
+};
+
+const MANAGER: AuthenticatedUser = {
+  id: "00000000-0000-4000-8000-000000000020",
+  nome: "Fernanda Cavalcanti",
+  email: "fernanda.cavalcanti@distrilux.dev",
+  papel: "GERENTE",
+  vendedorErp: null,
+};
+
+const FINANCE: AuthenticatedUser = {
+  id: "00000000-0000-4000-8000-000000000021",
+  nome: "Sérgio Barros",
+  email: "sergio.barros@distrilux.dev",
+  papel: "FINANCEIRO",
   vendedorErp: null,
 };
 
@@ -332,6 +349,321 @@ describe("ERP sync status in the portal", () => {
         (await screen.findAllByText("ERP fora do ar · dados das 09:00")).length,
       ).toBeGreaterThan(0);
       expect(calls.status).toBe(afterOpening + 1);
+    });
+  });
+
+  describe("manual incremental synchronization trigger", () => {
+    it("allows a commercial manager to open /sync and view today's runs", async () => {
+      setup({ user: MANAGER });
+      renderAt("/sync");
+
+      const list = await screen.findByRole("list", {
+        name: "Sincronizações de hoje",
+      });
+      expect(within(list).getAllByRole("listitem")).toHaveLength(2);
+      expect(
+        screen.getByRole("button", { name: "Sincronizar agora" }),
+      ).toBeEnabled();
+    });
+
+    it("denies /sync to finance without requesting the runs", async () => {
+      const calls = setup({ user: FINANCE });
+      renderAt("/sync");
+
+      expect(
+        await screen.findByRole("heading", {
+          level: 1,
+          name: "Você não tem acesso a esta página",
+        }),
+      ).toBeInTheDocument();
+      expect(calls.runs).toBe(0);
+    });
+
+    it("disables the button while running and shows the updated time, status, and new run on success", async () => {
+      const user = userEvent.setup();
+      let resolvePost: ((response: Response) => void) | undefined;
+      const newRun = {
+        id: "run-3",
+        startedAt: "2026-11-30T15:11:55.000Z",
+        finishedAt: "2026-11-30T15:12:00.000Z",
+        result: "success",
+        resources: [
+          runResource("customers"),
+          runResource("products"),
+          runResource("receivables"),
+        ],
+      };
+      let currentRuns = RUNS;
+      setup({
+        user: ADMIN,
+        status: statusBody({ oldest: "2026-11-30T14:50:00.000Z" }),
+      });
+      server.use(
+        http.get(`${API_BASE_URL}/api/v1/erp-sync/runs`, () =>
+          HttpResponse.json({ runs: currentRuns }),
+        ),
+        http.post(`${API_BASE_URL}/api/v1/erp-sync/runs`, () => {
+          return new Promise<Response>((resolve) => {
+            resolvePost = resolve;
+          });
+        }),
+      );
+      renderAt("/sync");
+
+      const button = await screen.findByRole("button", {
+        name: "Sincronizar agora",
+      });
+      await user.click(button);
+
+      expect(
+        await screen.findByRole("button", { name: "Sincronizando..." }),
+      ).toBeDisabled();
+
+      currentRuns = [newRun, ...RUNS];
+      resolvePost?.(
+        HttpResponse.json({
+          run: newRun,
+          status: statusBody({
+            times: {
+              customers: "2026-11-30T15:12:00.000Z",
+              products: "2026-11-30T15:12:00.000Z",
+              receivables: "2026-11-30T15:12:00.000Z",
+            },
+            oldest: "2026-11-30T15:12:00.000Z",
+          }),
+        }),
+      );
+
+      expect(
+        await screen.findByText(
+          "Sincronização concluída. Dados atualizados às 12:12.",
+        ),
+      ).toBeInTheDocument();
+      expect(
+        (await screen.findAllByText("Sincronizado com o ERP às 12:12")).length,
+      ).toBeGreaterThan(0);
+      const list = screen.getByRole("list", { name: "Sincronizações de hoje" });
+      expect(within(list).getAllByRole("listitem")).toHaveLength(3);
+    });
+
+    it("warns with the failed resource name on partial manual synchronization", async () => {
+      const user = userEvent.setup();
+      const partialRun = {
+        id: "run-partial",
+        startedAt: "2026-11-30T15:11:55.000Z",
+        finishedAt: "2026-11-30T15:12:00.000Z",
+        result: "partial",
+        resources: [
+          runResource("customers"),
+          runResource("products"),
+          runResource("receivables", "unavailable"),
+        ],
+      };
+      setup({
+        user: MANAGER,
+        status: statusBody({ oldest: "2026-11-30T14:50:00.000Z" }),
+      });
+      server.use(
+        http.post(`${API_BASE_URL}/api/v1/erp-sync/runs`, () =>
+          HttpResponse.json({
+            run: partialRun,
+            status: statusBody({ oldest: "2026-11-30T14:50:00.000Z" }),
+          }),
+        ),
+      );
+      renderAt("/sync");
+
+      await user.click(
+        await screen.findByRole("button", { name: "Sincronizar agora" }),
+      );
+
+      expect(
+        await screen.findByText(/parcialmente.*títulos/i),
+      ).toBeInTheDocument();
+    });
+
+    it("explains when to try again on 429 manual cooldown and keeps the previous time", async () => {
+      const user = userEvent.setup();
+      setup({
+        user: ADMIN,
+        status: statusBody({ oldest: "2026-11-30T14:50:00.000Z" }),
+      });
+      server.use(
+        http.post(`${API_BASE_URL}/api/v1/erp-sync/runs`, () =>
+          HttpResponse.json(
+            {
+              type: "https://distrilux.dev/problems/erp-sync-cooldown",
+              title: "Too Many Requests",
+              status: 429,
+              detail:
+                "Uma sincronização manual foi iniciada há menos de 5 minutos. Tente novamente às 11:55.",
+              retryAfterAt: "2026-11-30T14:55:00.000Z",
+            },
+            {
+              status: 429,
+              headers: { "Content-Type": "application/problem+json" },
+            },
+          ),
+        ),
+      );
+      renderAt("/sync");
+      await screen.findAllByText("Sincronizado com o ERP às 11:50");
+
+      await user.click(
+        screen.getByRole("button", { name: "Sincronizar agora" }),
+      );
+
+      expect(
+        await screen.findByText(
+          "Uma sincronização manual foi iniciada há menos de 5 minutos. Tente novamente às 11:55.",
+        ),
+      ).toBeInTheDocument();
+      expect(
+        screen.getAllByText("Sincronizado com o ERP às 11:50").length,
+      ).toBeGreaterThan(0);
+    });
+
+    it("informs the user on 409 conflict without losing the previous time", async () => {
+      const user = userEvent.setup();
+      setup({
+        user: ADMIN,
+        status: statusBody({ oldest: "2026-11-30T14:50:00.000Z" }),
+      });
+      server.use(
+        http.post(`${API_BASE_URL}/api/v1/erp-sync/runs`, () =>
+          HttpResponse.json(
+            {
+              status: 409,
+              title: "Conflict",
+              detail: "Já existe uma sincronização com o ERP em andamento.",
+            },
+            { status: 409 },
+          ),
+        ),
+      );
+      renderAt("/sync");
+      await screen.findAllByText("Sincronizado com o ERP às 11:50");
+
+      await user.click(
+        screen.getByRole("button", { name: "Sincronizar agora" }),
+      );
+
+      expect(
+        await screen.findByText(
+          "Já existe uma sincronização com o ERP em andamento. Aguarde a conclusão.",
+        ),
+      ).toBeInTheDocument();
+      expect(
+        screen.getAllByText("Sincronizado com o ERP às 11:50").length,
+      ).toBeGreaterThan(0);
+    });
+
+    it("alerts on ERP 429 usage limit, keeps the previous time, and refreshes today's runs", async () => {
+      const user = userEvent.setup();
+      const calls = setup({
+        user: ADMIN,
+        status: statusBody({ oldest: "2026-11-30T14:50:00.000Z" }),
+      });
+      server.use(
+        http.post(`${API_BASE_URL}/api/v1/erp-sync/runs`, () =>
+          HttpResponse.json(
+            {
+              type: "https://distrilux.dev/problems/erp-rate-limited",
+              status: 429,
+              title: "Too Many Requests",
+              detail: "Limite do ERP atingido.",
+            },
+            { status: 429 },
+          ),
+        ),
+      );
+      renderAt("/sync");
+      await screen.findByRole("list", { name: "Sincronizações de hoje" });
+      const initialRunCalls = calls.runs;
+
+      await user.click(
+        screen.getByRole("button", { name: "Sincronizar agora" }),
+      );
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Não foi possível atualizar agora porque o ERP atingiu o limite de uso. Mantendo dados das 11:50.",
+      );
+      expect(
+        screen.getAllByText("Sincronizado com o ERP às 11:50").length,
+      ).toBeGreaterThan(0);
+      await waitFor(() => {
+        expect(calls.runs).toBeGreaterThan(initialRunCalls);
+      });
+    });
+
+    it("alerts on 503 ERP outage, keeps the previous time, and refreshes today's runs", async () => {
+      const user = userEvent.setup();
+      const calls = setup({
+        user: ADMIN,
+        status: statusBody({ oldest: "2026-11-30T14:50:00.000Z" }),
+      });
+      server.use(
+        http.post(`${API_BASE_URL}/api/v1/erp-sync/runs`, () =>
+          HttpResponse.json(
+            {
+              type: "https://distrilux.dev/problems/erp-unavailable",
+              status: 503,
+              title: "Service Unavailable",
+              detail: "ERP fora do ar.",
+            },
+            { status: 503 },
+          ),
+        ),
+      );
+      renderAt("/sync");
+      await screen.findByRole("list", { name: "Sincronizações de hoje" });
+      const initialRunCalls = calls.runs;
+
+      await user.click(
+        screen.getByRole("button", { name: "Sincronizar agora" }),
+      );
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Não foi possível atualizar agora. Mantendo dados das 11:50.",
+      );
+      expect(
+        screen.getAllByText("Sincronizado com o ERP às 11:50").length,
+      ).toBeGreaterThan(0);
+      await waitFor(() => {
+        expect(calls.runs).toBeGreaterThan(initialRunCalls);
+      });
+    });
+
+    it("alerts on network outage, keeps the previous time, and refreshes today's runs", async () => {
+      const user = userEvent.setup();
+      const calls = setup({
+        user: ADMIN,
+        status: statusBody({ oldest: "2026-11-30T14:50:00.000Z" }),
+      });
+      server.use(
+        http.post(`${API_BASE_URL}/api/v1/erp-sync/runs`, async () => {
+          await delay(10);
+          return HttpResponse.error();
+        }),
+      );
+      renderAt("/sync");
+      await screen.findByRole("list", { name: "Sincronizações de hoje" });
+      await screen.findAllByText("Sincronizado com o ERP às 11:50");
+      const initialRunCalls = calls.runs;
+
+      await user.click(
+        screen.getByRole("button", { name: "Sincronizar agora" }),
+      );
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Não foi possível atualizar agora. Mantendo dados das 11:50.",
+      );
+      expect(
+        screen.getAllByText("Sincronizado com o ERP às 11:50").length,
+      ).toBeGreaterThan(0);
+      await waitFor(() => {
+        expect(calls.runs).toBeGreaterThan(initialRunCalls);
+      });
     });
   });
 });

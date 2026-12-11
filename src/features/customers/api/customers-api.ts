@@ -40,3 +40,17 @@ export async function fetchCustomerProfile(
     signal,
   });
 }
+
+/** Fetches the latest customer and receivable values on demand from the ERP. */
+export async function refreshCustomerProfile(
+  client: ApiClient,
+  code: string,
+): Promise<CustomerProfile> {
+  return client.request(
+    `/api/v1/customers/${encodeURIComponent(code)}/refresh`,
+    {
+      method: "POST",
+      schema: customerProfileSchema,
+    },
+  );
+}
