@@ -1,6 +1,6 @@
 # DistriLux Design System
 
-The visual and interaction standard of the DistriLux portal (`pta-web`) and app (`pta-mobile`), derived from the DistriLux navigable web portal reference (`Portal web · navegável`). This file is the specification; the decision behind it is [ADR 0001](docs/adr/0001-design-system.md).
+The visual and interaction standard of the DistriLux portal (`pta-web`) and app (`pta-mobile`), derived from the DistriLux navigable web portal reference (`Portal web · navegável`). This file is the specification; the decisions behind it are [ADR 0001](docs/adr/0001-design-system.md) and, for the visual v2 typefaces, brand mark, and motion performance budget, [ADR 0002](docs/adr/0002-visual-identity-v2.md).
 
 - **Web:** tokens and theme utilities in [`pta-web/src/shared/styles/globals.css`](src/shared/styles/globals.css), primitives in [`pta-web/src/shared/ui`](src/shared/ui).
 - **App:** tokens in [`pta-mobile/src/styles/tokens.json`](https://github.com/citi-onboarding/Distrilux-squad-GM-mobile/blob/develop/src/styles/tokens.json), shared primitives in [`pta-mobile/src/shared/components`](https://github.com/citi-onboarding/Distrilux-squad-GM-mobile/tree/develop/src/shared/components); see [Use in the app](#use-in-the-app).
@@ -120,24 +120,24 @@ Every pair below is verified automatically by [`pta-web/src/shared/styles/design
 
 **Typefaces:**
 
-- **UI sans (`--font-sans`):** `Barlow` (400 regular, 500 medium, 600 semibold, 700 bold), self-hosted via `@fontsource/barlow` on web and `@expo-google-fonts/barlow` on mobile, falling back to `ui-sans-serif, system-ui, sans-serif`.
-- **Display & numeric (`--font-display`):** `Barlow Semi Condensed` (500 medium, 600 semibold, 700 bold), self-hosted via `@fontsource/barlow-semi-condensed` on web, falling back to `Barlow`, used for hero titles, page `h1` headings, KPI figures, and tabular currency/metrics (`.num`).
+- **UI sans (`--font-sans`):** `Manrope Variable` (weights 200–800), self-hosted via `@fontsource-variable/manrope` on web, falling back to `ui-sans-serif, system-ui, sans-serif`. The app still uses `Barlow` (`@expo-google-fonts/barlow`) until its own visual v2 change.
+- **Display & numeric (`--font-display`):** `Saira Variable` (weights 100–900, width axis 50–125%), self-hosted via `@fontsource-variable/saira/wdth.css` on web and set at 92% width (`--font-display--font-variation-settings: "wdth" 92`, as in the prototype), falling back to `Manrope Variable`, used for hero titles, page `h1` headings, KPI figures, and tabular currency/metrics (`.num`).
 - **Monospace (`--font-mono`):** `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`, used for codes (`C0031`, `P00014`, `#1042`), CNPJs, ERP numbers, and document filenames.
 
-| Role                      | Size / line height   | Weight  | Family                  | Web classes                                                                    |
-| ------------------------- | -------------------- | ------- | ----------------------- | ------------------------------------------------------------------------------ |
-| Hero headline             | 56 / 56 px           | 700     | `Barlow Semi Condensed` | `font-display text-[56px] leading-none font-bold`                              |
-| Page title (`h1`)         | 36 / 38 px (28px sm) | 700     | `Barlow Semi Condensed` | `font-display text-[28px] sm:text-4xl leading-tight font-bold text-ink-strong` |
-| KPI value                 | 36–40 / 40 px        | 700     | `Barlow Semi Condensed` | `font-display text-4xl font-bold tabular-nums`                                 |
-| Modal / card title (`h2`) | 20–22 / 28 px        | 700     | `Barlow`                | `text-xl font-bold text-ink-strong`                                            |
-| Section kicker            | 12 / 16 px           | 700     | `Barlow`                | `text-xs font-bold uppercase tracking-[0.07em] text-ink-subtle`                |
-| Body and table cells      | 14 / 20 px           | 400     | `Barlow`                | `text-sm text-ink`                                                             |
-| Numeric / currency value  | 14–18 / 22 px        | 600–700 | `Barlow Semi Condensed` | `font-display font-semibold tabular-nums`                                      |
-| Field label               | 12.5–13 / 18 px      | 600     | `Barlow`                | `text-[13px] font-semibold text-ink-muted`                                     |
-| Table column header       | 11.5–12 / 16 px      | 700     | `Barlow`                | `text-xs font-bold uppercase tracking-[0.06em] text-ink-subtle`                |
-| Badge / chip              | 12.5 / 16 px         | 600     | `Barlow`                | `text-xs font-semibold`                                                        |
-| Secondary / helper text   | 13 / 18 px           | 400     | `Barlow`                | `text-[13px] text-ink-muted`                                                   |
-| Monospace identifier      | 12.5 / 18 px         | 400–600 | Monospace               | `font-mono text-[12.5px]`                                                      |
+| Role                      | Size / line height   | Weight  | Family    | Web classes                                                                    |
+| ------------------------- | -------------------- | ------- | --------- | ------------------------------------------------------------------------------ |
+| Hero headline             | 56 / 56 px           | 700     | `Saira`   | `font-display text-[56px] leading-none font-bold`                              |
+| Page title (`h1`)         | 36 / 38 px (28px sm) | 700     | `Saira`   | `font-display text-[28px] sm:text-4xl leading-tight font-bold text-ink-strong` |
+| KPI value                 | 36–40 / 40 px        | 700     | `Saira`   | `font-display text-4xl font-bold tabular-nums`                                 |
+| Modal / card title (`h2`) | 20–22 / 28 px        | 700     | `Manrope` | `text-xl font-bold text-ink-strong`                                            |
+| Section kicker            | 12 / 16 px           | 700     | `Manrope` | `text-xs font-bold uppercase tracking-[0.07em] text-ink-subtle`                |
+| Body and table cells      | 14 / 20 px           | 400     | `Manrope` | `text-sm text-ink`                                                             |
+| Numeric / currency value  | 14–18 / 22 px        | 600–700 | `Saira`   | `font-display font-semibold tabular-nums`                                      |
+| Field label               | 12.5–13 / 18 px      | 600     | `Manrope` | `text-[13px] font-semibold text-ink-muted`                                     |
+| Table column header       | 11.5–12 / 16 px      | 700     | `Manrope` | `text-xs font-bold uppercase tracking-[0.06em] text-ink-subtle`                |
+| Badge / chip              | 12.5 / 16 px         | 600     | `Manrope` | `text-xs font-semibold`                                                        |
+| Secondary / helper text   | 13 / 18 px           | 400     | `Manrope` | `text-[13px] text-ink-muted`                                                   |
+| Monospace identifier      | 12.5 / 18 px         | 400–600 | Monospace | `font-mono text-[12.5px]`                                                      |
 
 - One page title (`h1`) per screen; section titles are `h2`. Do not skip heading levels.
 - Money and other numeric columns use `font-display tabular-nums` and are right-aligned.
@@ -168,9 +168,9 @@ Base unit: 4 px (Tailwind spacing scale). Prototype layout and rhythm values are
 | ------------- | ------ | ------------------------------------------------------ |
 | `radius-xs`   | 4 px   | Inline code tags, chart bar tops                       |
 | `radius-sm`   | 6 px   | Segmented control active pill, compact pills           |
-| `radius-md`   | 10 px  | Buttons, inputs, selects, textareas, nav links, tiles  |
-| `radius-lg`   | 12 px  | Banners, toasts, document preview frame                |
-| `radius-xl`   | 14 px  | Cards, upload dropzones                                |
+| `radius-md`   | 12 px  | Buttons, inputs, selects, textareas, nav links, tiles  |
+| `radius-lg`   | 16 px  | Banners, toasts, document preview frame                |
+| `radius-xl`   | 22 px  | Cards, upload dropzones                                |
 | `radius-full` | 9999px | Badges/chips, progress bars, avatars, live status pill |
 
 ### Atmospheric surfaces and elevation
@@ -185,19 +185,35 @@ Base unit: 4 px (Tailwind spacing scale). Prototype layout and rhythm values are
 ### Focus and motion
 
 - **Global focus indicator:** Every interactive element shows, on keyboard focus (`:focus-visible`), a **2 px solid `brand` (`#F2B705`) outline with a 2 px offset**. Text inputs, selects, and textareas also highlight their border in `brand` with a subtle gold glow ring. Components must never remove the keyboard outline.
-- **Motion:** Subtle fade-up screen entrance (`450ms`), 800 ms spinner rotation, and 2 s live pulse dot (`ping`). All animations disable automatically under `@media (prefers-reduced-motion: reduce)`.
+- **Motion:** Subtle fade-up screen entrance (`450ms`), 800 ms spinner rotation, 2 s live pulse dot (`ping`), and a 1.6 s skeleton sheen. All animations disable automatically under `@media (prefers-reduced-motion: reduce)`: nothing animates and content shows in its final state.
+
+### Motion performance
+
+Every animation must stay smooth on a slow phone (DevTools CPU 6× slower at 390 px). The rules, from [ADR 0002](docs/adr/0002-visual-identity-v2.md):
+
+1. Keyframes change only `transform` and `opacity`; `stroke-dashoffset` is allowed for SVG strokes. A sheen or a moving light is its own layer (`::after` or an element) moved by `transform`, never a moving `background-position`, `top`, `left`, `width`, or `box-shadow`.
+2. An idle screen does no layout work.
+3. At most 4 infinite animations run on a screen. Static glows (`box-shadow`, `drop-shadow`) are free; blinking is reserved for something happening.
+4. At most 2 visible surfaces use `backdrop-filter`, never list items and never over an animated area, with an opaque fallback under `@supports not (backdrop-filter: blur(1px))`.
+5. Decorative infinite animations (cables, pulses, sparks) pause when off screen (`IntersectionObserver`) or when the tab is hidden. The shared status indicators (spinner, skeleton sheen, live sync dot) are exempt: they are small, move only by `transform` and `opacity` on the compositor, and the spinner and the skeleton last only while something loads.
+6. Pointer-following effects run only under `(hover: hover) and (pointer: fine)`, update at most once per frame with `requestAnimationFrame`, and move by `transform`.
+7. Counters use `requestAnimationFrame`, last at most 800 ms, use `tabular-nums`, and expose only the final value to assistive technologies.
+8. `will-change` is set only while an animation runs.
+9. Animation never delays using the screen: controls work while it runs.
+
+**Checks:** `src/shared/styles/design-tokens.test.ts` rejects any other property in a `@keyframes` block and any blurred surface without its `@supports not` fallback, and `e2e/visual-identity.spec.ts` measures, per screen, idle layout (CDP `LayoutCount`), running infinite animations, blurred surfaces, and reduced motion. Each change that adds a screen or an animation adds that screen to the e2e spec and records the manual 6× CPU check in its change summary.
 
 ## Components
 
 All primitives below are implemented in [`pta-web/src/shared/ui`](src/shared/ui) and tested with Vitest + Testing Library.
 
-- **BrandMark (`brand-mark.tsx`):** Gold lightning-bolt emblem (`#F2B705` rounded tile with `#0D2240` bolt and gold glow) paired with "DistriLux" wordmark and optional subtitle.
-- **AppShell (`app-shell.tsx`):** Responsive portal layout combining the deep-navy gradient sidebar (brand mark, navigation links with active gold left rail and badge counters, user identity footer with logout button), frosted sticky topbar (date + `SyncStatus`), optional offline ERP warning banner, and `max-w-[1360px]` `<main>` container.
-- **PageHeader (`page-header.tsx`):** Optional gold back action, `Barlow Semi Condensed` `<h1>` page title, inline status badge/subtitle metadata, and right-aligned action cluster.
+- **BrandMark (`brand-mark.tsx`):** The official plug-and-bolt mark (visual v2.2: the D is a plug with two pins, the L is a bolt) in `brand` gold with a static gold glow, decorative (`aria-hidden`), paired with the "DistriLux" wordmark in `Saira` and an optional subtitle. The browser tab icon is the seal `public/favicon.svg` (the mark on a rounded navy square with a gold border).
+- **AppShell (`app-shell.tsx`):** Responsive portal layout combining the deep-navy gradient sidebar (brand mark, navigation links with a glowing gold left bar on the current item (`.ds-nav-active::before`, static) and badge counters, user identity footer with logout button), frosted sticky topbar (date + `SyncStatus`), optional offline ERP warning banner, and `max-w-[1360px]` `<main>` container.
+- **PageHeader (`page-header.tsx`):** Optional gold back action, `Saira` `<h1>` page title, inline status badge/subtitle metadata, and right-aligned action cluster.
 - **Button (`button.tsx`):** Variants `primary` (`brand` gold fill + `ink-inverse` bold text + hover glow), `secondary` (`surface-muted` fill + `border-strong` outline + `ink`), `ghost` (transparent + `brand` gold text), `dark` (`background-deep` fill + `border-strong` + `ink-strong`), and `danger` (`danger-dot` fill + `ink-inverse` bold text). Sizes `sm` (`32px`), `md` (`40px`), `lg` (`46px`). Supports `loading` with inline `Spinner` and accessible `aria-busy`.
 - **Card (`card.tsx`):** Titled `<section>` (`aria-labelledby`) with gradient card surface, optional uppercase kicker or bold heading, optional description, and variants `default`, `elevated` (2 px `border-elevated`), `warning` (`warning-surface` + `warning-border`), `glass`, and `flush` (edge-to-edge tables).
-- **KpiCard (`kpi-card.tsx`):** Metric card with corner radial glow, label, large `Barlow Semi Condensed` tabular value, optional supporting text/delta, `featured` gold-glow highlight mode, and optional clickable `<button>` mode.
-- **Badge (`badge.tsx`):** Pill status chip (`radius-full`, height 24 px, 12.5 px semibold text, subtle tinted fill + 1 px inset border). Tones: `neutral`, `info`, `success`, `warning`, `danger`.
+- **KpiCard (`kpi-card.tsx`):** Metric card with corner radial glow, label, large `Saira` tabular value, optional supporting text/delta, `featured` gold-glow highlight mode, and optional clickable `<button>` mode.
+- **Badge (`badge.tsx`):** Pill status chip (`radius-full`, height 24 px, 12.5 px semibold text, subtle tinted fill + 1 px inset border) with a lit LED: a 6 px dot in the tone's color with a static glow, hidden from assistive technologies, before the text. The status is always written. Tones: `neutral`, `info`, `success`, `warning`, `danger`.
 - **Banner (`banner.tsx`):** Full-width contextual alert or notice (`radius-lg`, icon slot, body copy, optional trailing action). Tones: `neutral`, `info`, `success`, `warning`, `danger`. Uses `role="alert"` for error/warning alerts and `role="status"` for informational notices.
 - **DescriptionList (`description-list.tsx`):** Read-only labelled key/value grid (`<dl>`, `<dt>`, `<dd>`). Labels in `ink-muted`, values in `ink`, optional `numeric` (`font-display tabular-nums`) or `mono` (`font-mono`), rendering `"—"` for absent values.
 - **FormField, TextField, SelectField, TextareaField (`form-field.tsx`, `text-field.tsx`, `select-field.tsx`, `textarea-field.tsx`):** Always-visible associated `<label>`, `(obrigatório)` indicator in label text, dark `surface-input` control with `border-strong`, `min-h-10`, `radius-md`, `aria-describedby` helper and error linkage, and `aria-invalid="true"` + `danger-input` / `danger-dot` visual error state.
@@ -244,7 +260,7 @@ Every screen, before review:
 
 **The same standard serves `pta-mobile` at the level of tokens, typography, and interaction rules, without cross-project code imports.**
 
-- [`pta-mobile/src/styles/tokens.json`](https://github.com/citi-onboarding/Distrilux-squad-GM-mobile/blob/develop/src/styles/tokens.json) defines the exact same dark navy + electric gold palette, radii (`4 / 6 / 10 / 12 / 14 / 9999 px`), and Barlow weights (`400`, `500`, `600`, `700`).
+- [`pta-mobile/src/styles/tokens.json`](https://github.com/citi-onboarding/Distrilux-squad-GM-mobile/blob/develop/src/styles/tokens.json) defines the exact same dark navy + electric gold palette. Its radii (`4 / 6 / 10 / 12 / 14 / 9999 px`), Barlow weights (`400`, `500`, `600`, `700`), and bolt-square mark still follow ADR 0001: the app adopts the visual v2 typefaces, radii, and mark in its own change ([ADR 0002](docs/adr/0002-visual-identity-v2.md), negative consequences).
 - `pta-mobile/tailwind.config.js` extends NativeWind with `tokens.json`, producing identical utility names (`bg-background`, `bg-surface`, `bg-brand`, `text-ink`, `text-ink-muted`, `text-ink-inverse`, `border-border-strong`, `bg-success-subtle`, `text-success`, etc.).
 - `pta-mobile/app.json` configures dark UI (`"userInterfaceStyle": "dark"`) and dark navy splash/adaptive icon background (`#081428`), matching `SystemUI.setBackgroundColorAsync(colors.background)` in `AppProviders`.
 - Mobile components (`Button`, `Badge`, `Card`, `Banner`, `ProgressBar`, `EmptyState`, `LoadingState` in `pta-mobile/src/shared/components`) mirror the web anatomy, spacing tokens, and tone names with React Native accessibility props (`accessibilityRole`, `accessibilityLabel`, `accessibilityHint`, `accessibilityState`, `accessibilityLiveRegion`) and minimum touch targets of 48 dp (Android) / 44 pt (iOS).

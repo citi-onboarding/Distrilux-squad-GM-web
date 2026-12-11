@@ -109,6 +109,48 @@ const nonTextPairs: ReadonlyArray<readonly [string, string]> = [
   ["danger-dot", "surface"],
 ];
 
+/** Every `@keyframes` block of the stylesheet with the properties it changes. */
+function keyframeProperties(css: string): Map<string, Set<string>> {
+  const found = new Map<string, Set<string>>();
+  const blocks = /@keyframes\s+([\w-]+)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g;
+
+  for (const [, name, body] of css.matchAll(blocks)) {
+    if (!name || body === undefined) continue;
+    const properties = new Set(
+      [...body.matchAll(/([a-z-]+)\s*:/g)].map(
+        ([, property]) => property ?? "",
+      ),
+    );
+    found.set(name, properties);
+  }
+
+  return found;
+}
+
+/** Selectors of the rules that declare a `backdrop-filter`. */
+function blurredSelectors(css: string): string[] {
+  return [...css.matchAll(/([^{};/]+)\{[^{}]*backdrop-filter\s*:/g)].map(
+    ([, selector]) => (selector ?? "").trim(),
+  );
+}
+
+/** Body of the `@supports not (backdrop-filter: …)` fallback block. */
+function blurFallbackBlock(css: string): string {
+  const start = css.search(/@supports\s+not\s*\(\s*backdrop-filter\s*:/);
+  if (start < 0) return "";
+  let depth = 0;
+  for (let index = css.indexOf("{", start); index < css.length; index += 1) {
+    if (css[index] === "{") depth += 1;
+    if (css[index] === "}") depth -= 1;
+    if (depth === 0) return css.slice(start, index + 1);
+  }
+  return "";
+}
+
+// Visual v2 animation performance: only compositor-friendly properties, plus
+// the dash offset of SVG strokes.
+const ANIMATABLE = new Set(["transform", "opacity", "stroke-dashoffset"]);
+
 describe("design system tokens", () => {
   const colorTokens = parseColorTokens(globalsCss);
 
@@ -147,15 +189,16 @@ describe("design system tokens", () => {
     },
   );
 
-  it("declares Barlow and Barlow Semi Condensed fonts, dark color-scheme, radii, and reduced-motion rules", () => {
-    expect(globalsCss).toMatch(/--font-sans\s*:[^;]*Barlow/);
-    expect(globalsCss).toMatch(/--font-display\s*:[^;]*Barlow Semi Condensed/);
+  it("declares Saira and Manrope fonts, dark color-scheme, radii, and reduced-motion rules", () => {
+    expect(globalsCss).toMatch(/--font-sans\s*:\s*"Manrope Variable"/);
+    expect(globalsCss).toMatch(/--font-display\s*:\s*"Saira Variable"/);
+    expect(globalsCss).not.toMatch(/Barlow/);
     expect(globalsCss).toMatch(/color-scheme\s*:\s*dark\s*;/);
     expect(globalsCss).toMatch(/--radius-xs\s*:\s*4px\s*;/);
     expect(globalsCss).toMatch(/--radius-sm\s*:\s*6px\s*;/);
-    expect(globalsCss).toMatch(/--radius-md\s*:\s*10px\s*;/);
-    expect(globalsCss).toMatch(/--radius-lg\s*:\s*12px\s*;/);
-    expect(globalsCss).toMatch(/--radius-xl\s*:\s*14px\s*;/);
+    expect(globalsCss).toMatch(/--radius-md\s*:\s*12px\s*;/);
+    expect(globalsCss).toMatch(/--radius-lg\s*:\s*16px\s*;/);
+    expect(globalsCss).toMatch(/--radius-xl\s*:\s*22px\s*;/);
     expect(globalsCss).toMatch(/--radius-full\s*:\s*9999px\s*;/);
     expect(globalsCss).toMatch(/--spacing-page-x-sm\s*:\s*16px\s*;/);
     expect(globalsCss).toMatch(/--spacing-page-x\s*:\s*32px\s*;/);
@@ -174,4 +217,31 @@ describe("design system tokens", () => {
       /@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/,
     );
   });
+
+  it("sets the display face at the prototype's 92% width", () => {
+    expect(globalsCss).toMatch(
+      /--font-display--font-variation-settings\s*:\s*"wdth"\s+92\s*;/,
+    );
+  });
+
+  it("gives every blurred surface an opaque fallback when blur is unsupported", () => {
+    const selectors = blurredSelectors(globalsCss);
+    const fallback = blurFallbackBlock(globalsCss);
+
+    expect(selectors.length).toBeGreaterThan(0);
+    for (const selector of selectors) {
+      expect(fallback, `No fallback for ${selector}`).toContain(selector);
+    }
+  });
+
+  it("finds the keyframes of the stylesheet", () => {
+    expect(keyframeProperties(globalsCss).size).toBeGreaterThan(0);
+  });
+
+  it.each([...keyframeProperties(globalsCss)])(
+    "animates only transform, opacity, or stroke-dashoffset in @keyframes %s",
+    (_name, properties) => {
+      expect([...properties].filter((p) => !ANIMATABLE.has(p))).toEqual([]);
+    },
+  );
 });

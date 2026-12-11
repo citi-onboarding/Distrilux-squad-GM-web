@@ -118,7 +118,7 @@ export function DesignSystemShowcasePage() {
         <PageHeader
           kicker="Padrão visual DistriLux"
           title="Design system"
-          subtitle="Paleta dark navy e dourado elétrico, tipografia Barlow + Barlow Semi Condensed e catálogo completo de componentes acessíveis."
+          subtitle="Paleta dark navy e dourado elétrico, tipografia Saira + Manrope e catálogo completo de componentes acessíveis."
           backLabel="Início"
           backTo="/"
           actions={
@@ -406,10 +406,10 @@ export function DesignSystemShowcasePage() {
                     <DescriptionList
                       columns={3}
                       items={[
-                        { label: "Fonte UI", value: "Barlow (400–700)" },
+                        { label: "Fonte UI", value: "Manrope (200–800)" },
                         {
                           label: "Fonte Display / Numérica",
-                          value: "Barlow Semi Condensed (500–700)",
+                          value: "Saira (100–900, largura 92%)",
                         },
                         {
                           label: "Identificador Monospace",

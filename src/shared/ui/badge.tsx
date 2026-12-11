@@ -27,6 +27,12 @@ export function Badge({
     <span
       className={`inline-flex min-h-6 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${toneClasses[tone]} ${className}`.trim()}
     >
+      {/* Visual v2: a lit LED in the tone; the text alone carries the meaning. */}
+      <span
+        aria-hidden="true"
+        data-led="true"
+        className="h-1.5 w-1.5 flex-none rounded-full bg-current shadow-[0_0_8px_currentColor]"
+      />
       {children}
     </span>
   );

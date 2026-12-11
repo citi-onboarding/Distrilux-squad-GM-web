@@ -56,18 +56,20 @@
   --color-paper-ink: #0f1a2b;
 
   /* Typography */
-  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display:
-    "Barlow Semi Condensed", "Barlow", ui-sans-serif, system-ui, sans-serif;
+    "Saira Variable", "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  /* The prototype sets Saira slightly narrow (92% width) for headings and figures. */
+  --font-display--font-variation-settings: "wdth" 92;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   /* Radius scale */
   --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
-  --radius-xl: 14px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
   --radius-full: 9999px;
 
   /* Prototype layout and rhythm spacing tokens */
@@ -228,12 +230,24 @@
   }
 
   .ds-nav-active {
+    position: relative;
     background: linear-gradient(
       90deg,
-      rgba(242, 183, 5, 0.18),
+      rgba(242, 183, 5, 0.16),
       rgba(242, 183, 5, 0)
     );
-    box-shadow: inset 3px 0 0 var(--color-brand);
+  }
+
+  /* Visual v2: a static glowing bar marks the current item (no animation). */
+  .ds-nav-active::before {
+    content: "";
+    position: absolute;
+    inset-block: 8px;
+    inset-inline-start: 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--color-brand);
+    box-shadow: 0 0 14px var(--color-brand);
   }
 
   .ds-btn-primary:hover:not(:disabled) {
@@ -279,10 +293,6 @@
       0 0 30px rgba(242, 183, 5, 0.18);
   }
 
-  .ds-brand-glow {
-    box-shadow: 0 0 20px rgba(242, 183, 5, 0.42);
-  }
-
   .ds-timeline-line {
     background: linear-gradient(
       180deg,
@@ -319,24 +329,35 @@
     animation: ds-ping 2s ease-out infinite;
   }
 
+  /* The sheen is its own layer moved by transform (visual v2 performance rules):
+     the skeleton itself never repaints while it waits. */
   .ds-skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-surface-muted);
+  }
+
+  .ds-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
     background: linear-gradient(
       90deg,
-      var(--color-surface-muted) 25%,
+      transparent 0%,
       var(--color-surface-hover) 50%,
-      var(--color-surface-muted) 75%
+      transparent 100%
     );
-    background-size: 200% 100%;
+    transform: translateX(-100%);
     animation: ds-shimmer 1.6s ease-in-out infinite;
   }
 }
 
 @keyframes ds-shimmer {
   0% {
-    background-position: 200% 0;
+    transform: translateX(-100%);
   }
   100% {
-    background-position: -200% 0;
+    transform: translateX(100%);
   }
 }
 
@@ -368,11 +389,27 @@
   }
 }
 
+/* Visual v2 performance rule: where backdrop blur is unsupported, blurred
+   surfaces turn opaque instead of showing the content behind them. */
+@supports not (backdrop-filter: blur(1px)) {
+  .ds-glass {
+    background: var(--color-surface);
+  }
+
+  .ds-topbar {
+    background: var(--color-background);
+  }
+
+  .ds-overlay {
+    background: rgba(3, 8, 18, 0.92);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ds-fade,
   .ds-spin,
   .ds-live::after,
-  .ds-skeleton {
+  .ds-skeleton::after {
     animation: none;
   }
 

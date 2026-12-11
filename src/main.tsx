@@ -1,10 +1,7 @@
-import "@fontsource/barlow/latin-400.css";
-import "@fontsource/barlow/latin-500.css";
-import "@fontsource/barlow/latin-600.css";
-import "@fontsource/barlow/latin-700.css";
-import "@fontsource/barlow-semi-condensed/latin-500.css";
-import "@fontsource/barlow-semi-condensed/latin-600.css";
-import "@fontsource/barlow-semi-condensed/latin-700.css";
+// Visual v2 typefaces, self-hosted: Manrope for reading, Saira (with its
+// width axis) for headings, figures, and uppercase labels.
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/saira/wdth.css";
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

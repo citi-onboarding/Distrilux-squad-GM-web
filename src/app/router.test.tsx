@@ -573,6 +573,10 @@ describe("application router, role menus, and portal shell", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Design system" }),
     ).toBeInTheDocument();
+    // Visual v2: the showcase describes the typefaces it renders.
+    expect(screen.getAllByText(/Saira/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Manrope/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Barlow/)).not.toBeInTheDocument();
   });
 
   it("renders the standalone not-found route immediately for unauthenticated visitors", () => {
