@@ -5,7 +5,7 @@ status: in-progress
 owners: [pta-web]
 tags: [users, auth, admin, two-factor, onboarding, s3-15]
 related_adrs: [ADR-0001]
-openspec_change: openspec/changes/add-admin-user-management/
+openspec_change: openspec/changes/archive/2026-12-11-add-admin-user-management/
 ---
 
 # Administrator users screen and first-access password change (S3-15, web)
@@ -54,10 +54,10 @@ Replace the `/usuarios` Sprint 3 placeholder with an administrator-only account 
 
 ## Related artifacts
 
-- OpenSpec proposal: `openspec/changes/add-admin-user-management/proposal.md`
-- OpenSpec design: `openspec/changes/add-admin-user-management/design.md`
-- OpenSpec delta specs: `openspec/changes/add-admin-user-management/specs/users/spec.md`, `openspec/changes/add-admin-user-management/specs/auth/spec.md`, `openspec/changes/add-admin-user-management/specs/portal-navigation/spec.md`
-- OpenSpec tasks: `openspec/changes/add-admin-user-management/tasks.md`
+- OpenSpec proposal: `openspec/changes/archive/2026-12-11-add-admin-user-management/proposal.md`
+- OpenSpec design: `openspec/changes/archive/2026-12-11-add-admin-user-management/design.md`
+- OpenSpec delta specs: `openspec/changes/archive/2026-12-11-add-admin-user-management/specs/users/spec.md`, `openspec/changes/archive/2026-12-11-add-admin-user-management/specs/auth/spec.md`, `openspec/changes/archive/2026-12-11-add-admin-user-management/specs/portal-navigation/spec.md`
+- OpenSpec tasks: `openspec/changes/archive/2026-12-11-add-admin-user-management/tasks.md`
 - Related ADR: `docs/adr/0001-design-system.md`
 - Companion API change: `Distrilux-squad-GM-api` (`feat/admin-users-management-api`, `docs/changes/add-admin-user-management.md`)
 
