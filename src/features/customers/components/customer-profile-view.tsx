@@ -1,7 +1,7 @@
 import { useId } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
-import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { DataTable } from "@/shared/ui/data-table";
@@ -141,24 +141,18 @@ function OverdueReceivables({
   );
 }
 
-function Sprint3Block({
-  title,
-  description,
+export function CustomerProfileView({
+  profile,
+  refreshAction,
+  refreshFeedback,
+  followUp,
 }: {
-  title: string;
-  description: string;
+  profile: CustomerProfile;
+  refreshAction?: ReactNode;
+  refreshFeedback?: ReactNode;
+  /** The risk and the calls, composed by the page (S3-10); features do not import each other. */
+  followUp?: ReactNode;
 }) {
-  return (
-    <Card title={title} titleStyle="kicker">
-      <div className="flex flex-col items-start gap-2">
-        <Badge tone="info">Chega na Sprint 3</Badge>
-        <p className="text-ink-muted text-sm">{description}</p>
-      </div>
-    </Card>
-  );
-}
-
-export function CustomerProfileView({ profile }: { profile: CustomerProfile }) {
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <PageHeader
@@ -172,8 +166,14 @@ export function CustomerProfileView({ profile }: { profile: CustomerProfile }) {
             ? "Dados ainda não sincronizados com o ERP."
             : `Dados de ${formatDataAsOf(profile.dataAsOf)}`
         }
-        actions={<NewOrderAction profile={profile} />}
+        actions={
+          <div className="flex flex-wrap items-start gap-2">
+            {refreshAction}
+            <NewOrderAction profile={profile} />
+          </div>
+        }
       />
+      {refreshFeedback}
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* grid-cols-1 keeps each card within the column, so wide tables scroll inside it. */}
@@ -209,14 +209,7 @@ export function CustomerProfileView({ profile }: { profile: CustomerProfile }) {
           aria-label="Crédito e acompanhamento"
         >
           <CreditBreakdown credit={profile.credit} />
-          <Sprint3Block
-            title="Risco de perda"
-            description="O alerta de risco deste cliente aparece aqui."
-          />
-          <Sprint3Block
-            title="Ligações"
-            description="As ligações registradas para este cliente aparecem aqui."
-          />
+          {followUp}
         </aside>
       </div>
     </div>

@@ -1,10 +1,17 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import type { ApiClient } from "@/shared/lib/api/create-client";
+import { ApiError } from "@/shared/lib/api/errors";
 
 import {
   fetchCustomerProfile,
   fetchCustomers,
+  refreshCustomerProfile,
   type CustomerSearch,
 } from "./customers-api";
 
@@ -14,6 +21,7 @@ const MIN_REFRESH_GAP_MS = 60_000;
 
 export const customerQueryKeys = {
   all: ["customers"] as const,
+  lists: () => ["customers", "list"] as const,
   list: (search: CustomerSearch) => ["customers", "list", search] as const,
   profile: (code: string) => ["customers", "profile", code] as const,
 };
@@ -45,4 +53,33 @@ export function useCustomersQuery(client: ApiClient, search: CustomerSearch) {
 
 export function useCustomerProfileQuery(client: ApiClient, code: string) {
   return useQuery(customerProfileQueryOptions(client, code));
+}
+
+export function useRefreshCustomerProfileMutation(
+  client: ApiClient,
+  code: string,
+) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => refreshCustomerProfile(client, code),
+    retry: false,
+    onSuccess: (profile) => {
+      queryClient.setQueryData(customerQueryKeys.profile(code), profile);
+      void queryClient.invalidateQueries({
+        queryKey: customerQueryKeys.lists(),
+      });
+    },
+    onError: (error) => {
+      // Remove cached profile immediately when the customer moved to another seller's portfolio.
+      if (error instanceof ApiError && error.status === 403) {
+        queryClient.removeQueries({
+          queryKey: customerQueryKeys.profile(code),
+        });
+        void queryClient.invalidateQueries({
+          queryKey: customerQueryKeys.lists(),
+        });
+      }
+    },
+  });
 }

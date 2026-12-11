@@ -40,6 +40,31 @@ export type LoginCredentials = {
   password: string;
 };
 
+/** A correct password answers this, never a session (S3-02). */
+export type LoginChallenge = {
+  /** Opaque, valid for 5 minutes; kept only in the screen's memory. */
+  challenge: string;
+  expiresAt: string;
+  /** `enroll`: first access; `verify`: type the authenticator code. */
+  next: "enroll" | "verify";
+};
+
+export type TwoFactorSetup = {
+  otpauthUri: string;
+  /** The same key in Base32, for typing in the app. */
+  secret: string;
+};
+
+export type TwoFactorCode =
+  | { challenge: string; code: string }
+  | { challenge: string; recoveryCode: string };
+
+export type EnrolledSession = {
+  user: AuthenticatedUser;
+  /** Shown once on the screen, never stored. */
+  recoveryCodes: string[];
+};
+
 export const PORTAL_ROLE_LABELS: Record<UserRole, string> = {
   VENDEDOR: "Vendedor",
   GERENTE: "Gerente comercial",
@@ -64,6 +89,7 @@ export const ROLE_NAVIGATION_ITEMS: Record<
     { id: "clientes", label: "Clientes", to: "/clientes" },
     { id: "importar", label: "Triagem de documentos", to: "/importar" },
     { id: "pedidos", label: "Pedidos", to: "/pedidos" },
+    { id: "sync", label: "Sincronização com o ERP", to: "/sync" },
   ],
   FINANCEIRO: [
     { id: "fila", label: "Fila do financeiro", to: "/fila" },
@@ -95,7 +121,7 @@ export const PORTAL_ROUTE_PERMISSIONS = {
   "/fila": ["FINANCEIRO"],
   "/usuarios": ["ADMINISTRADOR"],
   "/carga": ["ADMINISTRADOR"],
-  "/sync": ["ADMINISTRADOR"],
+  "/sync": ["ADMINISTRADOR", "GERENTE"],
 } as const satisfies Record<PortalRoutePath, readonly UserRole[]>;
 
 const PORTAL_SUBROUTE_PARENT_MAP: Record<string, PortalRoutePath> = {

@@ -20,6 +20,7 @@ import {
 } from "./testing/customer-fixtures";
 import {
   API_BASE_URL,
+  emptyCustomerRiskHandlers,
   FRESH_SYNC_STATUS,
   TEST_USERS,
 } from "./testing/portal-fixtures";
@@ -41,6 +42,7 @@ function renderProfile(
       HttpResponse.json(syncStatus),
     ),
     emptyCustomersHandler(),
+    ...emptyCustomerRiskHandlers(),
     http.get(`${API_BASE_URL}/api/v1/customers/:code`, ({ request }) => {
       requests.push(new URL(request.url));
       return answer();
@@ -143,7 +145,7 @@ describe("customer profile", () => {
     expect(screen.getByText("Nenhum título vencido.")).toBeInTheDocument();
   });
 
-  it("shows the empty portal orders and the Sprint 3 blocks", async () => {
+  it("shows the empty portal orders, no risk, and no calls instead of the Sprint 3 blocks", async () => {
     renderProfile("VENDEDOR", "/clientes/C0001");
 
     await findProfileHeading();
@@ -153,8 +155,13 @@ describe("customer profile", () => {
     ).toBeInTheDocument();
     const risk = screen.getByRole("region", { name: "Risco de perda" });
     const calls = screen.getByRole("region", { name: "Ligações" });
-    expect(within(risk).getByText("Chega na Sprint 3")).toBeInTheDocument();
-    expect(within(calls).getByText("Chega na Sprint 3")).toBeInTheDocument();
+    expect(
+      await within(risk).findByText("Sem risco calculado para este cliente."),
+    ).toBeInTheDocument();
+    expect(
+      await within(calls).findByText("Nenhuma ligação registrada."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Chega na Sprint 3")).not.toBeInTheDocument();
   });
 
   it("opens a new order for a customer that can order", async () => {
@@ -279,5 +286,228 @@ describe("customer profile", () => {
       await screen.findByText("Você não tem acesso a esta página"),
     ).toBeInTheDocument();
     expect(requests).toHaveLength(0);
+  });
+
+  describe("on-demand refresh from the ERP", () => {
+    it("disables the button while refreshing and displays the updated profile, receivables, and timestamp", async () => {
+      const user = userEvent.setup();
+      let resolveRefresh: ((response: Response) => void) | undefined;
+      const refreshedPaths: string[] = [];
+      renderProfile("VENDEDOR", "/clientes/C0001");
+      server.use(
+        http.post(
+          `${API_BASE_URL}/api/v1/customers/:code/refresh`,
+          ({ request }) => {
+            refreshedPaths.push(new URL(request.url).pathname);
+            return new Promise<Response>((resolve) => {
+              resolveRefresh = resolve;
+            });
+          },
+        ),
+      );
+      await findProfileHeading();
+
+      await user.click(
+        screen.getByRole("button", { name: "Atualizar do ERP" }),
+      );
+      expect(
+        await screen.findByRole("button", { name: "Atualizando..." }),
+      ).toBeDisabled();
+
+      resolveRefresh?.(
+        HttpResponse.json({
+          ...ACTIVE_PROFILE,
+          credit: {
+            ...ACTIVE_PROFILE.credit,
+            limitCents: 7_500_000,
+            availableCents: 6_250_000,
+            overdueCents: 0,
+          },
+          overdueReceivables: [],
+          dataAsOf: "2026-12-11T14:18:00.000Z",
+        }),
+      );
+
+      expect(
+        await screen.findByText(
+          "Dados atualizados do ERP em 11/12/2026 11:18.",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.getByText("Dados de 11/12/2026 11:18")).toBeInTheDocument();
+      expect(screen.getByText("R$ 75.000,00")).toBeInTheDocument();
+      expect(screen.getByText("Nenhum título vencido.")).toBeInTheDocument();
+      expect(refreshedPaths).toEqual(["/api/v1/customers/C0001/refresh"]);
+    });
+
+    it("invalidates cached customer list queries after a successful refresh", async () => {
+      const user = userEvent.setup();
+      let listCalls = 0;
+      const queryClient = createQueryClient();
+      queryClient.setQueryData(
+        ["customers", "list", { busca: "", pagina: 1 }],
+        { customers: [], total: 0, page: 1, pageSize: 50 },
+      );
+      server.use(
+        http.get(`${API_BASE_URL}/api/v1/auth/me`, () =>
+          HttpResponse.json({ user: TEST_USERS.VENDEDOR }),
+        ),
+        http.get(`${API_BASE_URL}/api/v1/erp-sync/status`, () =>
+          HttpResponse.json(FRESH_SYNC_STATUS),
+        ),
+        http.get(`${API_BASE_URL}/api/v1/customers`, () => {
+          listCalls += 1;
+          return HttpResponse.json({
+            customers: [],
+            total: 0,
+            page: 1,
+            pageSize: 50,
+          });
+        }),
+        ...emptyCustomerRiskHandlers(),
+        http.get(`${API_BASE_URL}/api/v1/customers/:code`, () =>
+          HttpResponse.json(ACTIVE_PROFILE),
+        ),
+        http.post(`${API_BASE_URL}/api/v1/customers/:code/refresh`, () =>
+          HttpResponse.json({
+            ...ACTIVE_PROFILE,
+            dataAsOf: "2026-12-11T14:18:00.000Z",
+          }),
+        ),
+      );
+      const router = createMemoryRouter(routes, {
+        initialEntries: ["/clientes/C0001"],
+      });
+      render(
+        <QueryClientProvider client={queryClient}>
+          <ApiClientProvider
+            client={createApiClient({
+              baseUrl: API_BASE_URL,
+              credentials: "include",
+            })}
+          >
+            <RouterProvider router={router} />
+          </ApiClientProvider>
+        </QueryClientProvider>,
+      );
+      await findProfileHeading();
+
+      await user.click(
+        screen.getByRole("button", { name: "Atualizar do ERP" }),
+      );
+      await screen.findByText("Dados de 11/12/2026 11:18");
+      await user.click(
+        within(mainArea()).getByRole("link", { name: "Clientes" }),
+      );
+      await screen.findByRole("heading", { level: 1, name: "Clientes" });
+
+      expect(listCalls).toBe(1);
+    });
+
+    it("alerts on 429 ERP usage limit while preserving the previous profile and timestamp", async () => {
+      const user = userEvent.setup();
+      renderProfile("VENDEDOR", "/clientes/C0001");
+      server.use(
+        http.post(`${API_BASE_URL}/api/v1/customers/:code/refresh`, () =>
+          HttpResponse.json(
+            {
+              type: "https://distrilux.dev/problems/erp-rate-limited",
+              status: 429,
+              title: "Too Many Requests",
+            },
+            { status: 429 },
+          ),
+        ),
+      );
+      await findProfileHeading();
+
+      await user.click(
+        screen.getByRole("button", { name: "Atualizar do ERP" }),
+      );
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "O ERP atingiu o limite de uso. Não foi possível atualizar agora. Mostrando dados de 04/12/2026 18:49.",
+      );
+      expect(screen.getByText("Dados de 04/12/2026 18:49")).toBeInTheDocument();
+      expect(screen.getByText("R$ 50.000,00")).toBeInTheDocument();
+    });
+
+    it("alerts on 503 ERP outage with the US-003 message while preserving the previous data and timestamp", async () => {
+      const user = userEvent.setup();
+      renderProfile("GERENTE", "/clientes/C0001");
+      server.use(
+        http.post(`${API_BASE_URL}/api/v1/customers/:code/refresh`, () =>
+          HttpResponse.json(
+            {
+              type: "https://distrilux.dev/problems/erp-unavailable",
+              status: 503,
+              title: "Service Unavailable",
+            },
+            { status: 503 },
+          ),
+        ),
+      );
+      await findProfileHeading();
+
+      await user.click(
+        screen.getByRole("button", { name: "Atualizar do ERP" }),
+      );
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Não foi possível atualizar agora. Mostrando dados de 04/12/2026 18:49.",
+      );
+      expect(screen.getByText("Dados de 04/12/2026 18:49")).toBeInTheDocument();
+      expect(screen.getByText("R$ 50.000,00")).toBeInTheDocument();
+    });
+
+    it("alerts cleanly on network failure when dataAsOf is null", async () => {
+      const user = userEvent.setup();
+      renderProfile("FINANCEIRO", "/clientes/C0001", () =>
+        HttpResponse.json({ ...ACTIVE_PROFILE, dataAsOf: null }),
+      );
+      server.use(
+        http.post(`${API_BASE_URL}/api/v1/customers/:code/refresh`, () =>
+          HttpResponse.error(),
+        ),
+      );
+      await findProfileHeading();
+
+      await user.click(
+        screen.getByRole("button", { name: "Atualizar do ERP" }),
+      );
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Não foi possível atualizar agora. Os dados ainda não foram sincronizados com o ERP.",
+      );
+    });
+
+    it("replaces the profile with the portfolio refusal when refresh answers 403", async () => {
+      const user = userEvent.setup();
+      renderProfile("VENDEDOR", "/clientes/C0001");
+      server.use(
+        http.post(`${API_BASE_URL}/api/v1/customers/:code/refresh`, () =>
+          HttpResponse.json(
+            {
+              status: 403,
+              title: "Forbidden",
+              detail: "Este registro é de outra carteira.",
+            },
+            { status: 403 },
+          ),
+        ),
+      );
+      await findProfileHeading();
+
+      await user.click(
+        screen.getByRole("button", { name: "Atualizar do ERP" }),
+      );
+
+      expect(
+        await screen.findByText("Este registro é de outra carteira."),
+      ).toBeInTheDocument();
+      expect(
+        within(mainArea()).getByRole("link", { name: "Voltar para Clientes" }),
+      ).toHaveAttribute("href", "/clientes");
+      expect(screen.queryByText("R$ 50.000,00")).not.toBeInTheDocument();
+    });
   });
 });

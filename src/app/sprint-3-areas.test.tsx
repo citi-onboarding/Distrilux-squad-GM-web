@@ -51,42 +51,6 @@ function renderAs(
 describe("areas that arrive in Sprint 3", () => {
   it.each([
     {
-      role: "VENDEDOR" as const,
-      path: "/risco",
-      title: "Clientes em risco",
-      sentence: "Lista de risco e registro da ligação.",
-    },
-    {
-      role: "GERENTE" as const,
-      path: "/risco",
-      title: "Clientes em risco",
-      sentence: "Clientes com risco alto e quem ligou.",
-    },
-    {
-      role: "GERENTE" as const,
-      path: "/painel",
-      title: "Painel do comercial",
-      sentence: "Faturamento da semana, atrasos e evolução mensal.",
-    },
-    {
-      role: "FINANCEIRO" as const,
-      path: "/painel",
-      title: "Painel do comercial",
-      sentence: "Faturamento da semana, atrasos e evolução mensal.",
-    },
-    {
-      role: "VENDEDOR" as const,
-      path: "/importar",
-      title: "Triagem de documentos",
-      sentence: "O agente lê os PDFs dos clientes.",
-    },
-    {
-      role: "GERENTE" as const,
-      path: "/contratos",
-      title: "Contratos e avisos",
-      sentence: "Contratos e avisos de renovação.",
-    },
-    {
       role: "FINANCEIRO" as const,
       path: "/fila",
       title: "Fila do financeiro",
@@ -139,7 +103,7 @@ describe("areas that arrive in Sprint 3", () => {
   );
 
   it("shows no outdated-data warning on an area that shows no data yet", async () => {
-    renderAs("GERENTE", "/painel", {
+    renderAs("FINANCEIRO", "/fila", {
       ...FRESH_SYNC_STATUS,
       resources: FRESH_SYNC_STATUS.resources.map((resource) => ({
         ...resource,
@@ -152,7 +116,7 @@ describe("areas that arrive in Sprint 3", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: "Painel do comercial",
+        name: "Fila do financeiro",
       }),
     ).toBeInTheDocument();
     expect(screen.getAllByText("Chega na Sprint 3").length).toBeGreaterThan(0);

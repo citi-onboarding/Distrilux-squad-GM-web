@@ -14,15 +14,24 @@ import { ApiClientProvider } from "./api-client-provider";
 import { routes } from "./router";
 import {
   API_BASE_URL,
+  emptyCommercialPanelHandlers,
+  emptyCustomerRiskHandlers,
   freshSyncStatusHandler,
   TEST_USERS,
 } from "./testing/portal-fixtures";
 import { emptyCustomersHandler } from "./testing/customer-fixtures";
+import {
+  challengeBody,
+  enterCode,
+  invalidCodeProblem,
+  TEST_CODE,
+} from "./testing/two-factor-fixtures";
 
 const USERS = TEST_USERS;
 
 function setupAuthMock(initialUser: AuthenticatedUser | null = null) {
   let activeUser: AuthenticatedUser | null = initialUser;
+  let pendingUser: AuthenticatedUser | null = null;
   let logoutCalls = 0;
 
   server.use(
@@ -64,12 +73,22 @@ function setupAuthMock(initialUser: AuthenticatedUser | null = null) {
         );
       }
 
-      activeUser = matched;
-      return HttpResponse.json({ user: matched });
+      // A correct password answers the challenge; the code opens the session.
+      pendingUser = matched;
+      return HttpResponse.json(challengeBody());
+    }),
+    http.post(`${API_BASE_URL}/api/v1/auth/2fa/verify`, async ({ request }) => {
+      const body = (await request.json()) as { code?: string };
+      if (!pendingUser || body.code !== TEST_CODE) return invalidCodeProblem();
+      activeUser = pendingUser;
+      pendingUser = null;
+      return HttpResponse.json({ user: activeUser });
     }),
     // The portal shell reads the ERP sync status on every signed-in screen.
     freshSyncStatusHandler(),
     emptyCustomersHandler(),
+    ...emptyCommercialPanelHandlers(),
+    ...emptyCustomerRiskHandlers(),
     http.get(`${API_BASE_URL}/api/v1/erp-sync/runs`, () =>
       HttpResponse.json({ runs: [] }),
     ),
@@ -174,6 +193,7 @@ describe("application router, role menus, and portal shell", () => {
         ["Clientes", "/clientes"],
         ["Triagem de documentos", "/importar"],
         ["Pedidos", "/pedidos"],
+        ["Sincronização com o ERP", "/sync"],
       ] as const,
     },
     {
@@ -221,6 +241,7 @@ describe("application router, role menus, and portal shell", () => {
       );
       await user.type(screen.getByLabelText(/^senha/i), "DistriluxDev#2026");
       await user.click(screen.getByRole("button", { name: "Entrar" }));
+      await enterCode();
 
       expect(
         await screen.findByRole("heading", { level: 1, name: expectedHeading }),
@@ -327,6 +348,11 @@ describe("application router, role menus, and portal shell", () => {
       ownHomePath: "/clientes",
     },
     {
+      role: "VENDEDOR" as const,
+      forbiddenPath: "/sync",
+      ownHomePath: "/clientes",
+    },
+    {
       role: "GERENTE" as const,
       forbiddenPath: "/fila",
       ownHomePath: "/painel",
@@ -353,7 +379,32 @@ describe("application router, role menus, and portal shell", () => {
     },
     {
       role: "FINANCEIRO" as const,
+      forbiddenPath: "/importar/00000000-0000-4000-8000-0000000000d1",
+      ownHomePath: "/fila",
+    },
+    {
+      role: "ADMINISTRADOR" as const,
+      forbiddenPath: "/importar/00000000-0000-4000-8000-0000000000d1",
+      ownHomePath: "/usuarios",
+    },
+    {
+      role: "VENDEDOR" as const,
+      forbiddenPath: "/contratos/conferir/00000000-0000-4000-8000-0000000000c2",
+      ownHomePath: "/clientes",
+    },
+    {
+      role: "FINANCEIRO" as const,
+      forbiddenPath: "/contratos/conferir/00000000-0000-4000-8000-0000000000c2",
+      ownHomePath: "/fila",
+    },
+    {
+      role: "FINANCEIRO" as const,
       forbiddenPath: "/usuarios",
+      ownHomePath: "/fila",
+    },
+    {
+      role: "FINANCEIRO" as const,
+      forbiddenPath: "/sync",
       ownHomePath: "/fila",
     },
     {
@@ -397,6 +448,30 @@ describe("application router, role menus, and portal shell", () => {
     },
   );
 
+  it.each(["VENDEDOR", "FINANCEIRO"] as const)(
+    "does not read the contract triage for %s",
+    async (role) => {
+      setupAuthMock(USERS[role]);
+      const triageReads: string[] = [];
+      server.use(
+        http.get(`${API_BASE_URL}/api/v1/documents/:id`, ({ params }) => {
+          triageReads.push(String(params.id));
+          return HttpResponse.json({}, { status: 500 });
+        }),
+      );
+
+      renderAppAt("/contratos/conferir/00000000-0000-4000-8000-0000000000c2");
+
+      expect(
+        await screen.findByRole("heading", {
+          level: 1,
+          name: "Você não tem acesso a esta página",
+        }),
+      ).toBeInTheDocument();
+      expect(triageReads).toEqual([]);
+    },
+  );
+
   it("allows shared prototype routes for authorized roles", async () => {
     setupAuthMock(USERS.FINANCEIRO);
     renderAppAt("/painel");
@@ -405,6 +480,18 @@ describe("application router, role menus, and portal shell", () => {
       await screen.findByRole("heading", {
         level: 1,
         name: "Painel do comercial",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("allows GERENTE to open /sync", async () => {
+    setupAuthMock(USERS.GERENTE);
+    renderAppAt("/sync");
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Sincronização com o ERP",
       }),
     ).toBeInTheDocument();
   });

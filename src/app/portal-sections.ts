@@ -32,13 +32,6 @@ export type PortalSectionAvailability =
 const SPRINT_3_DESCRIPTIONS: Partial<
   Record<PortalSectionId, string | Partial<Record<UserRole, string>>>
 > = {
-  importar: "O agente lê os PDFs dos clientes.",
-  risco: {
-    VENDEDOR: "Lista de risco e registro da ligação.",
-    GERENTE: "Clientes com risco alto e quem ligou.",
-  },
-  painel: "Faturamento da semana, atrasos e evolução mensal.",
-  contratos: "Contratos e avisos de renovação.",
   fila: "Aprovar ou recusar pedidos barrados.",
   usuarios:
     "Cadastrar acessos. Nesta sprint, os acessos são criados pela equipe.",
