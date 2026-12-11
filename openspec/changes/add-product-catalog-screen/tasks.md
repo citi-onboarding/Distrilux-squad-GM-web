@@ -11,11 +11,11 @@
 ## 3. Green
 
 - [x] 3.1 Schemas, calls, and queries of the categories and the catalog page; the catalog component; `paged` in `ProductResults`; "Ver catálogo" on the page
-- [ ] 3.2 Run the tests and confirm they pass
+- [x] 3.2 Run the tests and confirm they pass
 
 ## 4. Refactor
 
-- [ ] 4.1 Tidy names and remove duplication with every test still green
+- [x] 4.1 Tidy names and remove duplication with every test still green
 
 ## 5. Consolidation
 

@@ -38,8 +38,8 @@ export function ProductCatalog({
   const [paging, setPaging] = useState({ filters, page: 1 });
   const page = paging.filters === filters ? paging.page : 1;
 
-  const categoriesQuery = useProductCategoriesQuery(client, true);
-  const pageQuery = useCatalogPageQuery(client, { q, category, page }, true);
+  const categoriesQuery = useProductCategoriesQuery(client);
+  const pageQuery = useCatalogPageQuery(client, { q, category, page });
 
   let content;
   if (categoriesQuery.isError || pageQuery.isError) {

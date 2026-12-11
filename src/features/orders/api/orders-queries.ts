@@ -96,12 +96,11 @@ export function useProductSearchQuery(client: ApiClient, q: string) {
   });
 }
 
-/** The categories of the catalog, read only while it is open (S3-19). */
-export function useProductCategoriesQuery(client: ApiClient, enabled: boolean) {
+/** The categories of the catalog; only the open catalog mounts it (S3-19). */
+export function useProductCategoriesQuery(client: ApiClient) {
   return useQuery({
     queryKey: orderQueryKeys.categories,
     queryFn: ({ signal }) => fetchProductCategories(client, signal),
-    enabled,
     staleTime: PRODUCTS_STALE_MS,
     retry: false,
   });
@@ -111,12 +110,10 @@ export function useProductCategoriesQuery(client: ApiClient, enabled: boolean) {
 export function useCatalogPageQuery(
   client: ApiClient,
   params: { q: string; category: string | null; page: number },
-  enabled: boolean,
 ) {
   return useQuery({
     queryKey: orderQueryKeys.catalog(params.q, params.category, params.page),
     queryFn: ({ signal }) => fetchCatalogPage(client, params, signal),
-    enabled,
     staleTime: PRODUCTS_STALE_MS,
     retry: false,
   });
