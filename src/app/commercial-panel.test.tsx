@@ -87,6 +87,49 @@ function overdueBody(customers = OVERDUE_CUSTOMERS) {
   };
 }
 
+type Month = {
+  month: string;
+  historyCents: number;
+  erpCents: number;
+  totalCents: number;
+  partial: boolean;
+};
+
+const MONTHS: Month[] = [
+  {
+    month: "2025-03",
+    historyCents: 100_000,
+    erpCents: 0,
+    totalCents: 100_000,
+    partial: false,
+  },
+  {
+    month: "2026-10",
+    historyCents: 30_000,
+    erpCents: 52_000,
+    totalCents: 82_000,
+    partial: false,
+  },
+  {
+    month: "2026-11",
+    historyCents: 0,
+    erpCents: 260_000,
+    totalCents: 260_000,
+    partial: false,
+  },
+  {
+    month: "2026-12",
+    historyCents: 0,
+    erpCents: 50_000,
+    totalCents: 50_000,
+    partial: true,
+  },
+];
+
+function monthlyBody(months = MONTHS) {
+  return { months, dataAsOf: "2026-12-09T13:00:00.000Z" };
+}
+
 type Answer = (url: URL) => Response | Promise<Response>;
 
 function renderPanel({
@@ -94,10 +137,12 @@ function renderPanel({
   path = "/painel",
   week = (() => HttpResponse.json(weekBody())) as Answer,
   overdue = (() => HttpResponse.json(overdueBody())) as Answer,
+  monthly = (() => HttpResponse.json(monthlyBody())) as Answer,
   syncStatus = FRESH_SYNC_STATUS as object,
 } = {}) {
   const weekRequests: URL[] = [];
   const overdueRequests: URL[] = [];
+  const monthlyRequests: URL[] = [];
   server.use(
     http.get(`${API_BASE_URL}/api/v1/auth/me`, () =>
       HttpResponse.json({ user: TEST_USERS[role] }),
@@ -115,6 +160,11 @@ function renderPanel({
       overdueRequests.push(url);
       return overdue(url);
     }),
+    http.get(`${API_BASE_URL}/api/v1/indicators/monthly`, ({ request }) => {
+      const url = new URL(request.url);
+      monthlyRequests.push(url);
+      return monthly(url);
+    }),
   );
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(
@@ -129,7 +179,7 @@ function renderPanel({
       </ApiClientProvider>
     </QueryClientProvider>,
   );
-  return { router, weekRequests, overdueRequests };
+  return { router, weekRequests, overdueRequests, monthlyRequests };
 }
 
 function addressParam(
@@ -555,5 +605,311 @@ describe("commercial panel: time, loading, and failure", () => {
         screen.queryByText("Faturamento da semana"),
       ).not.toBeInTheDocument(),
     );
+  });
+});
+
+describe("commercial panel: monthly evolution", () => {
+  it("opens the monthly tab with the chart, the legend, and the table, and keeps it in the address", async () => {
+    const user = userEvent.setup();
+    const { router } = renderPanel();
+
+    await user.click(
+      await screen.findByRole("tab", { name: "Evolução mensal" }),
+    );
+
+    const table = await screen.findByRole("table", {
+      name: "Faturamento por mês",
+    });
+    expect(addressParam(router, "aba")).toBe("evolucao");
+    expect(
+      screen.getByText(
+        "Faturamento por mês, de janeiro de 2025 até o mês atual.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "Gráfico do faturamento por mês" }),
+    ).toBeInTheDocument();
+    const legend = screen.getByRole("list", { name: "Legenda do gráfico" });
+    expect(
+      within(legend)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Histórico das planilhas", "ERP"]);
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((header) => header.textContent),
+    ).toEqual(["Cliente", "Vendedor", "Valor vencido", "Maior atraso"]);
+    const [first, second] = within(table).getAllByRole("row").slice(1) as [
+      HTMLElement,
+      HTMLElement,
+    ];
+    expect(
+      within(first).getByRole("link", { name: "Elétrica Fictícia Um" }),
+    ).toHaveAttribute("href", "/clientes/C0001");
+    expect(within(first).getByText("C0001")).toBeInTheDocument();
+    expect(within(first).getByText("Bruno")).toBeInTheDocument();
+    expect(within(first).getByText("R$ 1.600,00")).toBeInTheDocument();
+    expect(within(first).getByText("30 dias")).toBeInTheDocument();
+    expect(
+      within(second).getByText("Cliente sem cadastro sincronizado"),
+    ).toBeInTheDocument();
+    expect(within(second).getByText("C0050")).toBeInTheDocument();
+    expect(within(second).getByText("1 dia")).toBeInTheDocument();
+    expect(within(second).queryByRole("link")).not.toBeInTheDocument();
+    expect(overdueRequests.at(-1)?.searchParams.has("vendedor")).toBe(false);
+  });
+
+  it("counts one late customer in the singular", async () => {
+    renderPanel({
+      path: "/painel?aba=atrasos",
+      overdue: () =>
+        HttpResponse.json(overdueBody(OVERDUE_CUSTOMERS.slice(0, 1))),
+    });
+
+    expect(
+      await screen.findByText("1 cliente com títulos vencidos"),
+    ).toBeInTheDocument();
+  });
+
+  it("filters by portfolio through the address", async () => {
+    const user = userEvent.setup();
+    const { router, overdueRequests } = renderPanel({
+      path: "/painel?aba=atrasos",
+      overdue: (url) =>
+        HttpResponse.json(
+          overdueBody(
+            url.searchParams.get("vendedor") === "Bruno"
+              ? OVERDUE_CUSTOMERS.slice(0, 1)
+              : OVERDUE_CUSTOMERS,
+          ),
+        ),
+    });
+
+    const select = await screen.findByLabelText("Carteira");
+    expect(
+      within(select)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Todas as carteiras", "Ana Lúcia", "Bruno"]);
+
+    await user.selectOptions(select, "Bruno");
+    expect(
+      await screen.findByText("1 cliente com títulos vencidos"),
+    ).toBeInTheDocument();
+    expect(addressParam(router, "carteira")).toBe("Bruno");
+    expect(overdueRequests.at(-1)?.searchParams.get("vendedor")).toBe("Bruno");
+
+    await user.selectOptions(
+      screen.getByLabelText("Carteira"),
+      "Todas as carteiras",
+    );
+    expect(
+      await screen.findByText("2 clientes com títulos vencidos"),
+    ).toBeInTheDocument();
+    expect(addressParam(router, "carteira")).toBeNull();
+    // Every portfolio was asked first without `vendedor`; the cached answer comes back.
+    expect(overdueRequests[0]?.searchParams.has("vendedor")).toBe(false);
+  });
+
+  it("says when nobody is late", async () => {
+    renderPanel({
+      path: "/painel?aba=atrasos",
+      overdue: () => HttpResponse.json(overdueBody([])),
+    });
+
+    expect(
+      await screen.findByText("Nenhum cliente com títulos vencidos."),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("commercial panel: time, loading, and failure", () => {
+  it("shows the time of the data in Recife", async () => {
+    renderPanel();
+
+    expect(
+      await screen.findByText(
+        "Atualizado com a sincronização de 09/12/2026 às 10:00",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("says when the data was never synchronized", async () => {
+    renderPanel({
+      week: () => HttpResponse.json(weekBody({ dataAsOf: null })),
+    });
+
+    expect(
+      await screen.findByText("Ainda sem sincronização com o ERP"),
+    ).toBeInTheDocument();
+  });
+
+  it("offers to try again after a failure", async () => {
+    const user = userEvent.setup();
+    let fail = true;
+    renderPanel({
+      week: () =>
+        fail
+          ? HttpResponse.json({ title: "Error" }, { status: 500 })
+          : HttpResponse.json(weekBody()),
+    });
+
+    expect(
+      await screen.findByText("Não foi possível carregar o painel."),
+    ).toBeInTheDocument();
+    fail = false;
+    await user.click(screen.getByRole("button", { name: "Tentar novamente" }));
+
+    expect(
+      await screen.findByText("Semana de 07/12 a 09/12/2026"),
+    ).toBeInTheDocument();
+  });
+
+  it("warns when the receivables are outdated", async () => {
+    renderPanel({
+      syncStatus: {
+        ...FRESH_SYNC_STATUS,
+        resources: FRESH_SYNC_STATUS.resources.map((resource) =>
+          resource.resource === "receivables"
+            ? {
+                ...resource,
+                lastSuccessAt: "2026-12-09T12:00:00.000Z",
+                stale: true,
+              }
+            : resource,
+        ),
+        oldestSuccessAt: "2026-12-09T12:00:00.000Z",
+      },
+    });
+
+    expect(
+      await screen.findByText(/Os dados de títulos podem estar desatualizados/),
+    ).toBeInTheDocument();
+  });
+
+  it("waits for the API before showing numbers", async () => {
+    renderPanel({ week: () => new Promise<Response>(() => undefined) });
+
+    expect(
+      await screen.findByText("Carregando o painel..."),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.queryByText("Faturamento da semana"),
+      ).not.toBeInTheDocument(),
+    );
+  });
+});
+
+describe("commercial panel: monthly evolution", () => {
+  it("opens the monthly tab with the chart, the legend, and the table, and keeps it in the address", async () => {
+    const user = userEvent.setup();
+    const { router } = renderPanel();
+
+    await user.click(
+      await screen.findByRole("tab", { name: "Evolução mensal" }),
+    );
+
+    const table = await screen.findByRole("table", {
+      name: "Faturamento por mês",
+    });
+    expect(addressParam(router, "aba")).toBe("evolucao");
+    expect(
+      screen.getByText(
+        "Faturamento por mês, de janeiro de 2025 até o mês atual.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "Gráfico do faturamento por mês" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Histórico das planilhas", { selector: "li *, li" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("ERP", { selector: "li *, li" }),
+    ).toBeInTheDocument();
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((cell) => cell.textContent),
+    ).toEqual(["Mês", "Histórico das planilhas", "ERP", "Total"]);
+    expect(rowsOf(table)).toEqual([
+      ["mar/2025", "R$ 1.000,00", "R$ 0,00", "R$ 1.000,00"],
+      ["out/2026", "R$ 300,00", "R$ 520,00", "R$ 820,00"],
+      ["nov/2026", "R$ 0,00", "R$ 2.600,00", "R$ 2.600,00"],
+      ["dez/2026 (parcial)", "R$ 0,00", "R$ 500,00", "R$ 500,00"],
+    ]);
+    expect(
+      screen.getByText(
+        "Um título que está no histórico e no ERP conta uma vez, pelo ERP.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Atualizado com a sincronização de 09/12/2026 às 10:00"),
+    ).toBeInTheDocument();
+  });
+
+  it("labels the current month's bar as partial", async () => {
+    renderPanel({ path: "/painel?aba=evolucao" });
+
+    const chart = await screen.findByRole("img", {
+      name: "Gráfico do faturamento por mês",
+    });
+    expect(within(chart).getByText("parcial")).toBeInTheDocument();
+    expect(within(chart).getAllByText("parcial")).toHaveLength(1);
+  });
+
+  it("opens from the address and asks only for the monthly invoicing", async () => {
+    const { weekRequests, overdueRequests, monthlyRequests } = renderPanel({
+      role: "FINANCEIRO",
+      path: "/painel?aba=evolucao",
+    });
+
+    expect(
+      await screen.findByRole("table", { name: "Faturamento por mês" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: "Evolução mensal" }),
+    ).toHaveAttribute("aria-selected", "true");
+    expect(monthlyRequests).toHaveLength(1);
+    expect(weekRequests).toHaveLength(0);
+    expect(overdueRequests).toHaveLength(0);
+  });
+
+  it("offers to try again after a failure", async () => {
+    const user = userEvent.setup();
+    let fail = true;
+    renderPanel({
+      path: "/painel?aba=evolucao",
+      monthly: () =>
+        fail
+          ? HttpResponse.json({ title: "Error" }, { status: 500 })
+          : HttpResponse.json(monthlyBody()),
+    });
+
+    expect(
+      await screen.findByText("Não foi possível carregar o painel."),
+    ).toBeInTheDocument();
+    fail = false;
+    await user.click(screen.getByRole("button", { name: "Tentar novamente" }));
+
+    expect(
+      await screen.findByRole("table", { name: "Faturamento por mês" }),
+    ).toBeInTheDocument();
+  });
+
+  it("waits for the API before showing the months", async () => {
+    renderPanel({
+      path: "/painel?aba=evolucao",
+      monthly: () => new Promise<Response>(() => undefined),
+    });
+
+    expect(
+      await screen.findByText("Carregando o painel..."),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("table", { name: "Faturamento por mês" }),
+    ).not.toBeInTheDocument();
   });
 });
