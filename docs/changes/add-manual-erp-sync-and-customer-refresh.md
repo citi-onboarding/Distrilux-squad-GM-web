@@ -5,7 +5,7 @@ status: in-progress
 owners: [Squad GM]
 tags: [erp-sync, customers, navigation, web, us-003]
 related_adrs: []
-openspec_change: openspec/changes/add-manual-erp-sync-and-customer-refresh/
+openspec_change: openspec/changes/archive/2026-12-11-add-manual-erp-sync-and-customer-refresh/
 ---
 
 # Manual ERP synchronization trigger and on-demand customer refresh (US-003, web)
@@ -55,7 +55,7 @@ Run on branch `feat/manual-erp-sync-web` on 2026-12-11:
 - `pnpm format:check` (post review fix) → passed (`All matched files use Prettier code style!`).
 - `pnpm typecheck` (post review fix) → passed (`tsc --noEmit`, exit `0`, `11s`).
 - `pnpm lint` (post review fix) → passed (`eslint .`, exit `0`, `12s`).
-- `pnpm verify` (default Vitest parallelism, before review fix) → hit intermittent jsdom CPU-contention timeouts on unrelated files under full worker fan-out (first `src/app/draft-order-screen.test.tsx:576`, which then passed `45/45` standalone in `13.88s` and `45/45` inside the next full run; second `src/app/router.test.tsx:134`, `617/618`).
+- `pnpm verify` (CI 4-CPU runner parity: `CI=true OPENSPEC_TELEMETRY=0 taskset -c 0-3 pnpm verify`, post review fix) → exit `0` (`1m23s`): `tsc --noEmit`, `eslint .`, `vitest run` (`Test Files 56 passed (56) | Tests 618 passed (618)`, `61.29s`), `spec:validate` (`Totals: 16 passed, 0 failed (16 items)`), and `skills:check` (`7 skills citi-*`, `6 skills openspec-*`). _(Unbounded 16-thread local runs hit intermittent jsdom CPU-contention timeouts on unrelated tests `draft-order-screen.test.tsx:576` and `router.test.tsx:134`.)_
 - `pnpm test:coverage --maxWorkers=4` (post review fix) → exit `0` (`Test Files 56 passed (56) | Tests 618 passed (618)`, `81.72s`; coverage `97.14% Stmts | 90.7% Branch | 97.7% Funcs | 97.44% Lines`).
 - `pnpm spec:validate` (`openspec validate --all --strict --no-interactive`) → exit `0` (`Totals: 16 passed, 0 failed (16 items)`).
 - `pnpm skills:check` → exit `0` (`7 skills citi-*`, `6 skills openspec-*`).
@@ -65,13 +65,13 @@ Run on branch `feat/manual-erp-sync-web` on 2026-12-11:
 
 ## Related artifacts
 
-- Proposal: [`openspec/changes/add-manual-erp-sync-and-customer-refresh/proposal.md`](../../openspec/changes/add-manual-erp-sync-and-customer-refresh/proposal.md)
-- Delta specifications:
-  - [`openspec/changes/add-manual-erp-sync-and-customer-refresh/specs/erp-sync/spec.md`](../../openspec/changes/add-manual-erp-sync-and-customer-refresh/specs/erp-sync/spec.md)
-  - [`openspec/changes/add-manual-erp-sync-and-customer-refresh/specs/customers/spec.md`](../../openspec/changes/add-manual-erp-sync-and-customer-refresh/specs/customers/spec.md)
-  - [`openspec/changes/add-manual-erp-sync-and-customer-refresh/specs/portal-navigation/spec.md`](../../openspec/changes/add-manual-erp-sync-and-customer-refresh/specs/portal-navigation/spec.md)
-- Design: [`openspec/changes/add-manual-erp-sync-and-customer-refresh/design.md`](../../openspec/changes/add-manual-erp-sync-and-customer-refresh/design.md)
-- Tasks: [`openspec/changes/add-manual-erp-sync-and-customer-refresh/tasks.md`](../../openspec/changes/add-manual-erp-sync-and-customer-refresh/tasks.md)
+- Proposal: [`openspec/changes/archive/2026-12-11-add-manual-erp-sync-and-customer-refresh/proposal.md`](../../openspec/changes/archive/2026-12-11-add-manual-erp-sync-and-customer-refresh/proposal.md)
+- Main specifications (synced):
+  - [`openspec/specs/erp-sync/spec.md`](../../openspec/specs/erp-sync/spec.md)
+  - [`openspec/specs/customers/spec.md`](../../openspec/specs/customers/spec.md)
+  - [`openspec/specs/portal-navigation/spec.md`](../../openspec/specs/portal-navigation/spec.md)
+- Design: [`openspec/changes/archive/2026-12-11-add-manual-erp-sync-and-customer-refresh/design.md`](../../openspec/changes/archive/2026-12-11-add-manual-erp-sync-and-customer-refresh/design.md)
+- Tasks: [`openspec/changes/archive/2026-12-11-add-manual-erp-sync-and-customer-refresh/tasks.md`](../../openspec/changes/archive/2026-12-11-add-manual-erp-sync-and-customer-refresh/tasks.md)
 - ADR: **Not applicable** — evaluated against [`docs/adr/README.md`](../adr/README.md). This change reuses existing API-client, TanStack Query (no background polling), Zod strict-object validation, `America/Recife` datetime formatting (`parseAbsolute`), and design-system patterns without introducing a new dependency, infrastructure provider, or web architectural boundary. Cross-project ERP gateway and rate-limiting rules remain governed by `pta-api` ADR-0002 (proposed) and ADR-0003 (accepted).
 - Companion repository change: `Distrilux-squad-GM-api` `openspec/changes/add-manual-erp-sync-and-customer-refresh/` (`docs/changes/add-manual-erp-sync-and-customer-refresh.md`).
 

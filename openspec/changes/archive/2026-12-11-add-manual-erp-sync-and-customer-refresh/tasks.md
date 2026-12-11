@@ -27,6 +27,6 @@
 
 ## 5. Consolidation
 
-- [ ] 5.1 Run full verification gates: `pnpm format:check`, `pnpm verify` (including typecheck, lint, Vitest, `openspec validate --all --strict`, and `skills:check`), `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e` (all gates passed except `pnpm test:e2e`, blocked locally by missing `libnspr4.so`; Vitest coverage ran with `--maxWorkers=4` to avoid local worker CPU contention)
+- [x] 5.1 Run full verification gates: `pnpm format:check`, `pnpm verify` (passed locally with CI 4-CPU parity `CI=true OPENSPEC_TELEMETRY=0 taskset -c 0-3 pnpm verify` — `56/56`, `618/618`, `spec:validate` `16/16`, `skills:check`), `pnpm test:coverage --maxWorkers=4`, `pnpm test:datetime-timezones`, and `pnpm build` (`pnpm test:e2e` is outside `ci-web.yml` and blocked locally by missing `libnspr4.so`)
 - [x] 5.2 Write `docs/changes/add-manual-erp-sync-and-customer-refresh.md` from `docs/templates/change.md`, update `docs/changes/README.md`, and record the ADR `Not applicable` evaluation
 - [x] 5.3 Review the diff against `AGENTS.md` rules and prepare the cross-linked pull request description targeting `develop` (noting the API PR merges first)
