@@ -212,6 +212,7 @@ describe("auth API client and role helpers", () => {
       ["/clientes", "Clientes"],
       ["/importar", "Triagem de documentos"],
       ["/pedidos", "Pedidos"],
+      ["/sync", "Sincronização com o ERP"],
     ]);
 
     expect(
@@ -237,6 +238,10 @@ describe("auth API client and role helpers", () => {
     expect(PORTAL_ROUTE_PERMISSIONS["/fila"]).toEqual(["FINANCEIRO"]);
     expect(PORTAL_ROUTE_PERMISSIONS["/contratos"]).toEqual(["GERENTE"]);
     expect(PORTAL_ROUTE_PERMISSIONS["/usuarios"]).toEqual(["ADMINISTRADOR"]);
+    expect(PORTAL_ROUTE_PERMISSIONS["/sync"]).toEqual([
+      "ADMINISTRADOR",
+      "GERENTE",
+    ]);
     expect(PORTAL_ROUTE_PERMISSIONS["/clientes"]).toEqual([
       "VENDEDOR",
       "GERENTE",

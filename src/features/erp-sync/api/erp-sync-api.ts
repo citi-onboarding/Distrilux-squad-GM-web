@@ -4,6 +4,8 @@ import type { ErpSyncRun, ErpSyncStatus } from "../types/erp-sync";
 import {
   erpSyncRunsResponseSchema,
   erpSyncStatusSchema,
+  triggerErpSyncResponseSchema,
+  type ManualErpSyncResult,
 } from "./erp-sync-schemas";
 
 export async function fetchErpSyncStatus(
@@ -17,7 +19,7 @@ export async function fetchErpSyncStatus(
   });
 }
 
-/** Today's runs, most recent first; administrators only. */
+/** Today's runs, most recent first; administrators and managers only. */
 export async function fetchErpSyncRuns(
   client: ApiClient,
   signal?: AbortSignal,
@@ -29,4 +31,14 @@ export async function fetchErpSyncRuns(
   });
 
   return response.runs;
+}
+
+/** Triggers an immediate incremental ERP synchronization through the API limiter. */
+export async function triggerManualErpSync(
+  client: ApiClient,
+): Promise<ManualErpSyncResult> {
+  return client.request("/api/v1/erp-sync/runs", {
+    method: "POST",
+    schema: triggerErpSyncResponseSchema,
+  });
 }

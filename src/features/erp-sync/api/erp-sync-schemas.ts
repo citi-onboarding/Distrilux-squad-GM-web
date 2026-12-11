@@ -24,25 +24,42 @@ export const erpSyncStatusSchema = z.strictObject({
   erpUnavailable: z.boolean(),
 });
 
-export const erpSyncRunsResponseSchema = z.strictObject({
-  runs: z.array(
+export const erpSyncRunSchema = z.strictObject({
+  id: z.string().min(1),
+  startedAt: z.iso.datetime(),
+  finishedAt: z.iso.datetime(),
+  result: runResultSchema,
+  resources: z.array(
     z.strictObject({
-      id: z.string().min(1),
-      startedAt: z.iso.datetime(),
-      finishedAt: z.iso.datetime(),
-      result: runResultSchema,
-      resources: z.array(
-        z.strictObject({
-          resource: resourceSchema,
-          mode: z.enum(["full", "incremental"]).nullable(),
-          ok: z.boolean(),
-          read: z.int().nonnegative(),
-          changed: z.int().nonnegative(),
-          rejected: z.int().nonnegative(),
-          // Any string: an error kind added later must not break the screen.
-          errorKind: z.string().nullable(),
-        }),
-      ),
+      resource: resourceSchema,
+      mode: z.enum(["full", "incremental"]).nullable(),
+      ok: z.boolean(),
+      read: z.int().nonnegative(),
+      changed: z.int().nonnegative(),
+      rejected: z.int().nonnegative(),
+      // Any string: an error kind added later must not break the screen.
+      errorKind: z.string().nullable(),
     }),
   ),
 });
+
+export const erpSyncRunsResponseSchema = z.strictObject({
+  runs: z.array(erpSyncRunSchema),
+});
+
+export const triggerErpSyncResponseSchema = z.strictObject({
+  run: erpSyncRunSchema,
+  status: erpSyncStatusSchema,
+});
+
+export const COOLDOWN_PROBLEM_TYPE =
+  "https://distrilux.dev/problems/erp-sync-cooldown";
+export const ERP_RATE_LIMIT_PROBLEM_TYPE =
+  "https://distrilux.dev/problems/erp-rate-limited";
+
+export const triggerErpSyncProblemSchema = z.object({
+  type: z.string().optional(),
+  retryAfterAt: z.iso.datetime().optional(),
+});
+
+export type ManualErpSyncResult = z.output<typeof triggerErpSyncResponseSchema>;

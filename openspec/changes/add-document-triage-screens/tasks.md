@@ -34,4 +34,4 @@
 - [x] 6.3 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e`
 - [x] 6.4 Manual check in the browser against the local API with fictional PDFs
 - [x] 6.5 Write `docs/changes/add-document-triage-screens.md` from the template, add it to the index, and evaluate an ADR
-- [ ] 6.6 Review with `citi-review-change` and write the pull request text, linking the `pta-api` pull request #19
+- [x] 6.6 Review with `citi-review-change` and write the pull request text, linking the `pta-api` pull request #19

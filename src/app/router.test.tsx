@@ -193,6 +193,7 @@ describe("application router, role menus, and portal shell", () => {
         ["Clientes", "/clientes"],
         ["Triagem de documentos", "/importar"],
         ["Pedidos", "/pedidos"],
+        ["Sincronização com o ERP", "/sync"],
       ] as const,
     },
     {
@@ -347,6 +348,11 @@ describe("application router, role menus, and portal shell", () => {
       ownHomePath: "/clientes",
     },
     {
+      role: "VENDEDOR" as const,
+      forbiddenPath: "/sync",
+      ownHomePath: "/clientes",
+    },
+    {
       role: "GERENTE" as const,
       forbiddenPath: "/fila",
       ownHomePath: "/painel",
@@ -384,6 +390,11 @@ describe("application router, role menus, and portal shell", () => {
     {
       role: "FINANCEIRO" as const,
       forbiddenPath: "/usuarios",
+      ownHomePath: "/fila",
+    },
+    {
+      role: "FINANCEIRO" as const,
+      forbiddenPath: "/sync",
       ownHomePath: "/fila",
     },
     {
@@ -435,6 +446,18 @@ describe("application router, role menus, and portal shell", () => {
       await screen.findByRole("heading", {
         level: 1,
         name: "Painel do comercial",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("allows GERENTE to open /sync", async () => {
+    setupAuthMock(USERS.GERENTE);
+    renderAppAt("/sync");
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Sincronização com o ERP",
       }),
     ).toBeInTheDocument();
   });

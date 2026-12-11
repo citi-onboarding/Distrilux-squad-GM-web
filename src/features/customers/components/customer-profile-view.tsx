@@ -143,9 +143,13 @@ function OverdueReceivables({
 
 export function CustomerProfileView({
   profile,
+  refreshAction,
+  refreshFeedback,
   followUp,
 }: {
   profile: CustomerProfile;
+  refreshAction?: ReactNode;
+  refreshFeedback?: ReactNode;
   /** The risk and the calls, composed by the page (S3-10); features do not import each other. */
   followUp?: ReactNode;
 }) {
@@ -162,8 +166,14 @@ export function CustomerProfileView({
             ? "Dados ainda não sincronizados com o ERP."
             : `Dados de ${formatDataAsOf(profile.dataAsOf)}`
         }
-        actions={<NewOrderAction profile={profile} />}
+        actions={
+          <div className="flex flex-wrap items-start gap-2">
+            {refreshAction}
+            <NewOrderAction profile={profile} />
+          </div>
+        }
       />
+      {refreshFeedback}
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* grid-cols-1 keeps each card within the column, so wide tables scroll inside it. */}

@@ -89,6 +89,7 @@ export const ROLE_NAVIGATION_ITEMS: Record<
     { id: "clientes", label: "Clientes", to: "/clientes" },
     { id: "importar", label: "Triagem de documentos", to: "/importar" },
     { id: "pedidos", label: "Pedidos", to: "/pedidos" },
+    { id: "sync", label: "Sincronização com o ERP", to: "/sync" },
   ],
   FINANCEIRO: [
     { id: "fila", label: "Fila do financeiro", to: "/fila" },
@@ -120,7 +121,7 @@ export const PORTAL_ROUTE_PERMISSIONS = {
   "/fila": ["FINANCEIRO"],
   "/usuarios": ["ADMINISTRADOR"],
   "/carga": ["ADMINISTRADOR"],
-  "/sync": ["ADMINISTRADOR"],
+  "/sync": ["ADMINISTRADOR", "GERENTE"],
 } as const satisfies Record<PortalRoutePath, readonly UserRole[]>;
 
 const PORTAL_SUBROUTE_PARENT_MAP: Record<string, PortalRoutePath> = {
