@@ -2,28 +2,16 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import type { ApiClient } from "@/shared/lib/api/create-client";
-import { ApiError } from "@/shared/lib/api/errors";
 import { Banner } from "@/shared/ui/banner";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { Dialog } from "@/shared/ui/dialog";
 
 import { useDiscardMutation } from "../api/document-triage-queries";
-import {
-  problemSchema,
-  type TriageStatus,
-} from "../api/document-triage-schemas";
-import { DISCARD_FAILED, discardedNote } from "../lib/triage-labels";
+import type { TriageStatus } from "../api/document-triage-schemas";
+import { discardRefusal } from "../lib/discard-refusal";
+import { discardedNote } from "../lib/triage-labels";
 import { TRIAGE_HOME_PATH, TRIAGE_LINK_CLASSES } from "../lib/triage-paths";
-
-/** A refusal (`409`) shows the API's sentence; anything else a retry. */
-function refusalOf(error: unknown): string {
-  if (error instanceof ApiError && error.status === 409) {
-    const problem = problemSchema.safeParse(error.body);
-    if (problem.success) return problem.data.detail;
-  }
-  return DISCARD_FAILED;
-}
 
 export type DiscardDocumentProps = {
   client: ApiClient;
@@ -71,7 +59,7 @@ export function DiscardDocument({ client, documentId }: DiscardDocumentProps) {
       >
         {discard.isError ? (
           <Banner tone="danger" role="alert">
-            {refusalOf(discard.error)}
+            {discardRefusal(discard.error)}
           </Banner>
         ) : null}
       </Dialog>
