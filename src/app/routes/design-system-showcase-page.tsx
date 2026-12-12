@@ -23,20 +23,20 @@ import { Timeline } from "@/shared/ui/timeline";
 import { Toast } from "@/shared/ui/toast";
 
 const swatches = [
-  { name: "background", hex: "#081428", className: "bg-background" },
-  { name: "background-deep", hex: "#050C18", className: "bg-background-deep" },
-  { name: "surface", hex: "#0B1C35", className: "bg-surface" },
+  { name: "background", hex: "#060D1B", className: "bg-background" },
+  { name: "background-deep", hex: "#040913", className: "bg-background-deep" },
+  { name: "surface", hex: "#0D1D36", className: "bg-surface" },
   {
     name: "surface-elevated",
     hex: "#0E213D",
     className: "bg-surface-elevated",
   },
   { name: "surface-muted", hex: "#12294A", className: "bg-surface-muted" },
-  { name: "brand", hex: "#F2B705", className: "bg-brand" },
-  { name: "accent", hex: "#3D7BE0", className: "bg-accent" },
-  { name: "success", hex: "#6EE7B0", className: "bg-success" },
-  { name: "warning", hex: "#FFC94D", className: "bg-warning" },
-  { name: "danger", hex: "#FF9A8F", className: "bg-danger" },
+  { name: "brand", hex: "#F6C21A", className: "bg-brand" },
+  { name: "accent", hex: "#3D8BFF", className: "bg-accent" },
+  { name: "success", hex: "#5EE6A8", className: "bg-success" },
+  { name: "warning", hex: "#FFC65C", className: "bg-warning" },
+  { name: "danger", hex: "#FF8A80", className: "bg-danger" },
 ] as const;
 
 type ShowcaseCustomerRow = {

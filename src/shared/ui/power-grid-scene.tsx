@@ -110,6 +110,21 @@ export function PowerGridScene() {
           pathLength={100}
           className="ds-grid-pulse ds-grid-pulse-blue"
         />
+        <path
+          d={CABLES[2]}
+          pathLength={100}
+          className="ds-grid-pulse ds-grid-pulse-gold ds-grid-pulse-late"
+        />
+        <path
+          d={FLOOR_RAYS[5]}
+          pathLength={100}
+          className="ds-grid-streak ds-grid-pulse-gold"
+        />
+        <path
+          d={FLOOR_RAYS[14]}
+          pathLength={100}
+          className="ds-grid-streak ds-grid-pulse-blue ds-grid-streak-late"
+        />
       </svg>
       <div className="ds-grid-horizon" />
       <div className="ds-grid-vignette" />

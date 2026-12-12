@@ -56,17 +56,14 @@ export function LoginForm({
 
   return (
     <div className="ds-fade">
-      <h2 className="text-ink-strong text-center text-[28px] font-bold">
+      <h2 className="font-display text-ink-strong text-center text-[30px] font-bold">
         Entrar
       </h2>
-      <p className="text-ink-muted mt-2 text-center text-sm leading-relaxed">
-        Informe seu e-mail corporativo e senha para acessar sua área.
-      </p>
 
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="mt-6 grid gap-4"
+        className="mt-5 grid gap-4"
         aria-label="Formulário de entrada no portal"
       >
         {errorMessage ? <Banner tone="danger">{errorMessage}</Banner> : null}
@@ -86,6 +83,7 @@ export function LoginForm({
           }}
           error={emailError}
           required
+          showRequiredText={false}
           disabled={isSubmitting}
         />
 
@@ -104,6 +102,7 @@ export function LoginForm({
           }}
           error={passwordError}
           required
+          showRequiredText={false}
           disabled={isSubmitting}
           trailingAction={
             <button

@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 
 import { BrandMark } from "@/shared/ui/brand-mark";
+import { PowerGridScene } from "@/shared/ui/power-grid-scene";
 
 import { AuthScreenLayout } from "../components/auth-screen-layout";
 import { EnergizedBrandMark } from "../components/energized-brand-mark";
@@ -150,4 +151,13 @@ describe("energized sign-in scene (visual v2)", () => {
       }
     },
   );
+});
+
+describe("power grid scene streaks (prototype middle ground)", () => {
+  it("runs light on all three cables and two streaks on the floor", () => {
+    const { container } = render(<PowerGridScene />);
+
+    expect(container.querySelectorAll(".ds-grid-pulse")).toHaveLength(3);
+    expect(container.querySelectorAll(".ds-grid-streak")).toHaveLength(2);
+  });
 });

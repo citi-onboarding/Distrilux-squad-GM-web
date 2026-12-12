@@ -37,7 +37,7 @@ These choices cross every screen, and the motion rules bind the five later visua
    - `@fontsource/barlow` and `@fontsource/barlow-semi-condensed` are removed.
 2. **Radii** (replaces the radius values of ADR-0001 decision 4): `--radius-md`, `--radius-lg`, and `--radius-xl` become 12, 16, and 22 px.
    - The other radius tokens and every color token are unchanged.
-   - The brand gold stays `#F2B705`, not the prototype's `#f6c21a`, so every contrast pair of ADR-0001 decision 3 still holds.
+   - Amended on 2026-12-11 (change `match-prototype-palette-and-sign-in`): the color tokens take the prototype's exact palette, brand gold `#F6C21A` included, at João's request; the contrast pairs of ADR-0001 decision 3 are checked again by the token test.
 3. **Brand mark:**
    - `BrandMark`, still one of the primitives of ADR-0001 decision 7, draws the plug-and-bolt in the brand token.
    - The mark is always decorative (`aria-hidden`); the name "DistriLux" stays as text.
@@ -46,7 +46,7 @@ These choices cross every screen, and the motion rules bind the five later visua
 4. **Animation performance budget, for every screen:**
    - Keyframes change only `transform` and `opacity`, with `stroke-dashoffset` allowed for SVG strokes.
    - An idle screen does no layout work.
-   - At most 4 infinite animations run on a screen.
+   - At most 8 infinite animations run on a screen (amended on 2026-12-11 from 4, a middle ground João chose to bring back more of the prototype's motion).
    - At most 2 visible surfaces use `backdrop-filter`, never list items and never over an animated area. Each turns opaque where blur is unsupported.
    - Decorative infinite animations pause when off screen or when the tab is hidden.
      - The shared status indicators are exempt: the spinner, the skeleton sheen, and the live sync dot.
@@ -58,7 +58,7 @@ These choices cross every screen, and the motion rules bind the five later visua
    - A unit test rejects keyframes that change any other property, and blurred surfaces without the opaque fallback.
    - `e2e/visual-identity.spec.ts` checks every screen a delivery touches, in Chromium, at desktop and 390 px:
      - no idle layout (CDP `LayoutCount`, both readings in one session);
-     - at most 4 running infinite animations;
+     - at most 8 running infinite animations;
      - at most 2 blurred surfaces;
      - nothing running with reduced motion.
    - Each later delivery adds its screens to that spec.
@@ -88,7 +88,7 @@ The rest of ADR-0001 stays in force: the palette, contrast, Tailwind tokens, own
 
 Rejected: João approved visual v2 as the official version.
 
-### Adopt the prototype's yellow `#f6c21a`
+### Adopt the prototype's yellow `#f6c21a` (first decision, reversed on 2026-12-11)
 
 Rejected: it would change the brand token and every contrast pair checked by the token test, for a difference hard to notice.
 

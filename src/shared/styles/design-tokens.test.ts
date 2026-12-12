@@ -154,13 +154,24 @@ const ANIMATABLE = new Set(["transform", "opacity", "stroke-dashoffset"]);
 describe("design system tokens", () => {
   const colorTokens = parseColorTokens(globalsCss);
 
-  it("declares the core dark navy and electric gold identity colors", () => {
-    expect(colorTokens.get("background")).toBe("#081428");
-    expect(colorTokens.get("background-deep")).toBe("#050C18");
-    expect(colorTokens.get("surface")).toBe("#0B1C35");
-    expect(colorTokens.get("brand")).toBe("#F2B705");
-    expect(colorTokens.get("ink")).toBe("#EAF0F8");
-    expect(colorTokens.get("ink-inverse")).toBe("#0D2240");
+  it.each([
+    ["background", "#060D1B"],
+    ["background-deep", "#040913"],
+    ["surface", "#0D1D36"],
+    ["brand", "#F6C21A"],
+    ["brand-light", "#FFD84D"],
+    ["ink", "#EEF3FB"],
+    ["ink-secondary", "#C3CFE1"],
+    ["ink-muted", "#97A8C2"],
+    ["ink-inverse", "#1A1300"],
+    ["accent", "#3D8BFF"],
+    ["info", "#7FB2FF"],
+    ["success", "#5EE6A8"],
+    ["warning", "#FFC65C"],
+    ["danger", "#FF8A80"],
+    ["danger-dot", "#FF5A4F"],
+  ])("uses the prototype palette: %s is %s", (token, hex) => {
+    expect(colorTokens.get(token)).toBe(hex);
   });
 
   it.each(textPairs)(
@@ -263,4 +274,58 @@ describe("visual v2 polish runs once", () => {
       expect(rule?.[1]).not.toContain("infinite");
     },
   );
+});
+
+/** Body of the last rule written exactly for `selector`. */
+function lastRule(selector: string): string {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const rules = [
+    ...globalsCss.matchAll(
+      new RegExp(`(?:^|\\n)\\s*${escaped}\\s*\\{([^}]*)\\}`, "g"),
+    ),
+  ];
+  return rules.at(-1)?.[1] ?? "";
+}
+
+describe("prototype cards (match-prototype-palette-and-sign-in)", () => {
+  const colorTokens = parseColorTokens(globalsCss);
+
+  it("fills cards with the prototype's translucent surface and inner highlight", () => {
+    const card = lastRule(".ds-card");
+    expect(card).toContain("rgba(13, 29, 54, 0.62)");
+    expect(card).toContain("inset 0 1px 0 rgba(255, 255, 255, 0.05)");
+    expect(card).toContain("0 18px 50px rgba(0, 0, 0, 0.35)");
+  });
+
+  it("draws card borders in the prototype's line colors", () => {
+    expect(colorTokens.get("border")).toBe("#182439");
+    expect(colorTokens.get("border-elevated")).toBe("#2C3C57");
+  });
+
+  it("lights the featured KPI with the prototype's gold corner", () => {
+    const featured = lastRule(".ds-kpi-featured");
+    expect(featured).toContain("rgba(246, 194, 26, 0.2)");
+    expect(featured).toContain("rgba(246, 194, 26, 0.45)");
+  });
+});
+
+describe("ERP line flow as in the prototype", () => {
+  it("runs one short glowing pulse along the line every 3.2 s", () => {
+    const pulse = lastRule(".ds-cable-pulse");
+    expect(pulse).toContain("stroke-dasharray: 6 94");
+    expect(pulse).toContain("3.2s linear infinite");
+    expect(pulse).toContain("drop-shadow");
+    expect(pulse).not.toContain("non-scaling-stroke");
+  });
+
+  it("speeds the pulses up to 0.8 s while a line is charging", () => {
+    expect(lastRule('[data-cable="work"] .ds-cable-pulse')).toContain(
+      "animation-duration: 0.8s",
+    );
+  });
+
+  it("moves the pulse along the whole line (pathLength 100)", () => {
+    const frames = /@keyframes ds-cable-pulse\s*\{([^]*?)\n\}/.exec(globalsCss);
+    expect(frames?.[1]).toContain("stroke-dashoffset: 0");
+  });
 });

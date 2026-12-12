@@ -669,14 +669,16 @@ describe("ERP sync status in the portal", () => {
 });
 
 describe("ERP lines on the Synchronization screen", () => {
-  function cableTexts() {
+  function lanes() {
     const region = screen.getByRole("region", { name: "Linhas do ERP" });
-    return within(region)
-      .getAllByRole("listitem")
-      .map((item) => item.textContent);
+    return within(region).getAllByRole("listitem");
   }
 
-  it("shows one cable per resource with its state and last success time", async () => {
+  function laneTexts() {
+    return lanes().map((item) => item.textContent);
+  }
+
+  it("shows one line per resource with the last run's mode and counts, and where its data stands", async () => {
     setup({
       user: ADMIN,
       status: statusBody({
@@ -691,28 +693,77 @@ describe("ERP lines on the Synchronization screen", () => {
     renderAt("/sync");
 
     await screen.findByRole("region", { name: "Linhas do ERP" });
-    expect(cableTexts()).toEqual([
-      "ClientesEm dia · 11:50",
-      "ProdutosDesatualizado · 10:00",
-      "TítulosNunca sincronizado",
-    ]);
+    await waitFor(() =>
+      expect(laneTexts()).toEqual([
+        "ClientesIncremental12 lidos · 3 alterados" + "dados de 11:50",
+        "ProdutosIncremental12 lidos · 3 alterados" +
+          "Desatualizado · dados de 10:00",
+        "TítulosIncremental12 lidos · 3 alterados" + "Nunca sincronizado",
+      ]),
+    );
   });
 
-  it("says ERP indisponível on every cable when the ERP is down", async () => {
+  it("says ERP indisponível on every line when the ERP is down", async () => {
     setup({ user: ADMIN, status: statusBody({ erpUnavailable: true }) });
     renderAt("/sync");
 
     await screen.findByRole("region", { name: "Linhas do ERP" });
-    expect(cableTexts()).toEqual([
-      "ClientesERP indisponível · 11:50",
-      "ProdutosERP indisponível · 11:50",
-      "TítulosERP indisponível · 11:50",
-    ]);
+    await waitFor(() =>
+      expect(laneTexts().map((text) => text?.split("alterados")[1])).toEqual([
+        "ERP indisponível · dados de 11:50",
+        "ERP indisponível · dados de 11:50",
+        "ERP indisponível · dados de 11:50",
+      ]),
+    );
   });
 
-  it("runs a pulse on every cable only while a manual sync is pending", async () => {
-    const user = userEvent.setup();
+  it("ends the lines in an ERP tower and a Portal bolt, the Portal lit when every line is up to date", async () => {
     setup({ user: ADMIN });
+    renderAt("/sync");
+
+    const region = await screen.findByRole("region", {
+      name: "Linhas do ERP",
+    });
+    const erp = region.querySelector("[data-sync-node='erp']");
+    const portal = region.querySelector("[data-sync-node='portal']");
+    expect(erp?.querySelector("[data-node-icon='tower']")).not.toBeNull();
+    expect(erp).toHaveTextContent(
+      "ERPFonte de clientes, produtos, preços e títulos",
+    );
+    expect(portal?.querySelector("[data-node-icon='bolt']")).not.toBeNull();
+    expect(portal).toHaveTextContent("PortalEm dia · às 11:50");
+    expect(portal).toHaveAttribute("data-lit", "true");
+  });
+
+  it("counts the lines up to date on the Portal when some are not", async () => {
+    setup({ user: ADMIN, status: statusBody({ stale: ["products"] }) });
+    renderAt("/sync");
+
+    const region = await screen.findByRole("region", {
+      name: "Linhas do ERP",
+    });
+    const portal = region.querySelector("[data-sync-node='portal']");
+    expect(portal).toHaveTextContent("Portal2 de 3 em dia");
+    expect(portal).toHaveAttribute("data-lit", "false");
+  });
+
+  it("runs two pulses on every up-to-date line, none on the others", async () => {
+    setup({ user: ADMIN, status: statusBody({ stale: ["products"] }) });
+    renderAt("/sync");
+
+    await screen.findByRole("region", { name: "Linhas do ERP" });
+    const pulses = lanes().map(
+      (lane) => lane.querySelectorAll("[data-cable-pulse]").length,
+    );
+    expect(pulses).toEqual([2, 0, 2]);
+    for (const pulse of document.querySelectorAll("[data-cable-pulse]")) {
+      expect(pulse).toHaveAttribute("pathLength", "100");
+    }
+  });
+
+  it("charges every line while a manual sync is pending, then returns to its state", async () => {
+    const user = userEvent.setup();
+    setup({ user: ADMIN, status: statusBody({ stale: ["products"] }) });
     let finish: () => void = () => undefined;
     server.use(
       http.post(
@@ -733,20 +784,31 @@ describe("ERP lines on the Synchronization screen", () => {
     const region = await screen.findByRole("region", {
       name: "Linhas do ERP",
     });
-    expect(region.querySelectorAll("[data-cable-pulse]")).toHaveLength(0);
 
     await user.click(screen.getByRole("button", { name: "Sincronizar agora" }));
 
     await waitFor(() =>
-      expect(region.querySelectorAll("[data-cable-pulse]")).toHaveLength(3),
+      expect(lanes().map((lane) => lane.dataset.cable)).toEqual([
+        "work",
+        "work",
+        "work",
+      ]),
     );
+    expect(region.querySelectorAll("[data-cable-pulse]")).toHaveLength(6);
+    expect(region.querySelector("[data-sync-node='portal']")).toHaveTextContent(
+      "PortalRecebendo dados…",
+    );
+    expect(laneTexts().every((text) => text?.endsWith("recebendo…"))).toBe(
+      true,
+    );
+
     finish();
     await waitFor(() =>
-      expect(
-        screen
-          .getByRole("region", { name: "Linhas do ERP" })
-          .querySelectorAll("[data-cable-pulse]"),
-      ).toHaveLength(0),
+      expect(lanes().map((lane) => lane.dataset.cable)).toEqual([
+        "ok",
+        "stale",
+        "ok",
+      ]),
     );
   });
 

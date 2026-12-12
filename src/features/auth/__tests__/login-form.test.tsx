@@ -37,6 +37,22 @@ describe("LoginForm (Entrar screen)", () => {
     expect(screen.queryByRole("button", { name: /preencher/i })).toBeNull();
   });
 
+  it("labels the fields exactly E-mail and Senha, still required, without the instruction sentence, as in the prototype", () => {
+    render(
+      <AuthScreenLayout>
+        <LoginForm onSubmit={() => undefined} />
+      </AuthScreenLayout>,
+    );
+
+    expect(screen.getByRole("textbox", { name: "E-mail" })).toBeRequired();
+    expect(screen.getByLabelText("Senha")).toBeRequired();
+    expect(
+      screen.queryByText(
+        "Informe seu e-mail corporativo e senha para acessar sua área.",
+      ),
+    ).toBeNull();
+  });
+
   it("toggles password visibility accessibly between password and text", async () => {
     const user = userEvent.setup();
 

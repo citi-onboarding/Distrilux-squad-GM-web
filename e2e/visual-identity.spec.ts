@@ -186,7 +186,7 @@ async function openScreen(page: Page, screen: (typeof SCREENS)[number]) {
   ).toBeVisible();
   if (screen.name === "sync lines while syncing") {
     await page.getByRole("button", { name: "Sincronizar agora" }).click();
-    await expect(page.locator("[data-cable-pulse]")).toHaveCount(3);
+    await expect(page.locator("[data-cable-pulse]")).toHaveCount(6);
   }
   if (screen.name === "triage board") {
     await sendFictionalPdf(page);
@@ -294,7 +294,7 @@ test.describe("with motion allowed", () => {
         expect(await layoutsWhileIdle(page, 2000)).toBeLessThanOrEqual(
           screen.name === "triage board" ? 3 : 0,
         );
-        expect(await runningInfiniteAnimations(page)).toBeLessThanOrEqual(4);
+        expect(await runningInfiniteAnimations(page)).toBeLessThanOrEqual(8);
         if (screen.name === "triage board") {
           // The board itself runs one: the light on the busbar.
           expect(
@@ -585,7 +585,7 @@ test.describe("sync lines motion", () => {
     await page.goto("/sync");
     await page.getByRole("button", { name: "Sincronizar agora" }).click();
     const lines = page.getByRole("region", { name: "Linhas do ERP" });
-    await expect(page.locator("[data-cable-pulse]")).toHaveCount(3);
+    await expect(page.locator("[data-cable-pulse]")).toHaveCount(6);
     const running = () =>
       lines.evaluate(
         (element) =>
@@ -593,7 +593,8 @@ test.describe("sync lines motion", () => {
             .getAnimations({ subtree: true })
             .filter((animation) => animation.playState === "running").length,
       );
-    expect(await running()).toBe(3);
+    // Two pulses per line once the 0.9 s charge has finished.
+    await expect.poll(running).toBe(6);
 
     await page.evaluate(() => {
       Object.defineProperty(document, "hidden", {

@@ -40,7 +40,7 @@ export function KpiCard({
   const content = (
     <>
       <span
-        className={`block text-[13px] ${featured ? "text-ink-secondary" : "text-ink-muted"}`}
+        className={`font-display block text-[11.5px] font-semibold tracking-[0.14em] uppercase ${featured ? "text-ink-secondary" : "text-ink-muted"}`}
       >
         {label}
       </span>

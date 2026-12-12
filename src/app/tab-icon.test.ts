@@ -18,6 +18,6 @@ describe("browser tab icon (visual v2)", () => {
       ...seal.matchAll(/(?:fill|stroke)="(#[0-9a-fA-F]{6})"/g),
     ].map(([, color]) => color);
     expect(colors.length).toBeGreaterThan(0);
-    expect(new Set(colors)).toEqual(new Set(["#0B1A33", "#F2B705", "#081428"]));
+    expect(new Set(colors)).toEqual(new Set(["#0B1A33", "#F6C21A", "#060D1B"]));
   });
 });

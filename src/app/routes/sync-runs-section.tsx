@@ -108,6 +108,7 @@ export function SyncRunsSection() {
         <SyncCables
           status={statusQuery.data}
           syncing={triggerMutation.isPending}
+          lastRun={runsQuery.data?.[0] ?? null}
         />
       ) : null}
       <SyncRunsList

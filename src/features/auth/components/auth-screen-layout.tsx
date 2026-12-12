@@ -36,7 +36,7 @@ export function AuthScreenLayout({ children }: { children: ReactNode }) {
         <div className="ds-sign-in-panel px-6 pt-7 pb-6 sm:px-8 sm:pt-8 sm:pb-7">
           <div className="mb-6 flex flex-col items-center gap-3">
             <EnergizedBrandMark />
-            <span className="font-display text-ink-strong text-[22px] font-bold tracking-[0.06em]">
+            <span className="ds-sign-in-word font-display text-ink-strong text-[24px] font-bold tracking-[0.08em]">
               DistriLux
             </span>
           </div>
