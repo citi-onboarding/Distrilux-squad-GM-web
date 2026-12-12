@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import type { AuthenticatedUser } from "@/features/auth/types/auth";
 import {
@@ -27,9 +27,11 @@ import { ApiError } from "@/shared/lib/api/errors";
 import { Banner } from "@/shared/ui/banner";
 import { Button } from "@/shared/ui/button";
 import { LoadingState } from "@/shared/ui/loading-state";
+import { Sheet } from "@/shared/ui/sheet";
 
 import { useApiClient } from "../api-client";
 import { PORTAL_SECTION_ERP_RESOURCES } from "../portal-sections";
+import { CustomerSearchPage } from "./customer-search-page";
 
 function refusalMessage(error: unknown): string | null {
   if (!(error instanceof ApiError)) return null;
@@ -38,8 +40,13 @@ function refusalMessage(error: unknown): string | null {
   return null;
 }
 
-export function CustomerProfilePage({ user }: { user: AuthenticatedUser }) {
-  const { code = "" } = useParams();
+function CustomerProfileContent({
+  user,
+  code,
+}: {
+  user: AuthenticatedUser;
+  code: string;
+}) {
   const apiClient = useApiClient();
   const statusQuery = useErpSyncStatusQuery(apiClient);
   const profileQuery = useCustomerProfileQuery(apiClient, code);
@@ -143,5 +150,49 @@ export function CustomerProfilePage({ user }: { user: AuthenticatedUser }) {
       {content}
       {callFlow.element}
     </div>
+  );
+}
+
+function readListSearch(state: unknown): string | undefined {
+  if (typeof state !== "object" || state === null) return undefined;
+  const value = (state as { customerListSearch?: unknown }).customerListSearch;
+  return typeof value === "string" ? value : undefined;
+}
+
+/**
+ * `/clientes/:code`: opened from the list, the profile sits in a sheet over
+ * that list; opened directly, it is a full page (show-customers-as-cards).
+ */
+export function CustomerProfilePage({ user }: { user: AuthenticatedUser }) {
+  const { code = "" } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const apiClient = useApiClient();
+  const profileQuery = useCustomerProfileQuery(apiClient, code);
+  const listSearch = readListSearch(location.state);
+
+  if (listSearch === undefined) {
+    return <CustomerProfileContent user={user} code={code} />;
+  }
+
+  function close() {
+    // Opened from the list in this tab: going back is the same as closing.
+    if (location.key !== "default") void navigate(-1);
+    else void navigate(`/clientes${listSearch ?? ""}`, { replace: true });
+  }
+
+  return (
+    <>
+      <div inert>
+        <CustomerSearchPage user={user} listSearch={listSearch} />
+      </div>
+      <Sheet
+        label={profileQuery.data?.legalName ?? "Ficha do cliente"}
+        closeLabel="Fechar ficha"
+        onClose={close}
+      >
+        <CustomerProfileContent user={user} code={code} />
+      </Sheet>
+    </>
   );
 }

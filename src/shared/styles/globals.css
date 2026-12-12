@@ -2,52 +2,52 @@
 
 @theme {
   /* Canvases and surfaces */
-  --color-background: #081428;
-  --color-background-deep: #050c18;
-  --color-surface: #0b1c35;
+  --color-background: #060d1b;
+  --color-background-deep: #040913;
+  --color-surface: #0d1d36;
   --color-surface-input: #0a1a31;
   --color-surface-elevated: #0e213d;
   --color-surface-muted: #12294a;
   --color-surface-hover: #173459;
   --color-surface-track: #1b3354;
-  --color-surface-header: #071328;
+  --color-surface-header: #060d1b;
 
   /* Ink */
-  --color-ink: #eaf0f8;
+  --color-ink: #eef3fb;
   --color-ink-strong: #ffffff;
-  --color-ink-secondary: #c5d0e0;
-  --color-ink-muted: #93a4bd;
+  --color-ink-secondary: #c3cfe1;
+  --color-ink-muted: #97a8c2;
   --color-ink-subtle: #8fa0b8;
-  --color-ink-inverse: #0d2240;
+  --color-ink-inverse: #1a1300;
 
   /* Borders */
-  --color-border: #1f3a5f;
+  --color-border: #182439;
   --color-border-subtle: #16304f;
-  --color-border-elevated: #2a4a75;
+  --color-border-elevated: #2c3c57;
   --color-border-hover: #3d5f8f;
   --color-border-strong: #5f7495;
 
   /* Brand (electric gold) and accent (electric blue) */
-  --color-brand: #f2b705;
-  --color-brand-hover: #ffc928;
-  --color-brand-light: #ffd24a;
+  --color-brand: #f6c21a;
+  --color-brand-hover: #ffd84d;
+  --color-brand-light: #ffd84d;
   --color-brand-subtle: #2e2710;
-  --color-accent: #3d7be0;
-  --color-accent-light: #4c8dff;
-  --color-info: #9cc0ff;
+  --color-accent: #3d8bff;
+  --color-accent-light: #7fb2ff;
+  --color-info: #7fb2ff;
   --color-info-subtle: #14325e;
 
   /* Status */
-  --color-success: #6ee7b0;
+  --color-success: #5ee6a8;
   --color-success-dot: #34d399;
   --color-success-subtle: #103a2c;
-  --color-warning: #ffc94d;
+  --color-warning: #ffc65c;
   --color-warning-dot: #f5a524;
   --color-warning-subtle: #3a2a08;
   --color-warning-surface: #221a08;
   --color-warning-border: #7a5a12;
-  --color-danger: #ff9a8f;
-  --color-danger-dot: #f87171;
+  --color-danger: #ff8a80;
+  --color-danger-dot: #ff5a4f;
   --color-danger-subtle: #3a1518;
   --color-danger-input: #2a1215;
 
@@ -56,18 +56,20 @@
   --color-paper-ink: #0f1a2b;
 
   /* Typography */
-  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display:
-    "Barlow Semi Condensed", "Barlow", ui-sans-serif, system-ui, sans-serif;
+    "Saira Variable", "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  /* The prototype sets Saira slightly narrow (92% width) for headings and figures. */
+  --font-display--font-variation-settings: "wdth" 92;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   /* Radius scale */
   --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
-  --radius-xl: 14px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
   --radius-full: 9999px;
 
   /* Prototype layout and rhythm spacing tokens */
@@ -97,6 +99,8 @@
     background-color: var(--color-background);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -130,26 +134,25 @@
     background:
       radial-gradient(
         ellipse 55% 40% at 88% -8%,
-        rgba(242, 183, 5, 0.1),
-        rgba(242, 183, 5, 0) 70%
+        rgba(246, 194, 26, 0.1),
+        rgba(246, 194, 26, 0) 70%
       ),
       radial-gradient(
         ellipse 50% 45% at 0% 100%,
-        rgba(61, 123, 224, 0.12),
-        rgba(61, 123, 224, 0) 70%
+        rgba(61, 139, 255, 0.12),
+        rgba(61, 139, 255, 0) 70%
       ),
       radial-gradient(rgba(140, 175, 225, 0.1) 1px, transparent 1.5px) 0 0 /
         28px 28px,
       var(--color-background);
   }
 
+  /* Prototype glass card, without the blur (motion budget). */
   .ds-card {
-    background:
-      linear-gradient(180deg, rgba(28, 78, 156, 0.2), rgba(28, 78, 156, 0.05)),
-      var(--color-surface);
+    background: rgba(13, 29, 54, 0.62);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.04),
-      0 12px 32px rgba(0, 0, 0, 0.25);
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 18px 50px rgba(0, 0, 0, 0.35);
   }
 
   .ds-card-interactive {
@@ -160,11 +163,11 @@
   }
 
   .ds-card-interactive:hover {
-    border-color: rgba(242, 183, 5, 0.55);
+    border-color: rgba(246, 194, 26, 0.55);
     transform: translateY(-2px);
     box-shadow:
       0 16px 40px rgba(0, 0, 0, 0.35),
-      0 0 0 1px rgba(242, 183, 5, 0.2);
+      0 0 0 1px rgba(246, 194, 26, 0.2);
   }
 
   .ds-glass {
@@ -175,7 +178,7 @@
     );
     box-shadow:
       0 30px 80px rgba(0, 0, 0, 0.45),
-      0 0 0 1px rgba(242, 183, 5, 0.08);
+      0 0 0 1px rgba(246, 194, 26, 0.08);
     backdrop-filter: blur(10px);
   }
 
@@ -194,8 +197,8 @@
     border-radius: 9999px;
     background: radial-gradient(
       circle,
-      rgba(242, 183, 5, 0.12),
-      rgba(242, 183, 5, 0) 70%
+      rgba(246, 194, 26, 0.12),
+      rgba(246, 194, 26, 0) 70%
     );
     pointer-events: none;
   }
@@ -203,19 +206,16 @@
   .ds-kpi-featured {
     background:
       radial-gradient(
-        circle at 100% 0%,
-        rgba(242, 183, 5, 0.32),
-        rgba(242, 183, 5, 0) 60%
+        120% 120% at 100% 0%,
+        rgba(246, 194, 26, 0.2),
+        transparent 60%
       ),
-      linear-gradient(160deg, #12305a, #0a1a33);
-    border-color: rgba(242, 183, 5, 0.65);
-    box-shadow:
-      0 0 0 1px rgba(242, 183, 5, 0.2),
-      0 16px 44px rgba(242, 183, 5, 0.14);
+      rgba(255, 255, 255, 0.02);
+    border-color: rgba(246, 194, 26, 0.45);
   }
 
   .ds-kpi-featured-value {
-    text-shadow: 0 0 24px rgba(242, 183, 5, 0.45);
+    text-shadow: 0 0 22px rgba(246, 194, 26, 0.4);
   }
 
   .ds-sidebar {
@@ -228,35 +228,68 @@
   }
 
   .ds-nav-active {
+    position: relative;
     background: linear-gradient(
       90deg,
-      rgba(242, 183, 5, 0.18),
-      rgba(242, 183, 5, 0)
+      rgba(246, 194, 26, 0.16),
+      rgba(246, 194, 26, 0)
     );
-    box-shadow: inset 3px 0 0 var(--color-brand);
+  }
+
+  /* Visual v2: a static glowing bar marks the current item (no animation). */
+  .ds-nav-active::before {
+    content: "";
+    position: absolute;
+    inset-block: 8px;
+    inset-inline-start: 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--color-brand);
+    box-shadow: 0 0 14px var(--color-brand);
+  }
+
+  /* Prototype primary button: gold gradient with an inner edge and a glow. */
+  .ds-btn-primary {
+    background: linear-gradient(
+      180deg,
+      var(--color-brand-light),
+      var(--color-brand)
+    );
+    border-color: transparent;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.15),
+      0 6px 22px rgba(246, 194, 26, 0.25);
   }
 
   .ds-btn-primary:hover:not(:disabled) {
-    box-shadow: 0 8px 28px rgba(242, 183, 5, 0.35);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+      0 10px 32px rgba(246, 194, 26, 0.45);
     transform: translateY(-1px);
+  }
+
+  .ds-input {
+    background-color: rgba(4, 10, 22, 0.6);
+    border-radius: 12px;
   }
 
   .ds-input:focus {
     border-color: var(--color-brand);
-    box-shadow: 0 0 0 3px rgba(242, 183, 5, 0.18);
+    box-shadow: 0 0 0 4px rgba(246, 194, 26, 0.16);
+    background-color: rgba(4, 10, 22, 0.8);
   }
 
   .ds-row-interactive:hover {
-    background: rgba(242, 183, 5, 0.05);
+    background: rgba(246, 194, 26, 0.05);
     box-shadow: inset 3px 0 0 var(--color-brand);
   }
 
   .ds-tab-active {
-    text-shadow: 0 0 18px rgba(242, 183, 5, 0.35);
+    text-shadow: 0 0 18px rgba(246, 194, 26, 0.35);
   }
 
   .ds-seg-active {
-    box-shadow: 0 0 14px rgba(242, 183, 5, 0.35);
+    box-shadow: 0 0 14px rgba(246, 194, 26, 0.35);
   }
 
   .ds-overlay {
@@ -276,11 +309,7 @@
   .ds-toast {
     box-shadow:
       0 14px 40px rgba(0, 0, 0, 0.5),
-      0 0 30px rgba(242, 183, 5, 0.18);
-  }
-
-  .ds-brand-glow {
-    box-shadow: 0 0 20px rgba(242, 183, 5, 0.42);
+      0 0 30px rgba(246, 194, 26, 0.18);
   }
 
   .ds-timeline-line {
@@ -294,7 +323,7 @@
   .ds-timeline-dot {
     box-shadow:
       0 0 0 3px var(--color-surface),
-      0 0 12px rgba(242, 183, 5, 0.35);
+      0 0 12px rgba(246, 194, 26, 0.35);
   }
 
   .ds-fade {
@@ -319,24 +348,286 @@
     animation: ds-ping 2s ease-out infinite;
   }
 
+  /* The sheen is its own layer moved by transform (visual v2 performance rules):
+     the skeleton itself never repaints while it waits. */
   .ds-skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-surface-muted);
+  }
+
+  .ds-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
     background: linear-gradient(
       90deg,
-      var(--color-surface-muted) 25%,
+      transparent 0%,
       var(--color-surface-hover) 50%,
-      var(--color-surface-muted) 75%
+      transparent 100%
     );
-    background-size: 200% 100%;
+    transform: translateX(-100%);
     animation: ds-shimmer 1.6s ease-in-out infinite;
+  }
+
+  /* Visual v2 sign-in: the power grid scene (energize-sign-in-screen). */
+  .ds-grid-pole {
+    stroke: rgba(140, 175, 230, 0.28);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .ds-grid-insulator {
+    fill: #203a62;
+  }
+
+  .ds-grid-cable {
+    fill: none;
+    stroke: rgba(120, 160, 220, 0.22);
+    stroke-width: 1.4;
+  }
+
+  .ds-grid-cable-main {
+    stroke: rgba(140, 175, 230, 0.3);
+    stroke-width: 2.2;
+  }
+
+  .ds-grid-floor {
+    fill: none;
+    stroke: rgba(90, 140, 220, 0.16);
+    stroke-width: 1;
+  }
+
+  .ds-grid-pulse {
+    fill: none;
+    stroke-linecap: round;
+    stroke-width: 2.6;
+    stroke-dasharray: 4 96;
+    stroke-dashoffset: 100;
+    animation: ds-cable-run 7s linear infinite;
+  }
+
+  .ds-sign-in-word {
+    text-shadow: 0 0 24px rgba(246, 194, 26, 0.25);
+  }
+
+  .ds-grid-pulse-late {
+    animation-duration: 8s;
+    animation-delay: -2s;
+  }
+
+  /* Light streaks running toward the viewer on the floor. */
+  .ds-grid-streak {
+    fill: none;
+    stroke-linecap: round;
+    stroke-width: 1.8;
+    stroke-dasharray: 6 94;
+    stroke-dashoffset: 100;
+    opacity: 0.7;
+    animation: ds-cable-run 5s linear infinite;
+  }
+
+  .ds-grid-streak-late {
+    animation-duration: 6s;
+    animation-delay: -3s;
+  }
+
+  .ds-grid-pulse-gold {
+    stroke: var(--color-brand-light);
+  }
+
+  .ds-grid-pulse-blue {
+    stroke: #cfe2ff;
+    animation-duration: 9s;
+    animation-delay: -4s;
+  }
+
+  .ds-grid-horizon {
+    position: absolute;
+    inset-inline: 0;
+    top: 58%;
+    height: 42%;
+    background: radial-gradient(
+      60% 70% at 50% 0%,
+      rgba(246, 194, 26, 0.12),
+      transparent 70%
+    );
+  }
+
+  .ds-grid-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 70% 60% at 50% 45%,
+      transparent 40%,
+      rgba(2, 5, 12, 0.75)
+    );
+  }
+
+  /* The card: almost opaque, no blur (it sits over moving cables). Its 1 px
+     edge is the frame behind the panel; a light runs once around it. */
+  .ds-sign-in-card {
+    position: relative;
+    z-index: 1;
+    border-radius: 28px;
+    background: rgba(150, 185, 240, 0.2);
+    box-shadow:
+      0 40px 120px rgba(0, 0, 0, 0.6),
+      0 0 0 1px rgba(246, 194, 26, 0.05);
+  }
+
+  .ds-sign-in-card::after {
+    content: "";
+    position: absolute;
+    inset-inline: 8%;
+    top: 100%;
+    height: 90px;
+    background: radial-gradient(
+      50% 60% at 50% 0%,
+      rgba(246, 194, 26, 0.22),
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+
+  .ds-sign-in-border {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .ds-sign-in-border::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: conic-gradient(
+      transparent 0 70%,
+      rgba(246, 194, 26, 0.9) 78%,
+      transparent 86% 100%
+    );
+    opacity: 0;
+    animation: ds-border-sweep 1.6s ease-out 0.2s 1 both;
+  }
+
+  .ds-sign-in-panel {
+    position: relative;
+    margin: 1px;
+    border-radius: 27px;
+    background: linear-gradient(
+      180deg,
+      rgba(14, 30, 58, 0.97),
+      rgba(6, 14, 30, 0.98)
+    );
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  /* The cable down to the card; its pulse layer moves by transform. */
+  .ds-feed {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 1px);
+    width: 14px;
+    height: 46vh;
+    margin-left: -7px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .ds-feed::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    width: 2px;
+    height: 100%;
+    background: linear-gradient(
+      180deg,
+      rgba(140, 175, 230, 0),
+      rgba(140, 175, 230, 0.35)
+    );
+  }
+
+  .ds-feed-run {
+    position: absolute;
+    inset: 0;
+    transform: translateY(-100%);
+    animation: ds-feed-run 7s cubic-bezier(0.5, 0, 0.9, 0.6) 0.3s infinite;
+  }
+
+  .ds-feed-run::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 4px;
+    width: 6px;
+    height: 60px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, transparent, #fff3c2 70%, #f6c21a);
+    box-shadow: 0 0 10px #f6c21a;
+  }
+
+  /* The mark lights up when the pulse arrives (≈1.35 s), once. */
+  .ds-mark-seal {
+    background: radial-gradient(
+      circle at 50% 40%,
+      rgba(246, 194, 26, 0.1),
+      rgba(8, 20, 40, 0.9) 70%
+    );
+    border: 1px solid rgba(246, 194, 26, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .ds-mark-halo {
+    position: absolute;
+    inset: -26px;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle,
+      rgba(246, 194, 26, 0.45),
+      rgba(246, 194, 26, 0) 65%
+    );
+    opacity: 0;
+    animation:
+      ds-halo-power 2.1s ease-out 1.3s forwards,
+      ds-halo-breathe 7s ease-in-out 3.4s infinite;
+  }
+
+  .ds-mark-dim {
+    color: #3a4a66;
+    opacity: 0.6;
+  }
+
+  .ds-mark-lit {
+    opacity: 0;
+    filter: drop-shadow(0 0 10px rgba(246, 194, 26, 0.8));
+    animation: ds-mark-power 2.1s linear 1.3s forwards;
+  }
+
+  .ds-mark-sparks {
+    opacity: 0;
+    transform-origin: left center;
+    animation: ds-sparks-burst 2.1s ease-out 1.3s forwards;
+  }
+
+  /* Visual v2 rule: an element marked paused by usePauseWhenHidden stops
+     every animation inside it. */
+  [data-motion="paused"] *,
+  [data-motion="paused"] *::before,
+  [data-motion="paused"] *::after {
+    animation-play-state: paused !important;
   }
 }
 
 @keyframes ds-shimmer {
   0% {
-    background-position: 200% 0;
+    transform: translateX(-100%);
   }
   100% {
-    background-position: -200% 0;
+    transform: translateX(100%);
   }
 }
 
@@ -368,16 +659,645 @@
   }
 }
 
+/* Visual v2 performance rule: where backdrop blur is unsupported, blurred
+   surfaces turn opaque instead of showing the content behind them. */
+@supports not (backdrop-filter: blur(1px)) {
+  .ds-glass {
+    background: var(--color-surface);
+  }
+
+  .ds-topbar {
+    background: var(--color-background);
+  }
+
+  .ds-overlay {
+    background: rgba(3, 8, 18, 0.92);
+  }
+}
+
+@keyframes ds-cable-run {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ds-feed-run {
+  0% {
+    transform: translateY(-100%);
+    opacity: 1;
+  }
+  15% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  16%,
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+
+@keyframes ds-border-sweep {
+  0% {
+    opacity: 0;
+    transform: rotate(0deg);
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ds-mark-power {
+  0% {
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  10% {
+    opacity: 0.15;
+  }
+  16%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes ds-sparks-burst {
+  0%,
+  4% {
+    opacity: 0;
+    transform: translateX(3px) scale(0.6);
+  }
+  8% {
+    opacity: 1;
+    transform: none;
+  }
+  12% {
+    opacity: 0.25;
+  }
+  18% {
+    opacity: 1;
+    transform: translateX(-1px) scale(1.08);
+  }
+  40% {
+    opacity: 0.75;
+  }
+  48% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(2px) scale(0.8);
+  }
+}
+
+@keyframes ds-halo-power {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  16% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+}
+
+@keyframes ds-halo-breathe {
+  0%,
+  10% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  16% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  35%,
+  100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ds-fade,
   .ds-spin,
   .ds-live::after,
-  .ds-skeleton {
+  .ds-skeleton::after,
+  .ds-sign-in-border::before,
+  .ds-sheet {
     animation: none;
+  }
+
+  .ds-meter-fill {
+    transition: none;
+  }
+
+  .ds-triage-busbar i {
+    display: none;
+  }
+
+  .ds-cable-pulse {
+    display: none;
+  }
+
+  [data-cable="work"] .ds-cable-hot {
+    animation: none;
+  }
+
+  .ds-bar-grow,
+  .ds-trail-in,
+  .ds-toast-in {
+    animation: none;
+  }
+
+  .ds-breaker-lever {
+    transition: none;
+  }
+
+  /* The sign-in scene stands still and the mark shows already lit. */
+  .ds-grid-pulse,
+  .ds-grid-streak,
+  .ds-feed-run {
+    display: none;
+  }
+
+  .ds-mark-lit {
+    animation: none;
+    opacity: 1;
+  }
+
+  .ds-mark-halo {
+    animation: none;
+    opacity: 0.8;
+  }
+
+  .ds-mark-sparks {
+    animation: none;
+    opacity: 0;
   }
 
   .ds-card-interactive:hover,
   .ds-btn-primary:hover:not(:disabled) {
     transform: none;
+  }
+}
+
+/* Customer profile sheet (show-customers-as-cards): slides in by transform. */
+@layer components {
+  .ds-sheet-backdrop {
+    background: rgba(3, 8, 18, 0.72);
+  }
+
+  .ds-sheet {
+    animation: ds-sheet-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .ds-meter-fill {
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@keyframes ds-sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Triage breaker board (show-triage-breaker-board). One infinite animation:
+   the light on the busbar, by transform. LEDs glow without blinking. */
+@layer components {
+  .ds-triage-paper {
+    aspect-ratio: 3 / 4;
+    max-height: 220px;
+    border-radius: 10px;
+    background: #f7f9fc;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .ds-triage-paper i {
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: #d7dfeb;
+  }
+
+  .ds-triage-paper i.h {
+    height: 10px;
+    width: 60%;
+    background: #1d3b6a;
+  }
+
+  .ds-triage-paper i.s {
+    width: 45%;
+  }
+
+  .ds-triage-paper i.m {
+    width: 80%;
+  }
+
+  .ds-triage-box {
+    position: relative;
+    padding: 20px;
+    border-radius: var(--radius-xl);
+    background: linear-gradient(180deg, #1a2a44, #0f1b30);
+    border: 1px solid #2a4064;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.06),
+      0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  .ds-triage-box-fault {
+    border-color: rgba(255, 90, 79, 0.6);
+    box-shadow:
+      0 0 0 1px rgba(255, 90, 79, 0.4),
+      0 0 50px rgba(255, 90, 79, 0.2);
+  }
+
+  .ds-triage-plate {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #a9b8cf;
+    border: 1px solid #33496d;
+    border-radius: 6px;
+    padding: 4px 9px;
+    background: #0c172a;
+  }
+
+  .ds-triage-box-fault .ds-triage-plate {
+    color: #ffd2cd;
+    border-color: rgba(255, 90, 79, 0.6);
+  }
+
+  .ds-triage-busbar {
+    position: relative;
+    height: 8px;
+    margin: 0 4px 14px;
+    border-radius: 4px;
+    background: #2a3a52;
+    overflow: hidden;
+  }
+
+  .ds-triage-busbar i {
+    position: absolute;
+    inset: 0;
+    width: 30%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-brand),
+      transparent
+    );
+    animation: ds-busbar-run 1.6s linear infinite;
+  }
+
+  .ds-triage-box-fault .ds-triage-busbar i {
+    display: none;
+  }
+
+  .ds-breaker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 6px 10px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #e9edf3, #c9d1dc);
+    color: #14233a;
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 6px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  .ds-breaker-rating {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 12px;
+    color: #3a4a62;
+  }
+
+  .ds-breaker-slot {
+    position: relative;
+    width: 32px;
+    height: 64px;
+    border-radius: 8px;
+    background: #1d2a3d;
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.6);
+  }
+
+  .ds-breaker-lever {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    top: 4px;
+    height: 28px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #ffd84d, #e8a800);
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .ds-breaker-trip .ds-breaker-lever {
+    transform: translateY(28px);
+    background: linear-gradient(180deg, #ff6a5c, #c22f22);
+  }
+
+  .ds-breaker-name {
+    font-weight: 800;
+    font-size: 12.5px;
+    line-height: 1.25;
+    text-align: center;
+    color: #14233a;
+  }
+
+  .ds-breaker-state {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #173f82;
+  }
+
+  .ds-breaker-state::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: #2f7cf6;
+    box-shadow: 0 0 10px #2f7cf6;
+  }
+
+  .ds-breaker-trip .ds-breaker-state {
+    color: #8f1208;
+  }
+
+  .ds-breaker-trip .ds-breaker-state::before {
+    background: #e0281b;
+    box-shadow: 0 0 10px #ff3b2e;
+  }
+}
+
+@keyframes ds-busbar-run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+/* ERP lines, as in the prototype: ERP and Portal nodes joined by one
+   transmission line per resource; two pulses run on every up-to-date line and
+   speed up while a manual sync charges the lines. */
+@layer components {
+  .ds-sync-grid::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      500px 200px at 50% 50%,
+      rgba(61, 139, 255, 0.08),
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+
+  .ds-sync-node {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(140, 180, 240, 0.28);
+    background: rgba(0, 0, 0, 0.25);
+    text-align: left;
+  }
+
+  @media (min-width: 64rem) {
+    .ds-sync-node {
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      padding: 18px 12px;
+      text-align: center;
+    }
+  }
+
+  .ds-sync-node-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    color: var(--color-info);
+    background: rgba(61, 139, 255, 0.14);
+    border: 1px solid rgba(127, 178, 255, 0.3);
+  }
+
+  .ds-sync-node-portal .ds-sync-node-icon {
+    color: var(--color-brand);
+    background: rgba(246, 194, 26, 0.12);
+    border-color: rgba(246, 194, 26, 0.35);
+  }
+
+  .ds-sync-node-portal[data-lit="true"] {
+    border-color: rgba(246, 194, 26, 0.5);
+    box-shadow: 0 0 40px rgba(246, 194, 26, 0.15);
+  }
+
+  .ds-sync-node-portal[data-lit="true"] .ds-sync-node-icon {
+    background: var(--color-brand);
+    color: var(--color-ink-inverse);
+    box-shadow: 0 0 26px rgba(246, 194, 26, 0.6);
+  }
+
+  .ds-lane-mode {
+    font-size: 11.5px;
+    color: var(--color-ink-muted);
+    border: 1px solid rgba(140, 180, 240, 0.28);
+    border-radius: 9999px;
+    padding: 1px 8px;
+  }
+
+  .ds-lane-led {
+    width: 9px;
+    height: 9px;
+    flex: none;
+    border-radius: 9999px;
+    background: currentColor;
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, currentColor 18%, transparent),
+      0 0 10px currentColor;
+  }
+
+  .ds-cable-state {
+    color: var(--color-ink-secondary);
+  }
+
+  [data-cable="ok"] .ds-lane-led {
+    color: var(--color-success);
+  }
+
+  [data-cable="stale"] .ds-cable-state,
+  [data-cable="never"] .ds-cable-state {
+    color: var(--color-warning);
+  }
+
+  [data-cable="down"] .ds-cable-state {
+    color: var(--color-danger);
+  }
+
+  [data-cable="work"] .ds-lane-led {
+    color: var(--color-accent);
+  }
+
+  .ds-cable-base {
+    fill: none;
+    stroke: #22385a;
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .ds-cable-hot {
+    fill: none;
+    stroke: var(--color-brand);
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0.55;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+  }
+
+  [data-cable="stale"] .ds-cable-base,
+  [data-cable="never"] .ds-cable-base {
+    stroke: rgba(255, 198, 92, 0.3);
+    stroke-dasharray: 14 10;
+  }
+
+  [data-cable="down"] .ds-cable-base {
+    stroke: rgba(255, 90, 79, 0.35);
+    stroke-dasharray: 14 10;
+  }
+
+  [data-cable="stale"] .ds-cable-hot,
+  [data-cable="never"] .ds-cable-hot,
+  [data-cable="down"] .ds-cable-hot {
+    opacity: 0;
+  }
+
+  [data-cable="work"] .ds-cable-hot {
+    opacity: 0.9;
+    animation: ds-cable-charge 0.9s ease-out both;
+  }
+
+  .ds-cable-pulse {
+    fill: none;
+    stroke: #fff3c2;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-dasharray: 6 94;
+    stroke-dashoffset: 100;
+    filter: drop-shadow(0 0 5px var(--color-brand));
+    animation: ds-cable-pulse 3.2s linear infinite;
+  }
+
+  [data-cable="work"] .ds-cable-pulse {
+    animation-duration: 0.8s;
+  }
+}
+
+@keyframes ds-cable-pulse {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ds-cable-charge {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Visual v2 polish (polish-visual-v2-motion): every effect runs once. */
+@layer components {
+  .ds-bar-grow {
+    animation: ds-bar-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .ds-trail-in {
+    animation: ds-trail-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+
+  .ds-toast-in {
+    animation: ds-toast-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .ds-empty-bolt {
+    background: rgba(246, 194, 26, 0.12);
+    box-shadow: 0 0 24px rgba(246, 194, 26, 0.18);
+  }
+}
+
+@keyframes ds-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ds-trail-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ds-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

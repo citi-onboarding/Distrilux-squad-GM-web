@@ -221,17 +221,22 @@ describe("commercial panel: the week", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("(semana atual, até hoje)")).toBeInTheDocument();
     expect(screen.getByText("Faturamento da semana")).toBeInTheDocument();
-    expect(screen.getByText("R$ 1.125,00")).toBeInTheDocument();
+    // The figure counts up; its final value is the screen reader text.
+    expect(
+      screen.getByText("R$ 1.125,00", { selector: ".sr-only" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Títulos emitidos na semana")).toBeInTheDocument();
     expect(
       screen.getByText("Semana anterior (30/11 a 02/12)"),
     ).toBeInTheDocument();
-    expect(screen.getByText("R$ 1.000,00")).toBeInTheDocument();
+    expect(
+      screen.getByText("R$ 1.000,00", { selector: ".sr-only" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("▲ 12,5% · R$ 125,00")).toBeInTheDocument();
     expect(
       screen.getByText("Clientes em atraso", { selector: "span" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("3")).toBeInTheDocument();
+    expect(screen.getByText("3", { selector: ".sr-only" })).toBeInTheDocument();
     expect(screen.queryByText("Chega na Sprint 3")).not.toBeInTheDocument();
   });
 

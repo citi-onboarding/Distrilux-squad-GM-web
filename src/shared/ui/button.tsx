@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 
 import { Spinner } from "./spinner";
 
@@ -14,6 +14,7 @@ export type ButtonProps = Omit<
   size?: ButtonSize;
   loading?: boolean;
   fullWidth?: boolean;
+  ref?: Ref<HTMLButtonElement>;
   children: ReactNode;
 };
 

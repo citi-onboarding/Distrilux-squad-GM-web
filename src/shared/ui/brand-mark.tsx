@@ -3,6 +3,51 @@ export type BrandMarkProps = {
   size?: "sm" | "md";
 };
 
+/**
+ * The official DistriLux mark (visual v2.2): the D is a plug with two pins and
+ * the L is a bolt. The view box keeps the prototype's offset for optical
+ * centering. Decorative: the name next to it is what assistive tech reads.
+ */
+/** The mark's drawing, in `currentColor`, for a `0.5 -2 64 64` view box. */
+export function BrandMarkPaths() {
+  return (
+    <>
+      <rect x="2" y="20" width="14" height="6" rx="3" fill="currentColor" />
+      <rect x="2" y="38" width="14" height="6" rx="3" fill="currentColor" />
+      <path d="M14 10h8a22 22 0 0 1 0 44h-8z" fill="currentColor" />
+      <rect
+        x="19.4"
+        y="10"
+        width="2.8"
+        height="44"
+        className="fill-background"
+      />
+      <path
+        d="M55 6l-8 24.5h7.5L48 54h12"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="6"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    </>
+  );
+}
+
+function BrandMarkGlyph({ size }: { size: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0.5 -2 64 64"
+      aria-hidden="true"
+      className="text-brand flex-none drop-shadow-[0_0_10px_rgba(242,183,5,0.35)]"
+    >
+      <BrandMarkPaths />
+    </svg>
+  );
+}
+
 export function BrandMark({
   subtitle = "Portal de Pedidos",
   size = "sm",
@@ -11,25 +56,11 @@ export function BrandMark({
 
   return (
     <div className="flex items-center gap-2.5">
-      <div
-        className={`ds-brand-glow bg-brand text-ink-inverse flex flex-none items-center justify-center ${
-          isMedium ? "h-10 w-10 rounded-md" : "h-8.5 w-8.5 rounded-[9px]"
-        }`}
-      >
-        <svg
-          width={isMedium ? 22 : 19}
-          height={isMedium ? 22 : 19}
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          aria-hidden="true"
-        >
-          <path d="M13 2L4 14h7l-1 8 9-12h-7z" />
-        </svg>
-      </div>
+      <BrandMarkGlyph size={isMedium ? 40 : 34} />
       <div>
         <div
-          className={`text-ink-strong font-bold tracking-[0.01em] ${
-            isMedium ? "text-xl" : "text-[17px]"
+          className={`font-display text-ink-strong font-bold tracking-[0.01em] ${
+            isMedium ? "text-xl" : "text-[19px]"
           }`}
         >
           DistriLux
@@ -37,7 +68,7 @@ export function BrandMark({
         {subtitle ? (
           <div
             className={`text-ink-muted ${
-              isMedium ? "text-xs" : "text-[11.5px] tracking-[0.04em]"
+              isMedium ? "text-xs" : "text-[11px] tracking-[0.04em]"
             }`}
           >
             {subtitle}

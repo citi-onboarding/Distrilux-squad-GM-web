@@ -284,13 +284,17 @@ export function LoginPage() {
     );
   }
 
+  // Every step sits in the same layout, so the scene (and the lit mark) stays
+  // in place from step to step (energize-sign-in-screen).
   return (
-    <LoginForm
-      onSubmit={handlePassword}
-      isSubmitting={loginMutation.isPending}
-      errorMessage={
-        resolveLoginErrorMessage(loginMutation.error) ?? step.notice
-      }
-    />
+    <AuthScreenLayout>
+      <LoginForm
+        onSubmit={handlePassword}
+        isSubmitting={loginMutation.isPending}
+        errorMessage={
+          resolveLoginErrorMessage(loginMutation.error) ?? step.notice
+        }
+      />
+    </AuthScreenLayout>
   );
 }

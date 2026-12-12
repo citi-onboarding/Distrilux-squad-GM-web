@@ -13,6 +13,8 @@ export type FormFieldProps = {
   helperText?: string;
   error?: string;
   required?: boolean;
+  /** Shows " (obrigatório)" after the label of a required field. */
+  showRequiredText?: boolean;
   children: (props: FormFieldRenderProps) => ReactNode;
 };
 
@@ -22,6 +24,7 @@ export function FormField({
   helperText,
   error,
   required = false,
+  showRequiredText = true,
   children,
 }: FormFieldProps) {
   const generatedId = useId();
@@ -41,7 +44,7 @@ export function FormField({
         className="text-ink-muted text-[13px] font-semibold"
       >
         {label}
-        {required ? " (obrigatório)" : ""}
+        {required && showRequiredText ? " (obrigatório)" : ""}
       </label>
       {children({
         id: fieldId,
