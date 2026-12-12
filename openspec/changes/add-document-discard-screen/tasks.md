@@ -22,8 +22,8 @@
 
 ## 5. Consolidation
 
-- [ ] 5.1 Reverse proofs: break each rule once and confirm a test fails
+- [x] 5.1 Reverse proofs: break each rule once and confirm a test fails
 - [ ] 5.2 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e`
-- [ ] 5.3 Check in the browser with the API change on the local Docker database (sender, manager, finance)
+- [x] 5.3 Check in the browser with the API change on the local Docker database (sender, manager, finance)
 - [ ] 5.4 Write `docs/changes/add-document-discard-screen.md` from the template with the real output, and add it to the index
 - [ ] 5.5 Review with `citi-review-change` and write the pull request text, linking the `pta-api` pull request
