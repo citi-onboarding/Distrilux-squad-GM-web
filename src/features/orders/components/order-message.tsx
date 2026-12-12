@@ -8,6 +8,8 @@ const TONES: Record<OrderStatus, BannerTone> = {
   ENVIANDO: "info",
   ENVIADO: "success",
   ERRO_ENVIO: "danger",
+  AGUARDANDO_FINANCEIRO: "warning",
+  RECUSADO: "danger",
 };
 
 /** The outcome of the last sending or status change, in the tone of the status. */

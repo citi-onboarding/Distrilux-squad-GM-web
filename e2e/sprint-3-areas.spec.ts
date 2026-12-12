@@ -1,17 +1,34 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const FINANCE = {
-  id: "00000000-0000-4000-8000-000000000030",
-  nome: "Sérgio Barros",
-  email: "sergio.barros@distrilux.dev",
-  papel: "FINANCEIRO",
+const ADMIN = {
+  id: "00000000-0000-4000-8000-000000000040",
+  nome: "Lucas Moura",
+  email: "lucas.moura@distrilux.dev",
+  papel: "ADMINISTRADOR",
   vendedorErp: null,
 };
 
 async function mockApi(page: Page) {
   await page.route("**/api/v1/auth/me", (route) =>
-    route.fulfill({ status: 200, json: { user: FINANCE } }),
+    route.fulfill({ status: 200, json: { user: ADMIN } }),
+  );
+  await page.route("**/api/v1/users", (route) =>
+    route.fulfill({
+      status: 200,
+      json: {
+        users: [
+          {
+            ...ADMIN,
+            ativo: true,
+            mustChangePassword: false,
+            twoFactorEnabled: true,
+            createdAt: "2026-12-01T09:00:00.000Z",
+          },
+        ],
+        erpSellers: ["Carla Menezes"],
+      },
+    }),
   );
   await page.route("**/api/v1/erp-sync/status", (route) =>
     route.fulfill({
@@ -37,34 +54,32 @@ async function expectNoAccessibilityViolations(page: Page) {
   expect(accessibility.violations).toEqual([]);
 }
 
-test("shows a Sprint 3 area without WCAG 2.1 A/AA violations", async ({
+test("renders /usuarios with its real screen and no WCAG 2.1 A/AA violations", async ({
   page,
 }) => {
   await mockApi(page);
 
-  await page.goto("/fila");
+  await page.goto("/usuarios");
 
   await expect(
-    page.getByRole("heading", { level: 1, name: "Fila do financeiro" }),
+    page.getByRole("heading", { level: 1, name: "Usuários" }),
   ).toBeVisible();
   await expect(
-    page.getByText("Aprovar ou recusar pedidos barrados."),
+    page.getByRole("button", { name: "Cadastrar usuário", exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByText("Chega na Sprint 3").filter({ visible: true }).first(),
-  ).toBeVisible();
+  await expect(page.getByText("Chega na Sprint 3")).toHaveCount(0);
   await expectNoAccessibilityViolations(page);
 });
 
-test("keeps a Sprint 3 area within 390px without WCAG 2.1 A/AA violations", async ({
+test("keeps /usuarios within 390px without WCAG 2.1 A/AA violations", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockApi(page);
 
-  await page.goto("/fila");
+  await page.goto("/usuarios");
   await expect(
-    page.getByText("Aprovar ou recusar pedidos barrados."),
+    page.getByRole("heading", { level: 1, name: "Usuários" }),
   ).toBeVisible();
 
   const overflow = await page.evaluate(

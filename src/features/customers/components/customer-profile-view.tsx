@@ -18,6 +18,7 @@ import {
   formatCnpj,
   formatDataAsOf,
 } from "../lib/format-customer";
+import { CreditMeter } from "./credit-meter";
 import { CustomerStatusBadge } from "./customer-status-badge";
 
 type OverdueReceivable = CustomerProfile["overdueReceivables"][number];
@@ -85,6 +86,13 @@ function CreditBreakdown({ credit }: { credit: CustomerProfile["credit"] }) {
           </dd>
         </div>
       </dl>
+      <div className="mt-4">
+        <CreditMeter
+          limitCents={credit.limitCents}
+          openCents={credit.openCents}
+          overdueCents={credit.overdueCents}
+        />
+      </div>
     </Card>
   );
 }
@@ -175,42 +183,53 @@ export function CustomerProfileView({
       />
       {refreshFeedback}
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        {/* grid-cols-1 keeps each card within the column, so wide tables scroll inside it. */}
-        <div className="grid min-w-0 grid-cols-1 gap-6">
-          <Card title="Identificação" titleStyle="kicker">
-            <DescriptionList
-              columns={3}
-              items={[
-                { label: "Código do cliente", value: profile.code, mono: true },
-                { label: "CNPJ", value: formatCnpj(profile.cnpj), mono: true },
-                { label: "Segmento", value: profile.segment },
-                {
-                  label: "Cidade/UF",
-                  value: formatCityState(profile.city, profile.state),
-                },
-                { label: "Vendedor responsável", value: profile.sellerName },
-              ]}
-            />
-          </Card>
+      {/* Two columns by the room the profile has, so it stacks inside the sheet. */}
+      <div className="@container">
+        <div className="grid grid-cols-1 items-start gap-6 @3xl:grid-cols-[minmax(0,1fr)_340px]">
+          {/* grid-cols-1 keeps each card within the column, so wide tables scroll inside it. */}
+          <div className="grid min-w-0 grid-cols-1 gap-6">
+            <Card title="Identificação" titleStyle="kicker">
+              <DescriptionList
+                columns={3}
+                items={[
+                  {
+                    label: "Código do cliente",
+                    value: profile.code,
+                    mono: true,
+                  },
+                  {
+                    label: "CNPJ",
+                    value: formatCnpj(profile.cnpj),
+                    mono: true,
+                  },
+                  { label: "Segmento", value: profile.segment },
+                  {
+                    label: "Cidade/UF",
+                    value: formatCityState(profile.city, profile.state),
+                  },
+                  { label: "Vendedor responsável", value: profile.sellerName },
+                ]}
+              />
+            </Card>
 
-          <OverdueReceivables receivables={profile.overdueReceivables} />
+            <OverdueReceivables receivables={profile.overdueReceivables} />
 
-          <Card title="Pedidos deste cliente no portal" titleStyle="kicker">
-            <EmptyState
-              variant="inline"
-              description="Nenhum pedido no portal ainda."
-            />
-          </Card>
+            <Card title="Pedidos deste cliente no portal" titleStyle="kicker">
+              <EmptyState
+                variant="inline"
+                description="Nenhum pedido no portal ainda."
+              />
+            </Card>
+          </div>
+
+          <aside
+            className="grid min-w-0 gap-3"
+            aria-label="Crédito e acompanhamento"
+          >
+            <CreditBreakdown credit={profile.credit} />
+            {followUp}
+          </aside>
         </div>
-
-        <aside
-          className="grid min-w-0 gap-3"
-          aria-label="Crédito e acompanhamento"
-        >
-          <CreditBreakdown credit={profile.credit} />
-          {followUp}
-        </aside>
       </div>
     </div>
   );

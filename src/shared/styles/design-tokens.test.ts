@@ -109,16 +109,69 @@ const nonTextPairs: ReadonlyArray<readonly [string, string]> = [
   ["danger-dot", "surface"],
 ];
 
+/** Every `@keyframes` block of the stylesheet with the properties it changes. */
+function keyframeProperties(css: string): Map<string, Set<string>> {
+  const found = new Map<string, Set<string>>();
+  const blocks = /@keyframes\s+([\w-]+)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g;
+
+  for (const [, name, body] of css.matchAll(blocks)) {
+    if (!name || body === undefined) continue;
+    const properties = new Set(
+      [...body.matchAll(/([a-z-]+)\s*:/g)].map(
+        ([, property]) => property ?? "",
+      ),
+    );
+    found.set(name, properties);
+  }
+
+  return found;
+}
+
+/** Selectors of the rules that declare a `backdrop-filter`. */
+function blurredSelectors(css: string): string[] {
+  return [...css.matchAll(/([^{};/]+)\{[^{}]*backdrop-filter\s*:/g)].map(
+    ([, selector]) => (selector ?? "").trim(),
+  );
+}
+
+/** Body of the `@supports not (backdrop-filter: …)` fallback block. */
+function blurFallbackBlock(css: string): string {
+  const start = css.search(/@supports\s+not\s*\(\s*backdrop-filter\s*:/);
+  if (start < 0) return "";
+  let depth = 0;
+  for (let index = css.indexOf("{", start); index < css.length; index += 1) {
+    if (css[index] === "{") depth += 1;
+    if (css[index] === "}") depth -= 1;
+    if (depth === 0) return css.slice(start, index + 1);
+  }
+  return "";
+}
+
+// Visual v2 animation performance: only compositor-friendly properties, plus
+// the dash offset of SVG strokes.
+const ANIMATABLE = new Set(["transform", "opacity", "stroke-dashoffset"]);
+
 describe("design system tokens", () => {
   const colorTokens = parseColorTokens(globalsCss);
 
-  it("declares the core dark navy and electric gold identity colors", () => {
-    expect(colorTokens.get("background")).toBe("#081428");
-    expect(colorTokens.get("background-deep")).toBe("#050C18");
-    expect(colorTokens.get("surface")).toBe("#0B1C35");
-    expect(colorTokens.get("brand")).toBe("#F2B705");
-    expect(colorTokens.get("ink")).toBe("#EAF0F8");
-    expect(colorTokens.get("ink-inverse")).toBe("#0D2240");
+  it.each([
+    ["background", "#060D1B"],
+    ["background-deep", "#040913"],
+    ["surface", "#0D1D36"],
+    ["brand", "#F6C21A"],
+    ["brand-light", "#FFD84D"],
+    ["ink", "#EEF3FB"],
+    ["ink-secondary", "#C3CFE1"],
+    ["ink-muted", "#97A8C2"],
+    ["ink-inverse", "#1A1300"],
+    ["accent", "#3D8BFF"],
+    ["info", "#7FB2FF"],
+    ["success", "#5EE6A8"],
+    ["warning", "#FFC65C"],
+    ["danger", "#FF8A80"],
+    ["danger-dot", "#FF5A4F"],
+  ])("uses the prototype palette: %s is %s", (token, hex) => {
+    expect(colorTokens.get(token)).toBe(hex);
   });
 
   it.each(textPairs)(
@@ -147,15 +200,16 @@ describe("design system tokens", () => {
     },
   );
 
-  it("declares Barlow and Barlow Semi Condensed fonts, dark color-scheme, radii, and reduced-motion rules", () => {
-    expect(globalsCss).toMatch(/--font-sans\s*:[^;]*Barlow/);
-    expect(globalsCss).toMatch(/--font-display\s*:[^;]*Barlow Semi Condensed/);
+  it("declares Saira and Manrope fonts, dark color-scheme, radii, and reduced-motion rules", () => {
+    expect(globalsCss).toMatch(/--font-sans\s*:\s*"Manrope Variable"/);
+    expect(globalsCss).toMatch(/--font-display\s*:\s*"Saira Variable"/);
+    expect(globalsCss).not.toMatch(/Barlow/);
     expect(globalsCss).toMatch(/color-scheme\s*:\s*dark\s*;/);
     expect(globalsCss).toMatch(/--radius-xs\s*:\s*4px\s*;/);
     expect(globalsCss).toMatch(/--radius-sm\s*:\s*6px\s*;/);
-    expect(globalsCss).toMatch(/--radius-md\s*:\s*10px\s*;/);
-    expect(globalsCss).toMatch(/--radius-lg\s*:\s*12px\s*;/);
-    expect(globalsCss).toMatch(/--radius-xl\s*:\s*14px\s*;/);
+    expect(globalsCss).toMatch(/--radius-md\s*:\s*12px\s*;/);
+    expect(globalsCss).toMatch(/--radius-lg\s*:\s*16px\s*;/);
+    expect(globalsCss).toMatch(/--radius-xl\s*:\s*22px\s*;/);
     expect(globalsCss).toMatch(/--radius-full\s*:\s*9999px\s*;/);
     expect(globalsCss).toMatch(/--spacing-page-x-sm\s*:\s*16px\s*;/);
     expect(globalsCss).toMatch(/--spacing-page-x\s*:\s*32px\s*;/);
@@ -173,5 +227,105 @@ describe("design system tokens", () => {
     expect(globalsCss).toMatch(
       /@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/,
     );
+  });
+
+  it("sets the display face at the prototype's 92% width", () => {
+    expect(globalsCss).toMatch(
+      /--font-display--font-variation-settings\s*:\s*"wdth"\s+92\s*;/,
+    );
+  });
+
+  it("gives every blurred surface an opaque fallback when blur is unsupported", () => {
+    const selectors = blurredSelectors(globalsCss);
+    const fallback = blurFallbackBlock(globalsCss);
+
+    expect(selectors.length).toBeGreaterThan(0);
+    for (const selector of selectors) {
+      expect(fallback, `No fallback for ${selector}`).toContain(selector);
+    }
+  });
+
+  it("finds the keyframes of the stylesheet", () => {
+    expect(keyframeProperties(globalsCss).size).toBeGreaterThan(0);
+  });
+
+  it.each([...keyframeProperties(globalsCss)])(
+    "animates only transform, opacity, or stroke-dashoffset in @keyframes %s",
+    (_name, properties) => {
+      expect([...properties].filter((p) => !ANIMATABLE.has(p))).toEqual([]);
+    },
+  );
+});
+
+describe("visual v2 polish runs once", () => {
+  it.each([".ds-bar-grow", ".ds-trail-in", ".ds-toast-in"])(
+    "%s has no infinite animation",
+    (selector) => {
+      // The last rule for the selector is the effect itself; the earlier one
+      // is the reduced-motion override.
+      const rules = [
+        ...globalsCss.matchAll(
+          new RegExp(`\\${selector}\\s*\\{([^}]*)\\}`, "g"),
+        ),
+      ];
+      const rule = rules.at(-1);
+
+      expect(rule?.[1]).toContain("animation:");
+      expect(rule?.[1]).not.toContain("infinite");
+    },
+  );
+});
+
+/** Body of the last rule written exactly for `selector`. */
+function lastRule(selector: string): string {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const rules = [
+    ...globalsCss.matchAll(
+      new RegExp(`(?:^|\\n)\\s*${escaped}\\s*\\{([^}]*)\\}`, "g"),
+    ),
+  ];
+  return rules.at(-1)?.[1] ?? "";
+}
+
+describe("prototype cards (match-prototype-palette-and-sign-in)", () => {
+  const colorTokens = parseColorTokens(globalsCss);
+
+  it("fills cards with the prototype's translucent surface and inner highlight", () => {
+    const card = lastRule(".ds-card");
+    expect(card).toContain("rgba(13, 29, 54, 0.62)");
+    expect(card).toContain("inset 0 1px 0 rgba(255, 255, 255, 0.05)");
+    expect(card).toContain("0 18px 50px rgba(0, 0, 0, 0.35)");
+  });
+
+  it("draws card borders in the prototype's line colors", () => {
+    expect(colorTokens.get("border")).toBe("#182439");
+    expect(colorTokens.get("border-elevated")).toBe("#2C3C57");
+  });
+
+  it("lights the featured KPI with the prototype's gold corner", () => {
+    const featured = lastRule(".ds-kpi-featured");
+    expect(featured).toContain("rgba(246, 194, 26, 0.2)");
+    expect(featured).toContain("rgba(246, 194, 26, 0.45)");
+  });
+});
+
+describe("ERP line flow as in the prototype", () => {
+  it("runs one short glowing pulse along the line every 3.2 s", () => {
+    const pulse = lastRule(".ds-cable-pulse");
+    expect(pulse).toContain("stroke-dasharray: 6 94");
+    expect(pulse).toContain("3.2s linear infinite");
+    expect(pulse).toContain("drop-shadow");
+    expect(pulse).not.toContain("non-scaling-stroke");
+  });
+
+  it("speeds the pulses up to 0.8 s while a line is charging", () => {
+    expect(lastRule('[data-cable="work"] .ds-cable-pulse')).toContain(
+      "animation-duration: 0.8s",
+    );
+  });
+
+  it("moves the pulse along the whole line (pathLength 100)", () => {
+    const frames = /@keyframes ds-cable-pulse\s*\{([^]*?)\n\}/.exec(globalsCss);
+    expect(frames?.[1]).toContain("stroke-dashoffset: 0");
   });
 });

@@ -11,10 +11,12 @@ import { ApiError } from "@/shared/lib/api/errors";
 
 import type {
   AuthenticatedUser,
+  InitialPasswordChangeInput,
   LoginCredentials,
   TwoFactorCode,
 } from "../types/auth";
 import {
+  changeInitialPassword,
   confirmTwoFactor,
   fetchCurrentUser,
   loginWithCredentials,
@@ -57,6 +59,16 @@ export function useLoginMutation(client: ApiClient) {
   return useMutation({
     mutationFn: (credentials: LoginCredentials) =>
       loginWithCredentials(client, credentials),
+    gcTime: 0,
+  });
+}
+
+/** Replaces the one-time initial password; `gcTime: 0` drops passwords and challenges immediately. */
+export function useChangeInitialPasswordMutation(client: ApiClient) {
+  return useMutation({
+    mutationFn: (input: InitialPasswordChangeInput) =>
+      changeInitialPassword(client, input),
+    retry: false,
     gcTime: 0,
   });
 }

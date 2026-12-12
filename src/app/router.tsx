@@ -20,14 +20,17 @@ import { CustomerSearchPage } from "./routes/customer-search-page";
 import { DraftOrderPage } from "./routes/draft-order-page";
 import { DesignSystemShowcasePage } from "./routes/design-system-showcase-page";
 import { DocumentTriagePage } from "./routes/document-triage-page";
+import { HistoricalLoadPage } from "./routes/historical-load-page";
 import { LoginPage } from "./routes/login-page";
 import { OrderListPage } from "./routes/order-list-page";
 import { NotFoundPage } from "./routes/not-found-page";
 import { OrderDetailPage } from "./routes/order-detail-page";
+import { FinanceQueuePage } from "./routes/finance-queue-page";
 import { PortalSectionPage } from "./routes/portal-section-page";
 import { RouteErrorPage } from "./routes/route-error-page";
 import { SupplyContractsPage } from "./routes/supply-contracts-page";
 import { TriageResultPage } from "./routes/triage-result-page";
+import { UsersPage } from "./routes/users-page";
 
 const PORTAL_SECTION_IDS: readonly PortalSectionId[] = [
   "clientes",
@@ -63,6 +66,12 @@ const protectedPortalRoutes: RouteObject[] = PORTAL_SECTION_IDS.map(
               <DocumentTriagePage user={user} />
             ) : sectionId === "contratos" ? (
               <SupplyContractsPage />
+            ) : sectionId === "fila" ? (
+              <FinanceQueuePage />
+            ) : sectionId === "usuarios" ? (
+              <UsersPage currentUserId={user.id} />
+            ) : sectionId === "carga" ? (
+              <HistoricalLoadPage />
             ) : (
               <PortalSectionPage sectionId={sectionId} user={user} />
             )

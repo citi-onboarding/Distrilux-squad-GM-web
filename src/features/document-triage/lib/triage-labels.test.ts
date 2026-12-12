@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  discardedNote,
   formatSentAt,
   kindLabel,
   stepLabel,
@@ -52,4 +53,14 @@ describe("triage labels", () => {
   ])("writes the step result %s as %s", (summary, text) => {
     expect(stepResult(summary)).toBe(text);
   });
+
+  it.each([
+    ["Patrícia Lins", "Descartado por Patrícia Lins em 11/12/2026 às 17:00."],
+    [null, "Descartado em 11/12/2026 às 17:00."],
+  ] as const)(
+    "says who (%s) discarded and when, in America/Recife",
+    (by, note) => {
+      expect(discardedNote("2026-12-11T20:00:00.000Z", by)).toBe(note);
+    },
+  );
 });

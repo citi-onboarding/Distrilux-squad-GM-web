@@ -1,14 +1,18 @@
 import type { ApiClient } from "@/shared/lib/api/create-client";
 
 import {
+  financeQueueSchema,
   orderHistorySchema,
   orderListSchema,
   orderSchema,
+  productCategoriesSchema,
   productPageSchema,
   type Draft,
+  type FinanceQueue,
   type OrderHistory,
   type OrderList,
   type OrderStatus,
+  type ProductCategory,
   type ProductPage,
 } from "./orders-schemas";
 
@@ -36,6 +40,33 @@ export async function fetchProducts(
     params: { q },
     signal,
   });
+}
+
+/** A page of the catalog (S3-19): empty text or category is no filter. */
+export async function fetchCatalogPage(
+  client: ApiClient,
+  { q, category, page }: { q: string; category: string | null; page: number },
+  signal?: AbortSignal,
+): Promise<ProductPage> {
+  return client.request("/api/v1/products", {
+    method: "GET",
+    schema: productPageSchema,
+    params: { q: q === "" ? null : q, category, page },
+    signal,
+  });
+}
+
+/** The categories of active products with their counts (S3-19). */
+export async function fetchProductCategories(
+  client: ApiClient,
+  signal?: AbortSignal,
+): Promise<ProductCategory[]> {
+  const { categories } = await client.request("/api/v1/products/categories", {
+    method: "GET",
+    schema: productCategoriesSchema,
+    signal,
+  });
+  return categories;
 }
 
 /** Opens a draft for the customer, or answers the open order in any status but ENVIADO. */
@@ -88,7 +119,10 @@ export async function removeItem(
   });
 }
 
-function orderPath(orderId: number, action: "submit" | "reopen"): string {
+function orderPath(
+  orderId: number,
+  action: "submit" | "reopen" | "forward" | "approve" | "refuse",
+): string {
   return `/api/v1/orders/${String(orderId)}/${action}`;
 }
 
@@ -113,6 +147,57 @@ export async function reopenOrder(
   return client.request(orderPath(orderId, "reopen"), {
     method: "POST",
     schema: orderSchema,
+  });
+}
+
+/** Forwards an order blocked by credit to finance with the seller's justification (S3-14). */
+export async function forwardOrder(
+  client: ApiClient,
+  orderId: number,
+  justification: string,
+): Promise<Draft> {
+  return client.request(orderPath(orderId, "forward"), {
+    method: "POST",
+    schema: orderSchema,
+    body: { justification },
+  });
+}
+
+/** Finance approves a waiting order: it is sent to the ERP with the total shown (S3-14). */
+export async function approveOrder(
+  client: ApiClient,
+  orderId: number,
+  confirmedTotalCents: number,
+): Promise<Draft> {
+  return client.request(orderPath(orderId, "approve"), {
+    method: "POST",
+    schema: orderSchema,
+    body: { confirmedTotalCents },
+  });
+}
+
+/** Finance refuses a waiting order with the reason the seller will see (S3-14). */
+export async function refuseOrder(
+  client: ApiClient,
+  orderId: number,
+  reason: string,
+): Promise<Draft> {
+  return client.request(orderPath(orderId, "refuse"), {
+    method: "POST",
+    schema: orderSchema,
+    body: { reason },
+  });
+}
+
+/** The orders waiting for finance, the longest waiting first (S3-14). */
+export async function fetchFinanceQueue(
+  client: ApiClient,
+  signal?: AbortSignal,
+): Promise<FinanceQueue> {
+  return client.request("/api/v1/finance-queue", {
+    method: "GET",
+    schema: financeQueueSchema,
+    signal,
   });
 }
 

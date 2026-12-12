@@ -8,6 +8,14 @@ import type { Triage } from "../api/document-triage-schemas";
 import { kindLabel } from "../lib/triage-labels";
 import { AgentSteps } from "./agent-steps";
 import { CustomerFound } from "./customer-choice";
+import { DiscardedNote } from "./discard-document";
+
+/** A draft or a registered contract stays; a discarded one is done. */
+const DISCARDABLE = new Set<Triage["status"]["kind"]>([
+  "waiting",
+  "illegible",
+  "forwarded",
+]);
 
 export type TriageResultProps = {
   triage: Triage;
@@ -20,6 +28,8 @@ export type TriageResultProps = {
    * order (with its customer choice), or the contract and other actions.
    */
   kindPanel: ReactNode;
+  /** "Descartar documento", filled by the page; shown only when allowed. */
+  discardAction: ReactNode;
 };
 
 function Alerts({ alerts }: { alerts: readonly string[] }) {
@@ -76,7 +86,9 @@ export function TriageResult({
   pdf,
   illegibleActions,
   kindPanel,
+  discardAction,
 }: TriageResultProps) {
+  const discarded = triage.status.kind === "discarded";
   return (
     <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
       <section aria-label="Documento enviado" className="min-w-0">
@@ -92,13 +104,15 @@ export function TriageResult({
           <div>
             <Badge tone="info">{triage.status.label}</Badge>
           </div>
+          {DISCARDABLE.has(triage.status.kind) ? discardAction : null}
         </div>
         <Alerts alerts={triage.alerts} />
-        {triage.kind === "illegible" ? (
+        {discarded ? <DiscardedNote status={triage.status} /> : null}
+        {triage.kind === "illegible" && !discarded ? (
           <Illegible actions={illegibleActions} />
         ) : null}
         {triage.kind === "order" ? null : <CustomerCard triage={triage} />}
-        {kindPanel}
+        {discarded ? null : kindPanel}
         <AgentSteps steps={triage.steps} />
       </section>
     </div>

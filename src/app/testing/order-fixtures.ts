@@ -47,6 +47,8 @@ type CatalogProduct =
       listPriceCents: number;
       metersPerRoll: number | null;
       active: boolean;
+      /** Only the catalog reads it (S3-19). */
+      category?: string;
     };
 
 export const CUSTOMER = {
@@ -91,6 +93,8 @@ export interface FakeOrdersApiOptions {
   submitAnswers?: FakeSubmitAnswer[];
   /** Delay of a sending, to see "Enviando ao ERP...". */
   submitDelayMs?: number;
+  /** A refusal of POST /orders/1/forward, or a network failure, instead of the forward (S3-14). */
+  forwardAnswer?: { problem: number; detail: string } | "network";
 }
 
 export interface RecordedRequest {
@@ -121,6 +125,7 @@ export function createFakeOrdersApi({
     { order: { status: "ENVIADO", erpNumber: 70_001, message: SENT_MESSAGE } },
   ],
   submitDelayMs = 0,
+  forwardAnswer,
 }: FakeOrdersApiOptions = {}) {
   const requests: RecordedRequest[] = [];
   let draftLines = lines.map((line) => ({ ...line }));
@@ -198,19 +203,38 @@ export function createFakeOrdersApi({
   }
 
   const handlers = [
+    http.get(
+      `${API_BASE_URL}/api/v1/products/categories`,
+      async ({ request }) => {
+        await record(request);
+        const counts = new Map<string, number>();
+        for (const p of catalog) {
+          const category = "category" in p ? p.category : undefined;
+          if (!p.active || category === undefined) continue;
+          counts.set(category, (counts.get(category) ?? 0) + 1);
+        }
+        return HttpResponse.json({
+          categories: [...counts.entries()]
+            .sort(([a], [b]) => a.localeCompare(b, "pt-BR"))
+            .map(([name, products]) => ({ name, products })),
+        });
+      },
+    ),
     http.get(`${API_BASE_URL}/api/v1/products`, async ({ request }) => {
       await record(request);
-      const q = (
-        new URL(request.url).searchParams.get("q") ?? ""
-      ).toLowerCase();
+      const params = new URL(request.url).searchParams;
+      const q = (params.get("q") ?? "").toLowerCase();
+      const category = params.get("category") ?? "";
+      const page = Number(params.get("page") ?? "1");
       const found = catalog.filter(
         (p) =>
           p.active &&
+          (category === "" || ("category" in p && p.category === category)) &&
           (p.description.toLowerCase().includes(q) ||
             p.code.toLowerCase().includes(q)),
       );
       return HttpResponse.json({
-        products: found.slice(0, 20).map((p) => ({
+        products: found.slice((page - 1) * 20, page * 20).map((p) => ({
           code: p.code,
           description: p.description,
           unit: p.unit,
@@ -218,7 +242,7 @@ export function createFakeOrdersApi({
           metersPerRoll: p.metersPerRoll,
         })),
         total: found.length,
-        page: 1,
+        page,
         pageSize: 20,
       });
     }),
@@ -379,6 +403,25 @@ export function createFakeOrdersApi({
         ],
       });
     }),
+    // S3-14: the forward of a blocked order; `forwardAnswer` overrides it.
+    http.post(
+      `${API_BASE_URL}/api/v1/orders/1/forward`,
+      async ({ request }) => {
+        await record(request);
+        if (forwardAnswer === "network") return HttpResponse.error();
+        if (forwardAnswer !== undefined) {
+          return problem(forwardAnswer.problem, forwardAnswer.detail);
+        }
+        const body = requests.at(-1)?.body as { justification: string };
+        orderFields = {
+          ...orderFields,
+          status: "AGUARDANDO_FINANCEIRO",
+          message: "Pedido encaminhado ao financeiro.",
+          justification: body.justification,
+        };
+        return HttpResponse.json({ ...draft(), ...orderFields });
+      },
+    ),
     http.post(`${API_BASE_URL}/api/v1/orders/1/reopen`, async ({ request }) => {
       await record(request);
       orderFields = {

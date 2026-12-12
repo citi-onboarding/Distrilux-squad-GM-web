@@ -123,25 +123,71 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await mockApi(page);
 
-    await page.goto("/clientes");
-    await expect(
-      page.getByRole("table", { name: /clientes/i }).getByText("C0003"),
-    ).toBeVisible();
+    await page.goto("/clientes?busca=mercadinho");
+    const card = page
+      .getByRole("list", { name: "Clientes encontrados" })
+      .getByRole("link", { name: /C0003/ });
+    await expect(card).toBeVisible();
+    // Cards are links without the default underline.
+    expect(
+      await card.evaluate((el) => getComputedStyle(el).textDecorationLine),
+    ).toBe("none");
     await expectNoAccessibilityViolations(page);
     await expectNoHorizontalOverflow(page);
 
-    await page.getByRole("link", { name: "C0003" }).click();
+    await card.click();
+    const sheet = page.getByRole("dialog", {
+      name: "Mercadinho Sol Nascente Ltda",
+    });
+    await expect(page).toHaveURL(/\/clientes\/C0003$/);
     await expect(
-      page.getByRole("heading", {
+      sheet.getByRole("heading", {
         level: 1,
         name: "Mercadinho Sol Nascente Ltda",
       }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Novo pedido" }),
+      sheet.getByRole("button", { name: "Novo pedido" }),
     ).toBeDisabled();
+    await expect(
+      sheet.getByRole("meter", { name: "Limite usado" }),
+    ).toBeVisible();
+    // The sheet and its backdrop are opaque: no blur over the cards (ADR-0002).
+    expect(
+      await page
+        .locator("[data-sheet-backdrop]")
+        .evaluate((el) => getComputedStyle(el).backdropFilter),
+    ).toBe("none");
     await expectNoAccessibilityViolations(page);
     await expectNoHorizontalOverflow(page);
+
+    // The sheet is too narrow for two columns: the cards stack inside it.
+    const identification = await sheet
+      .getByRole("region", { name: "Identificação" })
+      .boundingBox();
+    const credit = await sheet
+      .getByRole("region", { name: "Limite disponível" })
+      .boundingBox();
+    expect(credit?.y ?? 0).toBeGreaterThanOrEqual(
+      (identification?.y ?? 0) + (identification?.height ?? 0),
+    );
+
+    // Nothing covers the close button (a click fails on a covered target).
+    await sheet.getByRole("button", { name: "Fechar ficha" }).click();
+    await expect(sheet).toBeHidden();
+    await card.click();
+    await expect(sheet).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(/\/clientes\?busca=mercadinho$/);
+    await expect(card).toBeFocused();
+
+    await card.click();
+    await expect(sheet).toBeVisible();
+    await page.goBack();
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(/\/clientes\?busca=mercadinho$/);
   });
 }
 

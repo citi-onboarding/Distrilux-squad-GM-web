@@ -74,6 +74,25 @@ const OVERDUE = {
   dataAsOf: "2026-12-09T13:00:00.000Z",
 };
 
+// 24 fictional months: history up to September 2026, both in October, ERP after.
+const MONTHLY = {
+  months: Array.from({ length: 24 }, (_, index) => {
+    const year = 2025 + Math.floor(index / 12);
+    const month = `${String(year)}-${String((index % 12) + 1).padStart(2, "0")}`;
+    const amount = 120_000_000 + index * 3_500_000;
+    const historyCents = month <= "2026-10" ? amount : 0;
+    const erpCents = month >= "2026-10" ? amount : 0;
+    return {
+      month,
+      historyCents,
+      erpCents,
+      totalCents: historyCents + erpCents,
+      partial: month === "2026-12",
+    };
+  }),
+  dataAsOf: "2026-12-09T13:00:00.000Z",
+};
+
 async function mockApi(page: Page) {
   await page.clock.setFixedTime(new Date("2026-12-09T15:00:00.000Z"));
   await page.route("**/api/v1/auth/me", (route) =>
@@ -100,6 +119,9 @@ async function mockApi(page: Page) {
   await page.route("**/api/v1/indicators/overdue**", (route) =>
     route.fulfill({ status: 200, json: OVERDUE }),
   );
+  await page.route("**/api/v1/indicators/monthly**", (route) =>
+    route.fulfill({ status: 200, json: MONTHLY }),
+  );
 }
 
 async function expectNoAccessibilityViolations(page: Page) {
@@ -122,7 +144,7 @@ for (const viewport of [
   { name: "desktop", width: 1280, height: 900 },
   { name: "390px", width: 390, height: 844 },
 ]) {
-  test(`shows both tabs of the commercial panel at ${viewport.name} without WCAG 2.1 A/AA violations`, async ({
+  test(`shows the three tabs of the commercial panel at ${viewport.name} without WCAG 2.1 A/AA violations`, async ({
     page,
   }) => {
     await page.setViewportSize({
@@ -146,6 +168,17 @@ for (const viewport of [
     await expect(
       page.getByRole("link", { name: /Cliente Fictício de Materiais/ }),
     ).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    await expectNoAccessibilityViolations(page);
+
+    await page.getByRole("tab", { name: "Evolução mensal" }).click();
+    await expect(
+      page.getByRole("img", { name: "Gráfico do faturamento por mês" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("table", { name: "Faturamento por mês" }),
+    ).toBeVisible();
+    await expect(page.getByText("dez/2026 (parcial)")).toBeVisible();
     await expectNoHorizontalOverflow(page);
     await expectNoAccessibilityViolations(page);
   });

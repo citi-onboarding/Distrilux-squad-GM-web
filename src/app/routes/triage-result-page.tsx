@@ -10,6 +10,7 @@ import {
   ContractActions,
   OtherDocumentActions,
 } from "@/features/document-triage/components/document-actions";
+import { DiscardDocument } from "@/features/document-triage/components/discard-document";
 import { OrderDraftPanel } from "@/features/document-triage/components/order-draft-panel";
 import { PdfPanel } from "@/features/document-triage/components/pdf-panel";
 import { TriageResult } from "@/features/document-triage/components/triage-result";
@@ -111,6 +112,9 @@ export function TriageResultPage({ user }: { user: AuthenticatedUser }) {
             />
           }
           kindPanel={kindPanel(triage)}
+          discardAction={
+            <DiscardDocument client={apiClient} documentId={triage.id} />
+          }
           illegibleActions={
             <>
               <Link to={TRIAGE_HOME_PATH} className={TRIAGE_LINK_CLASSES}>

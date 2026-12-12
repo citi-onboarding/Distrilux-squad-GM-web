@@ -15,7 +15,9 @@ import { routes } from "./router";
 import {
   API_BASE_URL,
   emptyCommercialPanelHandlers,
+  emptyFinanceQueueHandler,
   emptyCustomerRiskHandlers,
+  emptyHistoricalLoadHandlers,
   freshSyncStatusHandler,
   TEST_USERS,
 } from "./testing/portal-fixtures";
@@ -88,7 +90,9 @@ function setupAuthMock(initialUser: AuthenticatedUser | null = null) {
     freshSyncStatusHandler(),
     emptyCustomersHandler(),
     ...emptyCommercialPanelHandlers(),
+    emptyFinanceQueueHandler(),
     ...emptyCustomerRiskHandlers(),
+    ...emptyHistoricalLoadHandlers(),
     http.get(`${API_BASE_URL}/api/v1/erp-sync/runs`, () =>
       HttpResponse.json({ runs: [] }),
     ),
@@ -569,6 +573,10 @@ describe("application router, role menus, and portal shell", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Design system" }),
     ).toBeInTheDocument();
+    // Visual v2: the showcase describes the typefaces it renders.
+    expect(screen.getAllByText(/Saira/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Manrope/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Barlow/)).not.toBeInTheDocument();
   });
 
   it("renders the standalone not-found route immediately for unauthenticated visitors", () => {
@@ -638,6 +646,10 @@ describe("application router, role menus, and portal shell", () => {
         name: "Carga do histórico",
       }),
     ).toBeInTheDocument();
+    expect(
+      await screen.findByText("A carga do histórico ainda não rodou."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Chega na Sprint 3")).not.toBeInTheDocument();
   });
 
   it("renders the not-found page inside the authenticated user's role shell with a link back to their home route and working Sair", async () => {

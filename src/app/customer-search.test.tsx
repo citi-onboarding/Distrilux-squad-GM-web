@@ -58,7 +58,7 @@ function renderSearch(
 }
 
 async function findResults() {
-  return screen.findByRole("table", { name: /clientes/i });
+  return screen.findByRole("list", { name: "Clientes encontrados" });
 }
 
 function searchField() {
@@ -66,7 +66,7 @@ function searchField() {
 }
 
 describe("customer search", () => {
-  it("shows the seller only their portfolio, without the Vendedor column", async () => {
+  it("shows the seller only their portfolio as cards, with the CNPJ and no seller name", async () => {
     renderSearch("VENDEDOR", "/clientes");
 
     const table = await findResults();
@@ -81,10 +81,11 @@ describe("customer search", () => {
       "placeholder",
       "Buscar por nome, código ou CNPJ (com ou sem pontuação)",
     );
-    expect(
-      within(table).queryByRole("columnheader", { name: "Vendedor" }),
-    ).not.toBeInTheDocument();
-    const firstRow = within(table).getByRole("row", { name: /C0001/ });
+    const firstRow = within(table).getByRole("link", {
+      name: /Atacado Boa Vista Ltda.*C0001/,
+    });
+    expect(firstRow).toHaveAttribute("href", "/clientes/C0001");
+    expect(within(firstRow).queryByText("Patrícia Lins")).toBeNull();
     expect(
       within(firstRow).getByText("Atacado Boa Vista Ltda"),
     ).toBeInTheDocument();
@@ -98,7 +99,7 @@ describe("customer search", () => {
   });
 
   it.each(["GERENTE", "FINANCEIRO"] as const)(
-    "shows %s every portfolio with the Vendedor column",
+    "shows %s every portfolio with the seller name on each card",
     async (role) => {
       renderSearch(role, "/clientes");
 
@@ -107,10 +108,8 @@ describe("customer search", () => {
       expect(
         screen.getByText("Clientes de todas as carteiras."),
       ).toBeInTheDocument();
-      expect(
-        within(table).getByRole("columnheader", { name: "Vendedor" }),
-      ).toBeInTheDocument();
       expect(within(table).getAllByText("Patrícia Lins").length).toBe(2);
+      expect(within(table).queryByText("12.345.678/0001-90")).toBeNull();
     },
   );
 
@@ -118,7 +117,7 @@ describe("customer search", () => {
     renderSearch("VENDEDOR", "/clientes");
 
     const table = await findResults();
-    const blockedRow = within(table).getByRole("row", { name: /C0003/ });
+    const blockedRow = within(table).getByRole("link", { name: /C0003/ });
 
     expect(within(blockedRow).getByText("Bloqueado")).toBeInTheDocument();
     expect(within(blockedRow).getByText("—")).toBeInTheDocument();
@@ -282,43 +281,144 @@ describe("customer search", () => {
     expect(calls).toBe(2);
   });
 
-  it("opens the profile from the customer code", async () => {
-    const user = userEvent.setup();
-    const { router } = renderSearch("VENDEDOR", "/clientes");
-    const table = await findResults();
-
-    await user.click(within(table).getByRole("link", { name: "C0001" }));
-
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe("/clientes/C0001"),
-    );
-  });
-
-  it("opens the profile from the row", async () => {
-    const user = userEvent.setup();
-    const { router } = renderSearch("GERENTE", "/clientes");
-    const table = await findResults();
-
-    await user.click(within(table).getByText("Mercadinho Sol Nascente Ltda"));
-
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe("/clientes/C0003"),
-    );
-  });
-
-  it("keeps the search when coming back from a profile", async () => {
+  it("opens the profile in a sheet over the list, keeping the address", async () => {
     const user = userEvent.setup();
     const { router } = renderSearch("VENDEDOR", "/clientes?busca=atacado");
-    const table = await findResults();
+    const list = await findResults();
 
-    await user.click(within(table).getByRole("link", { name: "C0001" }));
-    await screen.findByRole("heading", {
-      level: 1,
+    await user.click(within(list).getByRole("link", { name: /C0001/ }));
+
+    const sheet = await screen.findByRole("dialog", {
       name: ACTIVE_PROFILE.legalName,
     });
-    await router.navigate(-1);
+    expect(router.state.location.pathname).toBe("/clientes/C0001");
+    expect(
+      await within(sheet).findByRole("heading", {
+        name: ACTIVE_PROFILE.legalName,
+      }),
+    ).toBeInTheDocument();
+    // The list stays behind the sheet.
+    expect(
+      screen.getByRole("list", { name: "Clientes encontrados", hidden: true }),
+    ).toBeInTheDocument();
+  });
 
-    await findResults();
-    expect(searchField()).toHaveValue("atacado");
+  it.each([
+    ["the close button", "button"],
+    ["Escape", "escape"],
+    ["browser back", "back"],
+  ] as const)(
+    "closes the sheet with %s, back to the same search with focus on the card",
+    async (_name, how) => {
+      const user = userEvent.setup();
+      const { router } = renderSearch("VENDEDOR", "/clientes?busca=atacado");
+      const list = await findResults();
+      await user.click(within(list).getByRole("link", { name: /C0001/ }));
+      const sheet = await screen.findByRole("dialog", {
+        name: ACTIVE_PROFILE.legalName,
+      });
+
+      if (how === "button") {
+        await user.click(
+          within(sheet).getByRole("button", { name: "Fechar ficha" }),
+        );
+      } else if (how === "escape") {
+        await user.keyboard("{Escape}");
+      } else {
+        await router.navigate(-1);
+      }
+
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+      );
+      expect(router.state.location.pathname).toBe("/clientes");
+      expect(router.state.location.search).toBe("?busca=atacado");
+      expect(searchField()).toHaveValue("atacado");
+      await waitFor(() =>
+        expect(
+          screen.getByRole("link", { name: /Atacado Boa Vista Ltda.*C0001/ }),
+        ).toHaveFocus(),
+      );
+    },
+  );
+
+  it("closes the sheet when the backdrop is clicked", async () => {
+    const user = userEvent.setup();
+    const { router } = renderSearch("VENDEDOR", "/clientes?busca=atacado");
+    const list = await findResults();
+    await user.click(within(list).getByRole("link", { name: /C0001/ }));
+    await screen.findByRole("dialog", { name: ACTIVE_PROFILE.legalName });
+
+    await user.click(document.querySelector("[data-sheet-backdrop]")!);
+
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe("/clientes"),
+    );
+  });
+
+  it("closes only the call dialog, not the sheet, on Escape", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(`${API_BASE_URL}/api/v1/customers/:code/calls`, () =>
+        HttpResponse.json({ calls: [] }),
+      ),
+      http.get(`${API_BASE_URL}/api/v1/customers/:code/risk`, () =>
+        HttpResponse.json({ risk: null, calculatedAt: null }),
+      ),
+    );
+    const { router } = renderSearch("VENDEDOR", "/clientes?busca=atacado");
+    const list = await findResults();
+    await user.click(within(list).getByRole("link", { name: /C0001/ }));
+    const sheet = await screen.findByRole("dialog", {
+      name: ACTIVE_PROFILE.legalName,
+    });
+    await user.click(
+      await within(sheet).findByRole("button", { name: "Registrar ligação" }),
+    );
+    expect(screen.getAllByRole("dialog")).toHaveLength(2);
+
+    await user.keyboard("{Escape}");
+
+    await waitFor(() => expect(screen.getAllByRole("dialog")).toHaveLength(1));
+    expect(router.state.location.pathname).toBe("/clientes/C0001");
+  });
+
+  it("does not move focus later after a card is opened in a new tab", async () => {
+    const user = userEvent.setup();
+    renderSearch("VENDEDOR", "/clientes?busca=atacado");
+    const list = await findResults();
+    const card = within(list).getByRole("link", { name: /C0001/ });
+    // A Ctrl+click opens a new tab; this tab stays on the list.
+    card.addEventListener("click", (event) => event.preventDefault());
+
+    await user.keyboard("{Control>}");
+    await user.click(card);
+    await user.keyboard("{/Control}");
+    await user.clear(searchField());
+    await user.type(searchField(), "boa{Enter}");
+    await screen.findByRole("link", { name: /C0001/ });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(
+      screen.getByRole("link", { name: /Atacado Boa Vista Ltda.*C0001/ }),
+    ).not.toHaveFocus();
+  });
+
+  it("shows the full profile page, without the list, on a direct link", async () => {
+    renderSearch("VENDEDOR", "/clientes/C0001");
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: ACTIVE_PROFILE.legalName,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("list", {
+        name: "Clientes encontrados",
+        hidden: true,
+      }),
+    ).not.toBeInTheDocument();
   });
 });

@@ -82,6 +82,13 @@ export function emptyCommercialPanelHandlers() {
   ];
 }
 
+/** An empty Fila do financeiro (S3-14), for screens that pass through `/fila`. */
+export function emptyFinanceQueueHandler() {
+  return http.get(`${API_BASE_URL}/api/v1/finance-queue`, () =>
+    HttpResponse.json({ orders: [] }),
+  );
+}
+
 /** No customer at risk and no calls (S3-10), for screens that pass through them. */
 export function emptyCustomerRiskHandlers() {
   return [
@@ -100,4 +107,20 @@ export function emptyCustomerRiskHandlers() {
       HttpResponse.json({ calls: [] }),
     ),
   ];
+}
+
+/** No historical load yet (S3-16), for screens that pass through `/carga`. */
+export function emptyHistoricalLoadHandlers() {
+  return [
+    http.get(`${API_BASE_URL}/api/v1/historical-load/runs/latest`, () =>
+      HttpResponse.json({ run: null }),
+    ),
+  ];
+}
+
+/** Empty user management response (S3-15), for screens that pass through `/usuarios`. */
+export function emptyUsersHandler() {
+  return http.get(`${API_BASE_URL}/api/v1/users`, () =>
+    HttpResponse.json({ users: [], erpSellers: [] }),
+  );
 }

@@ -34,7 +34,6 @@ export function RecoveryCodesNotice({
 
   return (
     <AuthStepCard
-      eyebrow="Primeiro acesso"
       title="Guarde seus códigos de recuperação"
       description={
         <p className="m-0">

@@ -9,6 +9,9 @@ export function orderPath(orderId: number): string {
 /** The largest id PostgreSQL's `serial` keeps. */
 const MAX_ORDER_ID = 2_147_483_647;
 
+/** The Fila do financeiro (S3-14); its orders open the detail. */
+export const FINANCE_QUEUE_PATH = "/fila";
+
 /** The order id of an address, or null when it cannot be an order. */
 export function readOrderId(value: string | undefined): number | null {
   if (value === undefined || !/^\d+$/.test(value)) return null;
