@@ -219,6 +219,8 @@ Every animation must stay smooth on a slow phone (DevTools CPU 6× slower at 390
 
 **ERP lines** (`SyncCables` and `CooldownRing`, change `show-sync-cables`): on the Synchronization screen, one cable per resource of the status API between an "ERP" and a "Portal" node, with its state in text ("Em dia", "Desatualizado", "Nunca sincronizado", "ERP indisponível") and its last success time. Cables are static: lit (ok), dashed amber (stale or never), dashed red (ERP down). Only while a manual run is pending does a pulse run on each cable (`stroke-dashoffset`). After a 429 with `retryAfterAt`, "Sincronizar agora" stays disabled with a ring emptying by `stroke-dashoffset` (once per second) and "Liberado às HH:MM". The e2e counter leaves out the indicators ADR-0002 exempts (`ds-spin`, `ds-shimmer`, `ds-ping`).
 
+**Polish** (change `polish-visual-v2-motion`): figures count up with `CountUpNumber` (rAF, at most 800 ms, final value for screen readers); `ProgressBar` fills by `scaleX` and grows once; `Timeline` reveals its entries 80 ms apart, once; `Toast` carries the bolt tile and slides in; `EmptyState` shows a static bolt (`BoltIcon`) by default. None of them loops.
+
 **Checks:** `src/shared/styles/design-tokens.test.ts` rejects any other property in a `@keyframes` block and any blurred surface without its `@supports not` fallback, and `e2e/visual-identity.spec.ts` measures, per screen, idle layout (CDP `LayoutCount`), running infinite animations, blurred surfaces, and reduced motion. Each change that adds a screen or an animation adds that screen to the e2e spec and records the manual 6× CPU check in its change summary.
 
 ## Components

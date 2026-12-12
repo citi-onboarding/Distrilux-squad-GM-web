@@ -1,9 +1,11 @@
+import type { ReactNode } from "react";
+
 export type KpiSupportingTone =
   "muted" | "brand" | "info" | "success" | "danger";
 
 export type KpiCardProps = {
   label: string;
-  value: string;
+  value: ReactNode;
   supportingText?: string;
   supportingTone?: KpiSupportingTone;
   featured?: boolean;

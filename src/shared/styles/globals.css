@@ -775,6 +775,12 @@
     display: none;
   }
 
+  .ds-bar-grow,
+  .ds-trail-in,
+  .ds-toast-in {
+    animation: none;
+  }
+
   .ds-breaker-lever {
     transition: none;
   }
@@ -1099,5 +1105,54 @@
 @keyframes ds-cable-pulse {
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+/* Visual v2 polish (polish-visual-v2-motion): every effect runs once. */
+@layer components {
+  .ds-bar-grow {
+    animation: ds-bar-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .ds-trail-in {
+    animation: ds-trail-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+
+  .ds-toast-in {
+    animation: ds-toast-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .ds-empty-bolt {
+    background: rgba(242, 183, 5, 0.12);
+    box-shadow: 0 0 24px rgba(242, 183, 5, 0.18);
+  }
+}
+
+@keyframes ds-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ds-trail-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ds-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

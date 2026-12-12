@@ -245,3 +245,22 @@ describe("design system tokens", () => {
     },
   );
 });
+
+describe("visual v2 polish runs once", () => {
+  it.each([".ds-bar-grow", ".ds-trail-in", ".ds-toast-in"])(
+    "%s has no infinite animation",
+    (selector) => {
+      // The last rule for the selector is the effect itself; the earlier one
+      // is the reduced-motion override.
+      const rules = [
+        ...globalsCss.matchAll(
+          new RegExp(`\\${selector}\\s*\\{([^}]*)\\}`, "g"),
+        ),
+      ];
+      const rule = rules.at(-1);
+
+      expect(rule?.[1]).toContain("animation:");
+      expect(rule?.[1]).not.toContain("infinite");
+    },
+  );
+});
