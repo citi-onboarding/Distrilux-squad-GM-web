@@ -67,12 +67,11 @@ Read [docs/architecture.md](docs/architecture.md) for the rules and [docs/boiler
 
 All frontend environment values are public and embedded during `vite build`:
 
-| Variable               | Default                 | Purpose                                                                                 |
-| ---------------------- | ----------------------- | --------------------------------------------------------------------------------------- |
-| `VITE_APP_NAME`        | `Distrilux`             | Browser title and display name                                                          |
-| `VITE_APP_URL`         | `http://localhost:5173` | Public application URL                                                                  |
-| `VITE_API_URL`         | `http://localhost:3001` | pta-api base URL (no path)                                                              |
-| `VITE_APP_ENVIRONMENT` | `development`           | `development`, `test`, or `production`; only `test` shows the "Ambiente de teste" strip |
+| Variable        | Default                 | Purpose                        |
+| --------------- | ----------------------- | ------------------------------ |
+| `VITE_APP_NAME` | `Distrilux`             | Browser title and display name |
+| `VITE_APP_URL`  | `http://localhost:5173` | Public application URL         |
+| `VITE_API_URL`  | `http://localhost:3001` | pta-api base URL (no path)     |
 
 Never store secrets in `VITE_*` variables. Private keys, privileged credentials, HTTP-only cookie handling, and other protected behavior belong in the backend.
 
@@ -136,12 +135,13 @@ The test environment that the client uses runs on Vercel at `https://distrilux-s
 - **Git:** repository `citi-onboarding/Distrilux-squad-GM-web`, production branch `main`, root directory `.`; `vercel.json` already sets Vite, `pnpm build`, and `dist`. **Settings → General:** Node.js 22.x.
 - **Environment variables**, Production environment (`<web address>` is the production address above):
 
-  | Variable               | Value           |
-  | ---------------------- | --------------- |
-  | `VITE_APP_NAME`        | `DistriLux`     |
-  | `VITE_APP_URL`         | `<web address>` |
-  | `VITE_API_URL`         | `<web address>` |
-  | `VITE_APP_ENVIRONMENT` | `test`          |
+  | Variable        | Value           |
+  | --------------- | --------------- |
+  | `VITE_APP_NAME` | `DistriLux`     |
+  | `VITE_APP_URL`  | `<web address>` |
+  | `VITE_API_URL`  | `<web address>` |
+
+  `VITE_APP_ENVIRONMENT` is no longer read (change `adopt-visual-identity-v2`); a value left on Vercel changes nothing and can be removed.
 
   `VITE_API_URL` is the web address on purpose: the browser calls `/api` on the same site, and Vercel forwards it to Railway. The values are read at build time, so a change needs a redeploy.
 
@@ -154,7 +154,7 @@ Open a pull request from `develop` to `main` and wait for its checks. After the 
 
 ### Checking the published portal
 
-- `<web address>/entrar` shows the "Ambiente de teste" strip above the sign-in form.
+- `<web address>/entrar` shows the DistriLux mark and the sign-in form, with no "Ambiente de teste" strip, and the browser tab shows the DistriLux seal.
 - Opening `<web address>/clientes` directly loads the portal (and asks to sign in), not a Vercel 404.
 - Signing in with a test user opens the home screen with today's date and the ERP sync indicator; reloading the page keeps the session.
 - `<web address>/health.json` answers `200` with `Cache-Control: no-store`.

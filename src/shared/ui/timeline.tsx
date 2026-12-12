@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 export type TimelineTone =
   "neutral" | "info" | "success" | "warning" | "danger";
 
@@ -36,7 +38,8 @@ export function Timeline({ items, label, className = "" }: TimelineProps) {
         return (
           <li
             key={item.id}
-            className={`relative pl-7 ${isLast ? "pb-1" : "pb-5"}`}
+            style={{ "--i": String(index) } as CSSProperties}
+            className={`ds-trail-in relative pl-7 ${isLast ? "pb-1" : "pb-5"}`}
           >
             {!isLast ? (
               <span

@@ -69,7 +69,6 @@ export function TwoFactorCodeForm({
 
   return (
     <AuthStepCard
-      eyebrow="Verificação em duas etapas"
       title="Digite o código"
       description={
         mode === "app" ? (

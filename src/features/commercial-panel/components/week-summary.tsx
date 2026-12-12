@@ -1,5 +1,6 @@
 import { formatBrl } from "@/shared/lib/format-money";
 import { Button } from "@/shared/ui/button";
+import { CountUpNumber } from "@/shared/ui/count-up-number";
 import { KpiCard } from "@/shared/ui/kpi-card";
 
 import type { PanelWeek } from "../api/commercial-panel-schemas";
@@ -10,6 +11,10 @@ export type WeekSummaryProps = {
   onShowOverdue: () => void;
 };
 
+// Counting runs over fractions; each frame shows whole cents and customers.
+const formatCents = (cents: number) => formatBrl(Math.round(cents));
+const formatCount = (count: number) => String(Math.round(count));
+
 export function WeekSummary({ week, onShowOverdue }: WeekSummaryProps) {
   const { currentWeek, previousWeek } = week;
   const fell = currentWeek.invoicedCents < previousWeek.invoicedCents;
@@ -18,12 +23,22 @@ export function WeekSummary({ week, onShowOverdue }: WeekSummaryProps) {
       <KpiCard
         featured
         label="Faturamento da semana"
-        value={formatBrl(currentWeek.invoicedCents)}
+        value={
+          <CountUpNumber
+            value={currentWeek.invoicedCents}
+            format={formatCents}
+          />
+        }
         supportingText="Títulos emitidos na semana"
       />
       <KpiCard
         label={`Semana anterior (${formatShortRange(previousWeek.from, previousWeek.to)})`}
-        value={formatBrl(previousWeek.invoicedCents)}
+        value={
+          <CountUpNumber
+            value={previousWeek.invoicedCents}
+            format={formatCents}
+          />
+        }
         supportingText={formatWeekChange(
           currentWeek.invoicedCents,
           previousWeek.invoicedCents,
@@ -41,7 +56,7 @@ export function WeekSummary({ week, onShowOverdue }: WeekSummaryProps) {
           Clientes em atraso
         </span>
         <span className="font-display text-ink-strong mt-1.5 block text-4xl leading-none font-bold tabular-nums">
-          {week.overdueCustomers}
+          <CountUpNumber value={week.overdueCustomers} format={formatCount} />
         </span>
         <Button
           variant="ghost"
