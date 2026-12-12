@@ -767,6 +767,14 @@
     transition: none;
   }
 
+  .ds-triage-busbar i {
+    display: none;
+  }
+
+  .ds-breaker-lever {
+    transition: none;
+  }
+
   /* The sign-in scene stands still and the mark shows already lit. */
   .ds-grid-pulse,
   .ds-feed-run {
@@ -815,5 +823,196 @@
   }
   to {
     transform: translateX(0);
+  }
+}
+
+/* Triage breaker board (show-triage-breaker-board). One infinite animation:
+   the light on the busbar, by transform. LEDs glow without blinking. */
+@layer components {
+  .ds-triage-paper {
+    aspect-ratio: 3 / 4;
+    max-height: 220px;
+    border-radius: 10px;
+    background: #f7f9fc;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .ds-triage-paper i {
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: #d7dfeb;
+  }
+
+  .ds-triage-paper i.h {
+    height: 10px;
+    width: 60%;
+    background: #1d3b6a;
+  }
+
+  .ds-triage-paper i.s {
+    width: 45%;
+  }
+
+  .ds-triage-paper i.m {
+    width: 80%;
+  }
+
+  .ds-triage-box {
+    position: relative;
+    padding: 20px;
+    border-radius: var(--radius-xl);
+    background: linear-gradient(180deg, #1a2a44, #0f1b30);
+    border: 1px solid #2a4064;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.06),
+      0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  .ds-triage-box-fault {
+    border-color: rgba(255, 90, 79, 0.6);
+    box-shadow:
+      0 0 0 1px rgba(255, 90, 79, 0.4),
+      0 0 50px rgba(255, 90, 79, 0.2);
+  }
+
+  .ds-triage-plate {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #a9b8cf;
+    border: 1px solid #33496d;
+    border-radius: 6px;
+    padding: 4px 9px;
+    background: #0c172a;
+  }
+
+  .ds-triage-box-fault .ds-triage-plate {
+    color: #ffd2cd;
+    border-color: rgba(255, 90, 79, 0.6);
+  }
+
+  .ds-triage-busbar {
+    position: relative;
+    height: 8px;
+    margin: 0 4px 14px;
+    border-radius: 4px;
+    background: #2a3a52;
+    overflow: hidden;
+  }
+
+  .ds-triage-busbar i {
+    position: absolute;
+    inset: 0;
+    width: 30%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-brand),
+      transparent
+    );
+    animation: ds-busbar-run 1.6s linear infinite;
+  }
+
+  .ds-triage-box-fault .ds-triage-busbar i {
+    display: none;
+  }
+
+  .ds-breaker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 6px 10px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #e9edf3, #c9d1dc);
+    color: #14233a;
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 6px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  .ds-breaker-rating {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 12px;
+    color: #3a4a62;
+  }
+
+  .ds-breaker-slot {
+    position: relative;
+    width: 32px;
+    height: 64px;
+    border-radius: 8px;
+    background: #1d2a3d;
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.6);
+  }
+
+  .ds-breaker-lever {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    top: 4px;
+    height: 28px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #ffd84d, #e8a800);
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .ds-breaker-trip .ds-breaker-lever {
+    transform: translateY(28px);
+    background: linear-gradient(180deg, #ff6a5c, #c22f22);
+  }
+
+  .ds-breaker-name {
+    font-weight: 800;
+    font-size: 12.5px;
+    line-height: 1.25;
+    text-align: center;
+    color: #14233a;
+  }
+
+  .ds-breaker-state {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #173f82;
+  }
+
+  .ds-breaker-state::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: #2f7cf6;
+    box-shadow: 0 0 10px #2f7cf6;
+  }
+
+  .ds-breaker-trip .ds-breaker-state {
+    color: #8f1208;
+  }
+
+  .ds-breaker-trip .ds-breaker-state::before {
+    background: #e0281b;
+    box-shadow: 0 0 10px #ff3b2e;
+  }
+}
+
+@keyframes ds-busbar-run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
   }
 }

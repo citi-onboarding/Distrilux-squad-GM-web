@@ -65,6 +65,11 @@ const SCREENS = [
     path: "/clientes",
     signedIn: true,
   },
+  {
+    name: "triage board",
+    path: "/importar",
+    signedIn: true,
+  },
 ] as const;
 
 const PROFILE = {
@@ -127,16 +132,41 @@ async function mockApi(page: Page, signedIn: boolean) {
   await page.route("**/api/v1/customers/C0001", (route) =>
     route.fulfill({ status: 200, json: PROFILE }),
   );
+  // The triage list is empty, and an upload never answers: the board works.
+  await page.route("**/api/v1/documents", (route) =>
+    route.request().method() === "GET"
+      ? route.fulfill({ status: 200, json: { documents: [] } })
+      : undefined,
+  );
+}
+
+async function sendFictionalPdf(page: Page) {
+  await page
+    .getByLabel("Arraste o documento aqui ou clique para escolher")
+    .setInputFiles({
+      name: "pedido-ficticio.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4 fictício"),
+    });
+  await expect(
+    page.getByRole("group", { name: "Quadro de triagem" }),
+  ).toBeVisible();
 }
 
 async function openScreen(page: Page, screen: (typeof SCREENS)[number]) {
   await mockApi(page, screen.signedIn);
   await page.goto(screen.path);
   await expect(
-    screen.signedIn
-      ? page.getByRole("heading", { level: 1, name: "Clientes" })
-      : page.getByRole("heading", { level: 2, name: "Entrar" }),
+    screen.name === "triage board"
+      ? page.getByRole("heading", { level: 1, name: "Triagem de documentos" })
+      : screen.signedIn
+        ? page.getByRole("heading", { level: 1, name: "Clientes" })
+        : page.getByRole("heading", { level: 2, name: "Entrar" }),
   ).toBeVisible();
+  if (screen.name === "triage board") {
+    await sendFictionalPdf(page);
+    await page.waitForTimeout(500);
+  }
   if (screen.name === "customer sheet") {
     await page.getByRole("link", { name: /C0001/ }).click();
     await expect(
@@ -226,8 +256,29 @@ test.describe("with motion allowed", () => {
         // Let the entrance animations finish before measuring the idle screen.
         await page.waitForTimeout(2000);
 
-        expect(await layoutsWhileIdle(page, 2000)).toBe(0);
+        // The working triage board is not idle: its timer changes text once
+        // per second, and nothing else lays out.
+        expect(await layoutsWhileIdle(page, 2000)).toBeLessThanOrEqual(
+          screen.name === "triage board" ? 3 : 0,
+        );
         expect(await runningInfiniteAnimations(page)).toBeLessThanOrEqual(4);
+        if (screen.name === "triage board") {
+          // The board itself runs one: the light on the busbar.
+          expect(
+            await page
+              .locator("[data-triage-board]")
+              .evaluate(
+                (board) =>
+                  board
+                    .getAnimations({ subtree: true })
+                    .filter(
+                      (animation) =>
+                        animation.playState === "running" &&
+                        animation.effect?.getTiming().iterations === Infinity,
+                    ).length,
+              ),
+          ).toBe(1);
+        }
         expect(await visibleBlurredSurfaces(page)).toBeLessThanOrEqual(2);
       });
     }
@@ -460,5 +511,34 @@ test.describe("customer sheet placement", () => {
     const backdrop = await page.locator("[data-sheet-backdrop]").boundingBox();
     expect(backdrop).toMatchObject({ x: 0, y: 0, width: viewport?.width });
     expect((await sheet.boundingBox())?.y).toBe(0);
+  });
+});
+
+test.describe("triage board motion", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  test("the triage board pauses while the tab is hidden", async ({ page }) => {
+    await mockApi(page, true);
+    await page.goto("/importar");
+    await sendFictionalPdf(page);
+    const board = page.locator("[data-triage-board]");
+    const boardRunning = () =>
+      board.evaluate(
+        (element) =>
+          element
+            .getAnimations({ subtree: true })
+            .filter((animation) => animation.playState === "running").length,
+      );
+    expect(await boardRunning()).toBeGreaterThan(0);
+
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", {
+        configurable: true,
+        get: () => true,
+      });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+
+    await expect.poll(boardRunning).toBe(0);
   });
 });
