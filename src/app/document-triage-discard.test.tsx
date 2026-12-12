@@ -243,9 +243,13 @@ describe("discarding a document", () => {
     ).toBeInTheDocument();
   });
 
-  it("says when the discard fails", async () => {
+  it("says when the discard fails, without the sentence of other errors", async () => {
     renderAt("VENDEDOR", {
-      discard: () => HttpResponse.json({}, { status: 500 }),
+      discard: () =>
+        HttpResponse.json(
+          { status: 500, detail: "Erro interno do servidor." },
+          { status: 500 },
+        ),
     });
 
     await userEvent.click(
@@ -261,6 +265,9 @@ describe("discarding a document", () => {
         "Não foi possível descartar. Tente novamente.",
       ),
     ).toBeInTheDocument();
+    expect(
+      within(dialog).queryByText("Erro interno do servidor."),
+    ).not.toBeInTheDocument();
   });
 });
 

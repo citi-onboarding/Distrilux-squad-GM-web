@@ -7,18 +7,18 @@
 
 - [x] 2.1 Developer writes the unit tests of the discarded label and the screen tests with MSW: button visibility by status, confirmation, cancel, discard sent once, list read again, `409` sentence, failure, discarded state (with and without a name), discarded order without actions
 - [x] 2.2 Developer adds the Playwright + axe test: the confirmation and a discarded triage at 390 px
-- [ ] 2.3 Run the new tests and confirm they fail for the expected reason
+- [x] 2.3 Run the new tests and confirm they fail for the expected reason
 
 ## 3. Green
 
-- [ ] 3.1 Accept the status `discarded` in the schema; add the discard call and mutation
-- [ ] 3.2 Add the button, the confirmation, and the discarded state; hide the actions of a discarded document
-- [ ] 3.3 Run the new tests and confirm they pass
+- [x] 3.1 Accept the status `discarded` in the schema; add the discard call and mutation
+- [x] 3.2 Add the button, the confirmation, and the discarded state; hide the actions of a discarded document
+- [x] 3.3 Run the new tests and confirm they pass
 
 ## 4. Refactor
 
-- [ ] 4.1 Tidy names and remove duplication without changing behavior
-- [ ] 4.2 Rerun the affected tests and confirm they stay green
+- [x] 4.1 Tidy names and remove duplication without changing behavior
+- [x] 4.2 Rerun the affected tests and confirm they stay green
 
 ## 5. Consolidation
 
