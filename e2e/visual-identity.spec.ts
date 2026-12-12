@@ -70,6 +70,16 @@ const SCREENS = [
     path: "/importar",
     signedIn: true,
   },
+  {
+    name: "sync lines",
+    path: "/sync",
+    signedIn: true,
+  },
+  {
+    name: "sync lines while syncing",
+    path: "/sync",
+    signedIn: true,
+  },
 ] as const;
 
 const PROFILE = {
@@ -140,6 +150,14 @@ async function mockApi(page: Page, signedIn: boolean) {
   );
 }
 
+async function mockSyncRuns(page: Page) {
+  await page.route("**/api/v1/erp-sync/runs", (route) =>
+    route.request().method() === "GET"
+      ? route.fulfill({ status: 200, json: { runs: [] } })
+      : undefined,
+  );
+}
+
 async function sendFictionalPdf(page: Page) {
   await page
     .getByLabel("Arraste o documento aqui ou clique para escolher")
@@ -155,14 +173,21 @@ async function sendFictionalPdf(page: Page) {
 
 async function openScreen(page: Page, screen: (typeof SCREENS)[number]) {
   await mockApi(page, screen.signedIn);
+  if (screen.name.startsWith("sync lines")) await mockSyncRuns(page);
   await page.goto(screen.path);
   await expect(
     screen.name === "triage board"
       ? page.getByRole("heading", { level: 1, name: "Triagem de documentos" })
-      : screen.signedIn
-        ? page.getByRole("heading", { level: 1, name: "Clientes" })
-        : page.getByRole("heading", { level: 2, name: "Entrar" }),
+      : screen.name.startsWith("sync lines")
+        ? page.getByRole("region", { name: "Linhas do ERP" })
+        : screen.signedIn
+          ? page.getByRole("heading", { level: 1, name: "Clientes" })
+          : page.getByRole("heading", { level: 2, name: "Entrar" }),
   ).toBeVisible();
+  if (screen.name === "sync lines while syncing") {
+    await page.getByRole("button", { name: "Sincronizar agora" }).click();
+    await expect(page.locator("[data-cable-pulse]")).toHaveCount(3);
+  }
   if (screen.name === "triage board") {
     await sendFictionalPdf(page);
     await page.waitForTimeout(500);
@@ -180,17 +205,25 @@ async function openScreen(page: Page, screen: (typeof SCREENS)[number]) {
   await page.evaluate(() => document.fonts.ready);
 }
 
+/**
+ * Running infinite animations, without the shared status indicators that
+ * ADR-0002 exempts: the spinner, the skeleton sheen, and the live sync dot.
+ */
 async function runningInfiniteAnimations(page: Page): Promise<number> {
-  return page.evaluate(
-    () =>
-      document
-        .getAnimations()
-        .filter(
-          (animation) =>
-            animation.playState === "running" &&
-            animation.effect?.getTiming().iterations === Infinity,
-        ).length,
-  );
+  return page.evaluate(() => {
+    const exempt = new Set(["ds-spin", "ds-shimmer", "ds-ping"]);
+    return document
+      .getAnimations()
+      .filter(
+        (animation) =>
+          animation.playState === "running" &&
+          animation.effect?.getTiming().iterations === Infinity &&
+          !(
+            animation instanceof CSSAnimation &&
+            exempt.has(animation.animationName)
+          ),
+      ).length;
+  });
 }
 
 async function runningAnimations(page: Page): Promise<number> {
@@ -540,5 +573,36 @@ test.describe("triage board motion", () => {
     });
 
     await expect.poll(boardRunning).toBe(0);
+  });
+});
+
+test.describe("sync lines motion", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  test("the cable pulses pause while the tab is hidden", async ({ page }) => {
+    await mockApi(page, true);
+    await mockSyncRuns(page);
+    await page.goto("/sync");
+    await page.getByRole("button", { name: "Sincronizar agora" }).click();
+    const lines = page.getByRole("region", { name: "Linhas do ERP" });
+    await expect(page.locator("[data-cable-pulse]")).toHaveCount(3);
+    const running = () =>
+      lines.evaluate(
+        (element) =>
+          element
+            .getAnimations({ subtree: true })
+            .filter((animation) => animation.playState === "running").length,
+      );
+    expect(await running()).toBe(3);
+
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", {
+        configurable: true,
+        get: () => true,
+      });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+
+    await expect.poll(running).toBe(0);
   });
 });
