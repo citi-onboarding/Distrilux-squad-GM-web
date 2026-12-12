@@ -281,3 +281,59 @@ for (const viewport of [
     await expectNoAccessibilityViolations(page);
   });
 }
+
+for (const viewport of [
+  { name: "desktop", width: 1280, height: 900 },
+  { name: "390px", width: 390, height: 844 },
+]) {
+  test(`discards another document after the confirmation at ${viewport.name} without WCAG 2.1 A/AA violations`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({
+      width: viewport.width,
+      height: viewport.height,
+    });
+    await mockApi(page);
+    let other: Record<string, unknown> = OTHER;
+    // Registered after mockApi, so these answers win.
+    await page.route(`**/api/v1/documents/${OTHER_ID}`, (route) =>
+      route.fulfill({ status: 200, json: other }),
+    );
+    await page.route(`**/api/v1/documents/${OTHER_ID}/discard`, (route) => {
+      other = {
+        ...OTHER,
+        status: {
+          kind: "discarded",
+          label: "Descartado",
+          discardedAt: "2026-12-11T20:00:00.000Z",
+          discardedBy: SELLER.nome,
+        },
+      };
+      return route.fulfill({
+        status: 200,
+        json: { id: OTHER_ID, status: other.status },
+      });
+    });
+
+    await page.goto(`/importar/${OTHER_ID}`);
+    await page.getByRole("button", { name: "Descartar documento" }).click();
+    await expect(
+      page.getByRole("dialog", { name: "Descartar este documento?" }),
+    ).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    await expectNoAccessibilityViolations(page);
+
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Descartar" })
+      .click();
+    await expect(
+      page.getByText("Descartado por Patrícia Lins em 11/12/2026 às 17:00."),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Encaminhar" })).toHaveCount(
+      0,
+    );
+    await expectNoHorizontalOverflow(page);
+    await expectNoAccessibilityViolations(page);
+  });
+}
