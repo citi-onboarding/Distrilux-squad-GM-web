@@ -18,6 +18,16 @@ export const productPageSchema = z.strictObject({
   pageSize: z.number().int().min(1),
 });
 
+/** `GET /api/v1/products/categories` (pta-api `add-product-catalog-categories`, S3-19). */
+export const productCategoriesSchema = z.strictObject({
+  categories: z.array(
+    z.strictObject({
+      name: z.string().min(1),
+      products: z.number().int().positive(),
+    }),
+  ),
+});
+
 /** RN-12; only RASCUNHO can be edited. The last two come with the finance queue (S3-14). */
 export const orderStatusSchema = z.enum([
   "RASCUNHO",
@@ -148,6 +158,9 @@ export const orderHistorySchema = z.strictObject({
 
 export type Product = z.output<typeof productSchema>;
 export type ProductPage = z.output<typeof productPageSchema>;
+export type ProductCategory = z.output<
+  typeof productCategoriesSchema
+>["categories"][number];
 export type OrderStatus = z.output<typeof orderStatusSchema>;
 export type CreditCheck = z.output<typeof creditCheckSchema>;
 /** The customer's open order, a draft while its status is RASCUNHO. */

@@ -47,6 +47,8 @@ type CatalogProduct =
       listPriceCents: number;
       metersPerRoll: number | null;
       active: boolean;
+      /** Only the catalog reads it (S3-19). */
+      category?: string;
     };
 
 export const CUSTOMER = {
@@ -201,19 +203,38 @@ export function createFakeOrdersApi({
   }
 
   const handlers = [
+    http.get(
+      `${API_BASE_URL}/api/v1/products/categories`,
+      async ({ request }) => {
+        await record(request);
+        const counts = new Map<string, number>();
+        for (const p of catalog) {
+          const category = "category" in p ? p.category : undefined;
+          if (!p.active || category === undefined) continue;
+          counts.set(category, (counts.get(category) ?? 0) + 1);
+        }
+        return HttpResponse.json({
+          categories: [...counts.entries()]
+            .sort(([a], [b]) => a.localeCompare(b, "pt-BR"))
+            .map(([name, products]) => ({ name, products })),
+        });
+      },
+    ),
     http.get(`${API_BASE_URL}/api/v1/products`, async ({ request }) => {
       await record(request);
-      const q = (
-        new URL(request.url).searchParams.get("q") ?? ""
-      ).toLowerCase();
+      const params = new URL(request.url).searchParams;
+      const q = (params.get("q") ?? "").toLowerCase();
+      const category = params.get("category") ?? "";
+      const page = Number(params.get("page") ?? "1");
       const found = catalog.filter(
         (p) =>
           p.active &&
+          (category === "" || ("category" in p && p.category === category)) &&
           (p.description.toLowerCase().includes(q) ||
             p.code.toLowerCase().includes(q)),
       );
       return HttpResponse.json({
-        products: found.slice(0, 20).map((p) => ({
+        products: found.slice((page - 1) * 20, page * 20).map((p) => ({
           code: p.code,
           description: p.description,
           unit: p.unit,
@@ -221,7 +242,7 @@ export function createFakeOrdersApi({
           metersPerRoll: p.metersPerRoll,
         })),
         total: found.length,
-        page: 1,
+        page,
         pageSize: 20,
       });
     }),

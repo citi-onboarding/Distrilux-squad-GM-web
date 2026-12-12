@@ -57,9 +57,24 @@ export const riskListSchema = z.strictObject({
   segments: z.array(z.string()),
 });
 
-/** `GET /api/v1/customers/{code}/risk`. */
+/** The numbers of the calculation (pta-api `add-customer-risk-factors`, S3-21). */
+const riskFactorsSchema = z.strictObject({
+  daysWithoutBuying: z.number().int().nonnegative(),
+  averageIntervalDays: z.number().nonnegative().nullable(),
+  purchases12m: z.number().int().nonnegative(),
+  revenueLast3mCents: centsSchema,
+  revenuePrevious3mCents: centsSchema,
+  revenueDrop: z.number().min(0).max(1),
+});
+
+/**
+ * `GET /api/v1/customers/{code}/risk`. `factors` is optional so this web works
+ * with an API that does not answer it yet (deploy order of S3-21).
+ */
 export const customerRiskSchema = z.strictObject({
-  risk: riskCardSchema.nullable(),
+  risk: riskCardSchema
+    .extend({ factors: riskFactorsSchema.optional() })
+    .nullable(),
   calculatedAt: instantSchema.nullable(),
 });
 
@@ -82,4 +97,5 @@ export type RiskList = z.infer<typeof riskListSchema>;
 export type RiskListRow = RiskList["customers"][number];
 export type RiskValidation = NonNullable<RiskList["calculation"]["validation"]>;
 export type CustomerRisk = z.infer<typeof customerRiskSchema>;
+export type RiskFactors = z.infer<typeof riskFactorsSchema>;
 export type CustomerCall = z.infer<typeof customerCallSchema>;

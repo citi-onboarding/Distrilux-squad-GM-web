@@ -85,3 +85,31 @@ export function fewCasesNote(stopped: number): string | null {
     ? "Poucos clientes pararam de comprar no período: o resultado ainda não é conclusivo."
     : null;
 }
+
+const scoreFormatter = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/** The score with two decimals ("2,60"). */
+export function formatScore(score: number): string {
+  return scoreFormatter.format(score);
+}
+
+/** "75 dias", "1 dia". */
+export function formatDaysWithoutBuying(days: number): string {
+  return days === 1 ? "1 dia" : `${String(days)} dias`;
+}
+
+/** Rounded as the reason sentence does; no interval below two purchase days. */
+export function formatPurchaseInterval(days: number | null): string {
+  return days === null || days <= 0
+    ? "Menos de 2 datas de compra em 12 meses"
+    : `a cada ${String(Math.round(days))} dias`;
+}
+
+/** A whole percent ("75%"), or "Sem queda" when it rounds to nothing. */
+export function formatRevenueDrop(drop: number): string {
+  const percent = Math.round(drop * 100);
+  return percent > 0 ? `${String(percent)}%` : "Sem queda";
+}

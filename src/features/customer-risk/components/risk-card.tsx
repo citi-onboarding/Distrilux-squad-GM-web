@@ -2,15 +2,66 @@ import { formatCalendarDay } from "@/shared/lib/datetime";
 import { formatBrl } from "@/shared/lib/format-money";
 import { Badge } from "@/shared/ui/badge";
 import { Card } from "@/shared/ui/card";
+import { DescriptionList } from "@/shared/ui/description-list";
 
-import type { CustomerRisk } from "../api/customer-risk-schemas";
-import { formatRecifeDay, riskBandLabel } from "../lib/risk-labels";
+import type { CustomerRisk, RiskFactors } from "../api/customer-risk-schemas";
+import {
+  formatDaysWithoutBuying,
+  formatPurchaseInterval,
+  formatRecifeDay,
+  formatRevenueDrop,
+  formatScore,
+  riskBandLabel,
+} from "../lib/risk-labels";
 
 const BAND_TONES = {
   ALTO: "danger",
   MEDIO: "warning",
   BAIXO: "success",
 } as const;
+
+/** The numbers behind the score (S3-21), as the API answers them. */
+function RiskNumbers({
+  score,
+  factors,
+}: {
+  score: number;
+  factors: RiskFactors;
+}) {
+  return (
+    <DescriptionList
+      columns={2}
+      items={[
+        { label: "Pontuação", value: formatScore(score), numeric: true },
+        {
+          label: "Dias sem comprar",
+          value: formatDaysWithoutBuying(factors.daysWithoutBuying),
+        },
+        {
+          label: "Intervalo médio de compra",
+          value: formatPurchaseInterval(factors.averageIntervalDays),
+        },
+        {
+          label: "Compras em 12 meses",
+          value: String(factors.purchases12m),
+        },
+        {
+          label: "Queda dos últimos 3 meses",
+          value: (
+            <span className="flex flex-col gap-0.5">
+              <span>{formatRevenueDrop(factors.revenueDrop)}</span>
+              <span className="text-ink-muted text-[13px] font-normal">
+                {`${formatBrl(factors.revenueLast3mCents)} contra ${formatBrl(
+                  factors.revenuePrevious3mCents,
+                )} nos 3 meses anteriores`}
+              </span>
+            </span>
+          ),
+        },
+      ]}
+    />
+  );
+}
 
 export type RiskCardProps = {
   data: CustomerRisk | undefined;
@@ -39,6 +90,11 @@ export function RiskCard({ data, failed }: RiskCardProps) {
       <div className="flex flex-col items-start gap-2 text-sm">
         <Badge tone={BAND_TONES[risk.band]}>{riskBandLabel(risk.band)}</Badge>
         <p className="text-ink m-0">{risk.reason}</p>
+        {risk.factors ? (
+          <div className="w-full py-1">
+            <RiskNumbers score={risk.score} factors={risk.factors} />
+          </div>
+        ) : null}
         <p className="text-ink-muted m-0">
           {`Última compra ${formatCalendarDay(risk.lastPurchaseOn)}`}
         </p>

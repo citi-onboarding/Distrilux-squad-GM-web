@@ -16,7 +16,9 @@ import {
   changeItem,
   fetchOrder,
   fetchOrderHistory,
+  fetchCatalogPage,
   fetchOrders,
+  fetchProductCategories,
   fetchProducts,
   forwardOrder,
   openDraft,
@@ -37,6 +39,9 @@ export const orderQueryKeys = {
   all: ["orders"] as const,
   draft: (customerCode: string) => ["orders", "draft", customerCode] as const,
   products: (q: string) => ["orders", "products", q] as const,
+  categories: ["orders", "categories"] as const,
+  catalog: (q: string, category: string | null, page: number) =>
+    ["orders", "catalog", q, category, page] as const,
   list: (filters: OrderListFilters) => ["orders", "list", filters] as const,
   order: (orderId: number) => ["orders", "order", orderId] as const,
   history: (orderId: number) => ["orders", "history", orderId] as const,
@@ -86,6 +91,29 @@ export function useProductSearchQuery(client: ApiClient, q: string) {
     queryKey: orderQueryKeys.products(q),
     queryFn: ({ signal }) => fetchProducts(client, q, signal),
     enabled: q.length >= MIN_PRODUCT_SEARCH_LENGTH,
+    staleTime: PRODUCTS_STALE_MS,
+    retry: false,
+  });
+}
+
+/** The categories of the catalog; only the open catalog mounts it (S3-19). */
+export function useProductCategoriesQuery(client: ApiClient) {
+  return useQuery({
+    queryKey: orderQueryKeys.categories,
+    queryFn: ({ signal }) => fetchProductCategories(client, signal),
+    staleTime: PRODUCTS_STALE_MS,
+    retry: false,
+  });
+}
+
+/** A page of the catalog: any text, even empty, with the category (S3-19). */
+export function useCatalogPageQuery(
+  client: ApiClient,
+  params: { q: string; category: string | null; page: number },
+) {
+  return useQuery({
+    queryKey: orderQueryKeys.catalog(params.q, params.category, params.page),
+    queryFn: ({ signal }) => fetchCatalogPage(client, params, signal),
     staleTime: PRODUCTS_STALE_MS,
     retry: false,
   });

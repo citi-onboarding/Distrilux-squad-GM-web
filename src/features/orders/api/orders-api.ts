@@ -5,12 +5,14 @@ import {
   orderHistorySchema,
   orderListSchema,
   orderSchema,
+  productCategoriesSchema,
   productPageSchema,
   type Draft,
   type FinanceQueue,
   type OrderHistory,
   type OrderList,
   type OrderStatus,
+  type ProductCategory,
   type ProductPage,
 } from "./orders-schemas";
 
@@ -38,6 +40,33 @@ export async function fetchProducts(
     params: { q },
     signal,
   });
+}
+
+/** A page of the catalog (S3-19): empty text or category is no filter. */
+export async function fetchCatalogPage(
+  client: ApiClient,
+  { q, category, page }: { q: string; category: string | null; page: number },
+  signal?: AbortSignal,
+): Promise<ProductPage> {
+  return client.request("/api/v1/products", {
+    method: "GET",
+    schema: productPageSchema,
+    params: { q: q === "" ? null : q, category, page },
+    signal,
+  });
+}
+
+/** The categories of active products with their counts (S3-19). */
+export async function fetchProductCategories(
+  client: ApiClient,
+  signal?: AbortSignal,
+): Promise<ProductCategory[]> {
+  const { categories } = await client.request("/api/v1/products/categories", {
+    method: "GET",
+    schema: productCategoriesSchema,
+    signal,
+  });
+  return categories;
 }
 
 /** Opens a draft for the customer, or answers the open order in any status but ENVIADO. */
