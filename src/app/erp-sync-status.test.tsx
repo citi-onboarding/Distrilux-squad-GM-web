@@ -1,5 +1,5 @@
 import { focusManager, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { delay, http, HttpResponse } from "msw";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -664,6 +664,261 @@ describe("ERP sync status in the portal", () => {
       await waitFor(() => {
         expect(calls.runs).toBeGreaterThan(initialRunCalls);
       });
+    });
+  });
+});
+
+describe("ERP lines on the Synchronization screen", () => {
+  function lanes() {
+    const region = screen.getByRole("region", { name: "Linhas do ERP" });
+    return within(region).getAllByRole("listitem");
+  }
+
+  function laneTexts() {
+    return lanes().map((item) => item.textContent);
+  }
+
+  it("shows one line per resource with the last run's mode and counts, and where its data stands", async () => {
+    setup({
+      user: ADMIN,
+      status: statusBody({
+        times: {
+          customers: "2026-11-30T14:50:00.000Z",
+          products: "2026-11-30T13:00:00.000Z",
+          receivables: null,
+        },
+        stale: ["products"],
+      }),
+    });
+    renderAt("/sync");
+
+    await screen.findByRole("region", { name: "Linhas do ERP" });
+    await waitFor(() =>
+      expect(laneTexts()).toEqual([
+        "ClientesIncremental12 lidos · 3 alterados" + "dados de 11:50",
+        "ProdutosIncremental12 lidos · 3 alterados" +
+          "Desatualizado · dados de 10:00",
+        "TítulosIncremental12 lidos · 3 alterados" + "Nunca sincronizado",
+      ]),
+    );
+  });
+
+  it("says ERP indisponível on every line when the ERP is down", async () => {
+    setup({ user: ADMIN, status: statusBody({ erpUnavailable: true }) });
+    renderAt("/sync");
+
+    await screen.findByRole("region", { name: "Linhas do ERP" });
+    await waitFor(() =>
+      expect(laneTexts().map((text) => text?.split("alterados")[1])).toEqual([
+        "ERP indisponível · dados de 11:50",
+        "ERP indisponível · dados de 11:50",
+        "ERP indisponível · dados de 11:50",
+      ]),
+    );
+  });
+
+  it("ends the lines in an ERP tower and a Portal bolt, the Portal lit when every line is up to date", async () => {
+    setup({ user: ADMIN });
+    renderAt("/sync");
+
+    const region = await screen.findByRole("region", {
+      name: "Linhas do ERP",
+    });
+    const erp = region.querySelector("[data-sync-node='erp']");
+    const portal = region.querySelector("[data-sync-node='portal']");
+    expect(erp?.querySelector("[data-node-icon='tower']")).not.toBeNull();
+    expect(erp).toHaveTextContent(
+      "ERPFonte de clientes, produtos, preços e títulos",
+    );
+    expect(portal?.querySelector("[data-node-icon='bolt']")).not.toBeNull();
+    expect(portal).toHaveTextContent("PortalEm dia · às 11:50");
+    expect(portal).toHaveAttribute("data-lit", "true");
+  });
+
+  it("counts the lines up to date on the Portal when some are not", async () => {
+    setup({ user: ADMIN, status: statusBody({ stale: ["products"] }) });
+    renderAt("/sync");
+
+    const region = await screen.findByRole("region", {
+      name: "Linhas do ERP",
+    });
+    const portal = region.querySelector("[data-sync-node='portal']");
+    expect(portal).toHaveTextContent("Portal2 de 3 em dia");
+    expect(portal).toHaveAttribute("data-lit", "false");
+  });
+
+  it("runs two pulses on every up-to-date line, none on the others", async () => {
+    setup({ user: ADMIN, status: statusBody({ stale: ["products"] }) });
+    renderAt("/sync");
+
+    await screen.findByRole("region", { name: "Linhas do ERP" });
+    const pulses = lanes().map(
+      (lane) => lane.querySelectorAll("[data-cable-pulse]").length,
+    );
+    expect(pulses).toEqual([2, 0, 2]);
+    for (const pulse of document.querySelectorAll("[data-cable-pulse]")) {
+      expect(pulse).toHaveAttribute("pathLength", "100");
+    }
+  });
+
+  it("charges every line while a manual sync is pending, then returns to its state", async () => {
+    const user = userEvent.setup();
+    setup({ user: ADMIN, status: statusBody({ stale: ["products"] }) });
+    let finish: () => void = () => undefined;
+    server.use(
+      http.post(
+        `${API_BASE_URL}/api/v1/erp-sync/runs`,
+        () =>
+          new Promise<Response>((resolve) => {
+            finish = () =>
+              resolve(
+                HttpResponse.json(
+                  { status: 503, title: "Service Unavailable" },
+                  { status: 503 },
+                ),
+              );
+          }),
+      ),
+    );
+    renderAt("/sync");
+    const region = await screen.findByRole("region", {
+      name: "Linhas do ERP",
+    });
+
+    await user.click(screen.getByRole("button", { name: "Sincronizar agora" }));
+
+    await waitFor(() =>
+      expect(lanes().map((lane) => lane.dataset.cable)).toEqual([
+        "work",
+        "work",
+        "work",
+      ]),
+    );
+    expect(region.querySelectorAll("[data-cable-pulse]")).toHaveLength(6);
+    expect(region.querySelector("[data-sync-node='portal']")).toHaveTextContent(
+      "PortalRecebendo dados…",
+    );
+    expect(laneTexts().every((text) => text?.endsWith("recebendo…"))).toBe(
+      true,
+    );
+
+    finish();
+    await waitFor(() =>
+      expect(lanes().map((lane) => lane.dataset.cable)).toEqual([
+        "ok",
+        "stale",
+        "ok",
+      ]),
+    );
+  });
+
+  describe("cooldown ring", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function cooldownAnswer(retryAfterAt?: string) {
+      return HttpResponse.json(
+        {
+          type: retryAfterAt
+            ? "https://distrilux.dev/problems/erp-sync-cooldown"
+            : "https://distrilux.dev/problems/erp-rate-limited",
+          title: "Too Many Requests",
+          status: 429,
+          ...(retryAfterAt ? { retryAfterAt } : {}),
+        },
+        {
+          status: 429,
+          headers: { "Content-Type": "application/problem+json" },
+        },
+      );
+    }
+
+    it("keeps the button disabled with a ring until retryAfterAt, then enables it", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      vi.setSystemTime(new Date("2026-11-30T15:00:00.000Z"));
+      const user = userEvent.setup({
+        advanceTimers: (ms) => vi.advanceTimersByTime(ms),
+      });
+      setup({ user: ADMIN });
+      server.use(
+        http.post(`${API_BASE_URL}/api/v1/erp-sync/runs`, () =>
+          cooldownAnswer("2026-11-30T15:05:00.000Z"),
+        ),
+      );
+      renderAt("/sync");
+
+      await user.click(
+        await screen.findByRole("button", { name: "Sincronizar agora" }),
+      );
+
+      expect(await screen.findByText("Liberado às 12:05")).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Sincronizar agora" }),
+      ).toBeDisabled();
+      expect(document.querySelector("[data-cooldown-ring]")).not.toBeNull();
+
+      await act(() => vi.advanceTimersByTimeAsync(5 * 60_000));
+
+      await waitFor(() =>
+        expect(
+          screen.getByRole("button", { name: "Sincronizar agora" }),
+        ).toBeEnabled(),
+      );
+      expect(screen.queryByText("Liberado às 12:05")).not.toBeInTheDocument();
+      expect(document.querySelector("[data-cooldown-ring]")).toBeNull();
+    });
+
+    it("empties the ring as the retry time approaches", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      vi.setSystemTime(new Date("2026-11-30T15:00:00.000Z"));
+      const user = userEvent.setup({
+        advanceTimers: (ms) => vi.advanceTimersByTime(ms),
+      });
+      setup({ user: ADMIN });
+      server.use(
+        http.post(`${API_BASE_URL}/api/v1/erp-sync/runs`, () =>
+          cooldownAnswer("2026-11-30T15:05:00.000Z"),
+        ),
+      );
+      renderAt("/sync");
+      await user.click(
+        await screen.findByRole("button", { name: "Sincronizar agora" }),
+      );
+      await screen.findByText("Liberado às 12:05");
+      const arc = () =>
+        Number(
+          document
+            .querySelector("[data-cooldown-ring] [data-arc]")
+            ?.getAttribute("stroke-dashoffset"),
+        );
+      const start = arc();
+
+      await act(() => vi.advanceTimersByTimeAsync(150_000));
+
+      expect(arc()).toBeGreaterThan(start);
+      expect(arc()).toBeCloseTo(50, 0);
+    });
+
+    it("shows no ring when the 429 has no retry time", async () => {
+      const user = userEvent.setup();
+      setup({ user: ADMIN });
+      server.use(
+        http.post(`${API_BASE_URL}/api/v1/erp-sync/runs`, () =>
+          cooldownAnswer(),
+        ),
+      );
+      renderAt("/sync");
+
+      await user.click(
+        await screen.findByRole("button", { name: "Sincronizar agora" }),
+      );
+
+      await screen.findByText(/limite de uso/);
+      expect(
+        screen.getByRole("button", { name: "Sincronizar agora" }),
+      ).toBeEnabled();
+      expect(document.querySelector("[data-cooldown-ring]")).toBeNull();
     });
   });
 });

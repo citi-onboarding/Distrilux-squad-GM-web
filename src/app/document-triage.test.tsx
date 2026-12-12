@@ -1,4 +1,10 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -134,26 +140,6 @@ describe("send a PDF", () => {
     expect(triageReads).toEqual([]);
   });
 
-  it("shows the waiting sentence while the agent reads", async () => {
-    let answer: (value: Response) => void = () => undefined;
-    renderAt("VENDEDOR", "/importar", {
-      upload: () =>
-        new Promise<Response>((resolve) => (answer = resolve)) as never,
-    });
-
-    await choose(pdfFile());
-
-    expect(
-      await screen.findByText(
-        "O agente está lendo o documento e consultando o portal…",
-      ),
-    ).toBeInTheDocument();
-    answer(HttpResponse.json(orderTriage(), { status: 201 }));
-    expect(
-      await screen.findByRole("heading", { name: "Resultado da triagem" }),
-    ).toBeInTheDocument();
-  });
-
   it("sends a PDF dropped on the area and opens the result", async () => {
     const { router, uploads } = renderAt("VENDEDOR", "/importar");
 
@@ -252,6 +238,209 @@ describe("send a PDF", () => {
         "Não foi possível enviar o documento. Tente novamente.",
       ),
     ).toBeInTheDocument();
+  });
+});
+
+const BREAKERS = [
+  "Lendo o PDF",
+  "Classificando",
+  "Procurando o cliente",
+  "Casando os produtos",
+];
+
+function breakerStates() {
+  const board = screen.getByRole("group", { name: "Quadro de triagem" });
+  return within(board)
+    .getAllByRole("listitem")
+    .map((item) => item.querySelector("[data-breaker]")?.textContent);
+}
+
+function pendingUpload() {
+  let answer: (value: Response) => void = () => undefined;
+  const upload = () =>
+    new Promise<Response>((resolve) => (answer = resolve)) as never;
+  return { upload, answer: (value: Response) => answer(value) };
+}
+
+describe("triage breaker board", () => {
+  it("shows the board, with every breaker working, while the agent reads", async () => {
+    const pending = pendingUpload();
+    renderAt("VENDEDOR", "/importar", { upload: pending.upload });
+
+    await choose(pdfFile("pedido-ficticio.pdf"));
+
+    const board = await screen.findByRole("group", {
+      name: "Quadro de triagem",
+    });
+    expect(within(board).getByText("pedido-ficticio.pdf")).toBeInTheDocument();
+    expect(breakerStates()).toEqual(
+      BREAKERS.map((name) => `${name}: em andamento`),
+    );
+    expect(within(board).getByText("00:00")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "O agente está lendo o documento e consultando o portal…",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Arraste o documento aqui ou clique para escolher"),
+    ).not.toBeInTheDocument();
+    pending.answer(HttpResponse.json(orderTriage(), { status: 201 }));
+    expect(
+      await screen.findByRole("heading", { name: "Resultado da triagem" }),
+    ).toBeInTheDocument();
+  });
+
+  it("adds the reassuring sentence from 30 seconds", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const pending = pendingUpload();
+      renderAt("VENDEDOR", "/importar", { upload: pending.upload });
+      await choose(pdfFile());
+      await screen.findByRole("group", { name: "Quadro de triagem" });
+      const calm =
+        "Documentos com muitas páginas demoram um pouco mais. Pode esperar com calma: nada é gravado nem enviado sem você conferir.";
+
+      await act(() => vi.advanceTimersByTimeAsync(29_000));
+      expect(screen.queryByText(calm)).not.toBeInTheDocument();
+
+      await act(() => vi.advanceTimersByTimeAsync(1_000));
+      expect(screen.getByText("00:30")).toBeInTheDocument();
+      expect(screen.getByText(calm)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("trips the board on a failure and offers two ways forward", async () => {
+    renderAt("VENDEDOR", "/importar", {
+      upload: () => HttpResponse.json({}, { status: 503 }),
+    });
+
+    await choose(pdfFile());
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Não foi possível ler o documento",
+      }),
+    ).toBeInTheDocument();
+    expect(breakerStates()).toEqual(
+      BREAKERS.map((name) => `${name}: desarmou`),
+    );
+    expect(screen.getByText("Disjuntor desarmou")).toBeInTheDocument();
+    expect(
+      screen.getByText("Não foi possível enviar o documento. Tente novamente."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Tentar de novo" }),
+    ).toHaveFocus();
+    expect(
+      screen.getByRole("link", { name: "Montar o pedido à mão" }),
+    ).toHaveAttribute("href", "/pedidos/novo");
+  });
+
+  it("sends the same file again on Tentar de novo", async () => {
+    let calls = 0;
+    const { router, uploads } = renderAt("VENDEDOR", "/importar", {
+      upload: () => {
+        calls += 1;
+        return calls === 1
+          ? HttpResponse.json({}, { status: 503 })
+          : HttpResponse.json(orderTriage(), { status: 201 });
+      },
+    });
+    await choose(pdfFile("pedido-de-novo.pdf"));
+    const retry = await screen.findByRole("button", { name: "Tentar de novo" });
+
+    await userEvent.click(retry);
+
+    expect(
+      await screen.findByRole("heading", { name: "Resultado da triagem" }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(`/importar/${TRIAGE_ID}`);
+    expect(uploads.map((upload) => upload.fileName)).toEqual([
+      "pedido-de-novo.pdf",
+      "pedido-de-novo.pdf",
+    ]);
+  });
+
+  it("starts the timer again at 00:00 on Tentar de novo", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      let calls = 0;
+      let fail: (value: Response) => void = () => undefined;
+      renderAt("VENDEDOR", "/importar", {
+        upload: () => {
+          calls += 1;
+          return (
+            calls === 1
+              ? new Promise<Response>((resolve) => (fail = resolve))
+              : new Promise<Response>(() => undefined)
+          ) as never;
+        },
+      });
+      await choose(pdfFile());
+      await screen.findByRole("group", { name: "Quadro de triagem" });
+      await act(() => vi.advanceTimersByTimeAsync(5_000));
+      expect(screen.getByText("00:05")).toBeInTheDocument();
+      fail(HttpResponse.json({}, { status: 503 }));
+      const retry = await screen.findByRole("button", {
+        name: "Tentar de novo",
+      });
+
+      await userEvent.click(retry);
+
+      expect(await screen.findByText("00:00")).toBeInTheDocument();
+      expect(breakerStates()).toEqual(
+        BREAKERS.map((name) => `${name}: em andamento`),
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("goes back to the drop area to choose another file", async () => {
+    const { uploads } = renderAt("VENDEDOR", "/importar", {
+      upload: () =>
+        HttpResponse.json(
+          {
+            status: 415,
+            title: "Unsupported Media Type",
+            detail: "O arquivo enviado não é um PDF válido.",
+          },
+          { status: 415 },
+        ),
+    });
+    await choose(pdfFile("quebrado.pdf"));
+    await screen.findByRole("button", { name: "Tentar de novo" });
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Escolher outro arquivo" }),
+    );
+
+    expect(
+      screen.queryByRole("group", { name: "Quadro de triagem" }),
+    ).not.toBeInTheDocument();
+    await choose(pdfFile("outro.pdf"));
+    await waitFor(() =>
+      expect(uploads.map((upload) => upload.fileName)).toEqual([
+        "quebrado.pdf",
+        "outro.pdf",
+      ]),
+    );
+  });
+
+  it("keeps the drop area, without a board, for a refused file", async () => {
+    renderAt("VENDEDOR", "/importar");
+
+    await choose(new File(["png"], "foto.png", { type: "image/png" }));
+
+    expect(
+      await screen.findByText("O arquivo precisa ser um PDF."),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("group", { name: "Quadro de triagem" }),
+    ).not.toBeInTheDocument();
   });
 });
 

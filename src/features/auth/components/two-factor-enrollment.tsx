@@ -55,7 +55,6 @@ export function TwoFactorEnrollment({
 
   return (
     <AuthStepCard
-      eyebrow="Primeiro acesso"
       title="Cadastre o app autenticador"
       description={
         <ol className="m-0 grid list-decimal gap-1.5 pl-5">

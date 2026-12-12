@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { BoltIcon } from "./bolt-icon";
+
 export type EmptyStateVariant = "card" | "inline";
 
 export type EmptyStateProps = {
@@ -29,14 +31,16 @@ export function EmptyState({
           : `border-border bg-surface-elevated rounded-md border border-dashed px-6 py-8 text-center ${className}`.trim()
       }
     >
-      {icon ? (
-        <div
-          aria-hidden="true"
-          className="bg-surface-muted text-ink-muted mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full"
-        >
-          {icon}
-        </div>
-      ) : null}
+      <div
+        aria-hidden="true"
+        className={`mx-auto flex items-center justify-center rounded-full ${
+          icon
+            ? "bg-surface-muted text-ink-muted mb-4 h-12 w-12"
+            : `ds-empty-bolt text-brand ${isCard ? "mb-4 h-12 w-12" : "mb-2 h-8 w-8"}`
+        }`}
+      >
+        {icon ?? <BoltIcon size={isCard ? 24 : 18} />}
+      </div>
 
       {title ? (
         <p

@@ -23,9 +23,10 @@ Skip it for routine implementation details, formatting choices, or a local and r
 
 ## Index
 
-| Number                        | Title                                                                                                                | Status   | Superseded by |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------- | ------------- |
-| [0001](0001-design-system.md) | Adopt an in-repository, token-based dark-first design system on Tailwind CSS, shared with the app at the token level | Proposed | —             |
+| Number                             | Title                                                                                                                | Status   | Superseded by |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------- | ------------- |
+| [0002](0002-visual-identity-v2.md) | Visual v2 identity (Saira and Manrope, plug-and-bolt mark) and an animation performance budget                       | Proposed | —             |
+| [0001](0001-design-system.md)      | Adopt an in-repository, token-based dark-first design system on Tailwind CSS, shared with the app at the token level | Proposed | —             |
 
 <!--
 Add one row per ADR, newest first.

@@ -125,6 +125,14 @@ async function mockApi(page: Page) {
           reason: REASON,
           lastPurchaseOn: "2026-09-30",
           revenue12mCents: 86_358_486,
+          factors: {
+            daysWithoutBuying: 74,
+            averageIntervalDays: 28,
+            purchases12m: 11,
+            revenueLast3mCents: 12_345_678,
+            revenuePrevious3mCents: 34_567_890,
+            revenueDrop: 0.6429,
+          },
         },
         calculatedAt: "2026-12-07T09:05:00.000Z",
       },
@@ -168,7 +176,7 @@ for (const viewport of [
   { name: "desktop", width: 1280, height: 900 },
   { name: "390px", width: 390, height: 844 },
 ]) {
-  test(`shows the customers at risk, the call dialog, and the profile at ${viewport.name} without WCAG 2.1 A/AA violations`, async ({
+  test(`shows the customers at risk, the call dialog, and the profile with its numbers at ${viewport.name} without WCAG 2.1 A/AA violations`, async ({
     page,
   }) => {
     await page.setViewportSize({
@@ -195,11 +203,17 @@ for (const viewport of [
     await expectNoAccessibilityViolations(page);
     await page.getByRole("button", { name: "Cancelar" }).click();
 
-    await page.goto("/clientes/C9001");
+    await page.getByRole("link", { name: `Ver cliente ${LONG_NAME}` }).click();
+    await expect(page).toHaveURL(/\/clientes\/C9001$/);
     await expect(
       page
         .getByRole("region", { name: "Risco de perda" })
         .getByText("Risco alto"),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("region", { name: "Risco de perda" })
+        .getByText("Pontuação"),
     ).toBeVisible();
     await expect(
       page.getByRole("region", { name: "Ligações" }).getByText(/Pediu retorno/),

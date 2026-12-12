@@ -5,6 +5,10 @@ import {
   fewCasesNote,
   formatCalculatedAt,
   formatCallLine,
+  formatDaysWithoutBuying,
+  formatPurchaseInterval,
+  formatRevenueDrop,
+  formatScore,
   formatValidation,
   riskBandLabel,
 } from "./risk-labels";
@@ -76,5 +80,36 @@ describe("labels of the customer risk", () => {
     );
     expect(fewCasesNote(9)).not.toBeNull();
     expect(fewCasesNote(10)).toBeNull();
+  });
+});
+
+describe("numbers of the calculation", () => {
+  it("writes the score with two decimals", () => {
+    expect(formatScore(2.6)).toBe("2,60");
+    expect(formatScore(1.234)).toBe("1,23");
+  });
+
+  it("writes the days without buying, singular for one", () => {
+    expect(formatDaysWithoutBuying(75)).toBe("75 dias");
+    expect(formatDaysWithoutBuying(1)).toBe("1 dia");
+    expect(formatDaysWithoutBuying(0)).toBe("0 dias");
+  });
+
+  it("rounds the average interval as the reason does, or says there is none", () => {
+    expect(formatPurchaseInterval(30.5)).toBe("a cada 31 dias");
+    expect(formatPurchaseInterval(28)).toBe("a cada 28 dias");
+    expect(formatPurchaseInterval(null)).toBe(
+      "Menos de 2 datas de compra em 12 meses",
+    );
+    expect(formatPurchaseInterval(0)).toBe(
+      "Menos de 2 datas de compra em 12 meses",
+    );
+  });
+
+  it("writes the drop as a whole percent, or says there was none", () => {
+    expect(formatRevenueDrop(0.75)).toBe("75%");
+    expect(formatRevenueDrop(2 / 3)).toBe("67%");
+    expect(formatRevenueDrop(0)).toBe("Sem queda");
+    expect(formatRevenueDrop(0.004)).toBe("Sem queda");
   });
 });

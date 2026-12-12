@@ -12,9 +12,6 @@ import {
   TEST_USERS,
 } from "./testing/portal-fixtures";
 
-const STRIP_TEXT =
-  "Ambiente de teste · os dados são de avaliação e podem ser apagados.";
-
 function mockSession(user: AuthenticatedUser | null) {
   server.use(
     http.get(`${API_BASE_URL}/api/v1/auth/me`, () =>
@@ -53,57 +50,33 @@ async function renderAppBuiltWith(environment: string | undefined) {
   render(<AppProviders />);
 }
 
-function expectBefore(first: HTMLElement, second: HTMLElement) {
-  expect(
-    first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy();
-}
-
-describe("test environment strip in the application", () => {
+describe("no environment strip in the application", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
   });
 
-  it("shows the strip above the sign-in form when built for the test environment", async () => {
+  // Visual v2 is the official version (João, 2026-12-11): even a build that
+  // still sets the former test value shows no strip.
+  it("shows no strip on the sign-in page, whatever the build sets", async () => {
     mockSession(null);
 
     await renderAppBuiltWith("test");
 
-    const heading = await screen.findByRole("heading", {
-      level: 2,
-      name: "Entrar",
-    });
-    const strip = screen.getByRole("note");
-
-    expect(strip).toHaveTextContent(STRIP_TEXT);
-    expectBefore(strip, heading);
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Entrar" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Ambiente de teste/)).not.toBeInTheDocument();
   });
 
-  it("shows the strip above the portal layout on a signed-in screen when built for the test environment", async () => {
+  it("shows no strip on a signed-in screen, whatever the build sets", async () => {
     mockSession(TEST_USERS.VENDEDOR);
 
     await renderAppBuiltWith("test");
 
-    const menu = await screen.findByRole("navigation", {
-      name: "Menu principal",
-    });
-    const strip = screen.getByRole("note");
-
-    expect(strip).toHaveTextContent(STRIP_TEXT);
-    expectBefore(strip, menu);
+    expect(
+      await screen.findByRole("navigation", { name: "Menu principal" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Ambiente de teste/)).not.toBeInTheDocument();
   });
-
-  it.each(["development", "production", undefined])(
-    "shows no strip when built for %s",
-    async (environment) => {
-      mockSession(null);
-
-      await renderAppBuiltWith(environment);
-
-      expect(
-        await screen.findByRole("heading", { level: 2, name: "Entrar" }),
-      ).toBeInTheDocument();
-      expect(screen.queryByText(STRIP_TEXT)).not.toBeInTheDocument();
-    },
-  );
 });
