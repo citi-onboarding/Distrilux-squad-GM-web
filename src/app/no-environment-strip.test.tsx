@@ -39,12 +39,13 @@ function mockSession(user: AuthenticatedUser | null) {
 /**
  * Loads the application as the build would: `env` reads `import.meta.env`
  * when its module loads, and the browser router is created once per module
- * load, so each test gets fresh modules starting at `/`.
+ * load, so each test gets fresh modules starting at the sign-in (`/` is the
+ * landing page since add-portal-landing-page).
  */
 async function renderAppBuiltWith(environment: string | undefined) {
   vi.stubEnv("VITE_APP_ENVIRONMENT", environment);
   vi.resetModules();
-  window.history.replaceState(null, "", "/");
+  window.history.replaceState(null, "", "/entrar");
   const { AppProviders } = await import("./providers");
 
   render(<AppProviders />);

@@ -18,6 +18,7 @@ import { LoadingState } from "@/shared/ui/loading-state";
 import { useApiClient } from "./api-client";
 import { PortalShell } from "./portal-shell";
 import { useSignInDestination } from "./use-sign-in-destination";
+import { LandingPage } from "./routes/landing-page";
 
 function SessionLoadingView() {
   return <LoadingState variant="page" message="Verificando sessão..." />;
@@ -37,7 +38,7 @@ export function RootRedirectRoute() {
     );
   }
 
-  return <Navigate to="/entrar" replace />;
+  return <LandingPage />;
 }
 
 export type PublicOnlyLoginRouteProps = {

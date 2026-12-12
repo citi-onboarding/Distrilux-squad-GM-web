@@ -129,10 +129,33 @@ function renderAppAt(initialPath: string) {
 }
 
 describe("application router, role menus, and portal shell", () => {
-  it("redirects unauthenticated visitors from / and protected routes to /entrar", async () => {
+  it("shows the landing page to unauthenticated visitors at / and takes them to /entrar from it", async () => {
     setupAuthMock(null);
+    const user = userEvent.setup();
 
     const { router } = renderAppAt("/");
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Pedidos, crédito e carteira no mesmo lugar.",
+      }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/");
+    for (const area of [
+      "Triagem de documentos",
+      "Clientes e crédito",
+      "Sincronização com o ERP",
+      "Painel do comercial",
+    ]) {
+      expect(
+        screen.getByRole("heading", { level: 2, name: area }),
+      ).toBeInTheDocument();
+    }
+
+    await user.click(
+      screen.getAllByRole("link", { name: "Entrar no portal" })[0]!,
+    );
 
     expect(
       await screen.findByRole("heading", { level: 2, name: "Entrar" }),

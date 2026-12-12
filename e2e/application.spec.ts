@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-test("redirects / to /entrar and renders the Entrar screen without WCAG 2.1 A/AA violations", async ({
+test("shows the landing page at /, leads to the Entrar screen, and has no WCAG 2.1 A/AA violations", async ({
   page,
 }) => {
   await page.route("**/api/v1/auth/me", (route) =>
@@ -18,6 +18,20 @@ test("redirects / to /entrar and renders the Entrar screen without WCAG 2.1 A/AA
   );
 
   await page.goto("/");
+
+  // add-portal-landing-page: a signed-out visitor sees the landing page.
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Pedidos, crédito e carteira no mesmo lugar.",
+    }),
+  ).toBeVisible();
+  const landing = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(landing.violations).toEqual([]);
+
+  await page.getByRole("link", { name: "Entrar no portal" }).last().click();
 
   await expect(page).toHaveURL(/\/entrar$/);
   await expect(

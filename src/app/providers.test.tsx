@@ -9,7 +9,7 @@ import { createAppApiClient } from "./api-client";
 import { AppProviders } from "./providers";
 
 describe("AppProviders", () => {
-  it("composes routing, server-state, and auth providers and renders the Entrar screen when unauthenticated", async () => {
+  it("composes routing, server-state, and auth providers and renders the landing page when unauthenticated", async () => {
     server.use(
       http.get("http://localhost:3001/api/v1/auth/me", () =>
         HttpResponse.json(
@@ -26,12 +26,17 @@ describe("AppProviders", () => {
 
     render(<AppProviders />);
 
+    // `/` shows the landing page to a signed-out visitor
+    // (add-portal-landing-page), with the way to the Entrar screen.
     expect(
       await screen.findByRole("heading", {
-        level: 2,
-        name: "Entrar",
+        level: 1,
+        name: "Pedidos, crédito e carteira no mesmo lugar.",
       }),
     ).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("link", { name: "Entrar no portal" })[0],
+    ).toHaveAttribute("href", "/entrar");
   });
 
   it("configures the browser API client with credentials: 'include' for HttpOnly session cookies", async () => {
