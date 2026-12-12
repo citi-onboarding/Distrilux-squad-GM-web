@@ -54,7 +54,6 @@ export function InitialPasswordStep({
 
   return (
     <AuthStepCard
-      eyebrow="Primeiro acesso"
       title="Crie sua nova senha"
       description={
         <p className="m-0">

@@ -1,20 +1,17 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
-import { Card } from "@/shared/ui/card";
-
 export type AuthStepCardProps = {
-  eyebrow: string;
   title: string;
   description?: ReactNode;
   children: ReactNode;
 };
 
 /**
- * The card of a second-factor step. Its heading takes the focus when the step
- * appears, so a screen reader announces the new step.
+ * The content of a sign-in step inside the scene's card (visual v2: no
+ * eyebrow). Its heading takes the focus when the step appears, so a screen
+ * reader announces the new step.
  */
 export function AuthStepCard({
-  eyebrow,
   title,
   description,
   children,
@@ -26,18 +23,11 @@ export function AuthStepCard({
   }, []);
 
   return (
-    <Card
-      variant="glass"
-      className="ds-fade w-full max-w-[440px] p-6 sm:p-9"
-      padding="none"
-    >
-      <p className="text-ink-subtle text-xs font-bold tracking-[0.07em] uppercase">
-        {eyebrow}
-      </p>
+    <div className="ds-fade">
       <h2
         ref={headingRef}
         tabIndex={-1}
-        className="text-ink-strong mt-2 text-[28px] font-bold outline-none"
+        className="text-ink-strong text-center text-[26px] leading-tight font-bold outline-none"
       >
         {title}
       </h2>
@@ -47,6 +37,6 @@ export function AuthStepCard({
         </div>
       ) : null}
       {children}
-    </Card>
+    </div>
   );
 }

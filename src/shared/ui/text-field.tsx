@@ -13,6 +13,7 @@ export type TextFieldProps = {
   helperText?: string;
   error?: string;
   required?: boolean;
+  showRequiredText?: boolean;
   disabled?: boolean;
   autoComplete?: string;
   /** Which on-screen keyboard to show, such as `numeric` for codes. */
@@ -35,6 +36,7 @@ export function TextField({
   helperText,
   error,
   required = false,
+  showRequiredText = true,
   disabled = false,
   autoComplete,
   inputMode,
@@ -50,6 +52,7 @@ export function TextField({
       helperText={helperText}
       error={error}
       required={required}
+      showRequiredText={showRequiredText}
     >
       {({ id: inputId, describedBy, invalid }) => (
         <div className="relative mt-1.5">
@@ -78,12 +81,12 @@ export function TextField({
               [describedBy, extraDescribedBy].filter(Boolean).join(" ") ||
               undefined
             }
-            className={`ds-input text-ink placeholder:text-ink-subtle min-h-10 w-full rounded-md border py-2 text-sm transition-[border-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-45 ${
+            className={`ds-input text-ink placeholder:text-ink-subtle min-h-[46px] w-full rounded-md border py-2 text-[15px] transition-[border-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-45 ${
               leadingIcon ? "pl-10" : "pl-3"
             } ${trailingAction ? "pr-12" : "pr-3"} ${
               error
                 ? "border-danger-dot bg-danger-input"
-                : "border-border-strong bg-surface-input"
+                : "border-border-strong"
             }`}
           />
           {trailingAction ? (

@@ -1,9 +1,11 @@
+import type { ReactNode } from "react";
+
 export type KpiSupportingTone =
   "muted" | "brand" | "info" | "success" | "danger";
 
 export type KpiCardProps = {
   label: string;
-  value: string;
+  value: ReactNode;
   supportingText?: string;
   supportingTone?: KpiSupportingTone;
   featured?: boolean;
@@ -38,7 +40,7 @@ export function KpiCard({
   const content = (
     <>
       <span
-        className={`block text-[13px] ${featured ? "text-ink-secondary" : "text-ink-muted"}`}
+        className={`font-display block text-[11.5px] font-semibold tracking-[0.14em] uppercase ${featured ? "text-ink-secondary" : "text-ink-muted"}`}
       >
         {label}
       </span>

@@ -2,11 +2,17 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
+import { AuthScreenLayout } from "../components/auth-screen-layout";
 import { LoginForm } from "../components/login-form";
 
 describe("LoginForm (Entrar screen)", () => {
-  it("renders the DistriLux prototype hero, labelled fields, password visibility toggle, and primary submit button without quick-login shortcuts", () => {
-    render(<LoginForm onSubmit={() => undefined} />);
+  it("renders the power grid scene with the mark and DistriLux, labelled fields, password visibility toggle, and primary submit button without quick-login shortcuts", () => {
+    render(
+      <AuthScreenLayout>
+        <LoginForm onSubmit={() => undefined} />
+      </AuthScreenLayout>,
+    );
+    expect(screen.getByText("DistriLux")).toBeInTheDocument();
 
     expect(
       screen.getByRole("heading", { level: 1, name: /portal distrilux/i }),
@@ -29,6 +35,22 @@ describe("LoginForm (Entrar screen)", () => {
     // No quick-fill developer user buttons
     expect(screen.queryByText(/patricia\.lins@distrilux\.dev/i)).toBeNull();
     expect(screen.queryByRole("button", { name: /preencher/i })).toBeNull();
+  });
+
+  it("labels the fields exactly E-mail and Senha, still required, without the instruction sentence, as in the prototype", () => {
+    render(
+      <AuthScreenLayout>
+        <LoginForm onSubmit={() => undefined} />
+      </AuthScreenLayout>,
+    );
+
+    expect(screen.getByRole("textbox", { name: "E-mail" })).toBeRequired();
+    expect(screen.getByLabelText("Senha")).toBeRequired();
+    expect(
+      screen.queryByText(
+        "Informe seu e-mail corporativo e senha para acessar sua área.",
+      ),
+    ).toBeNull();
   });
 
   it("toggles password visibility accessibly between password and text", async () => {
