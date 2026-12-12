@@ -13,6 +13,7 @@ import type {
 } from "./document-triage-schemas";
 import {
   createDraft,
+  discardDocument,
   fetchTriage,
   fetchTriageList,
   fetchTriagePdf,
@@ -98,6 +99,17 @@ export function useForwardMutation(client: ApiClient, id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (to: DocumentDestination) => forwardDocument(client, id, to),
+    onSuccess: async () => {
+      await refreshTriage(queryClient, id);
+    },
+  });
+}
+
+/** Discards the document; the triage and the list are read again. */
+export function useDiscardMutation(client: ApiClient, id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => discardDocument(client, id),
     onSuccess: async () => {
       await refreshTriage(queryClient, id);
     },

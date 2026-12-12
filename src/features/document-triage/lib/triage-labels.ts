@@ -49,3 +49,14 @@ export function formatDay(day: string | null): string {
 }
 
 export const FORWARD_FAILED = "Não foi possível encaminhar. Tente novamente.";
+
+export const DISCARD_FAILED = "Não foi possível descartar. Tente novamente.";
+
+/** "Descartado por <nome> em DD/MM/AAAA às HH:MM." in America/Recife. */
+export function discardedNote(
+  discardedAt: string,
+  discardedBy: string | null,
+): string {
+  const by = discardedBy === null ? "" : ` por ${discardedBy}`;
+  return `Descartado${by} em ${formatSentAt(discardedAt)}.`;
+}

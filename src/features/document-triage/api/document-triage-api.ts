@@ -1,10 +1,12 @@
 import type { ApiClient } from "@/shared/lib/api/create-client";
 
 import {
+  discardResultSchema,
   draftResultSchema,
   forwardResultSchema,
   triageListSchema,
   triageSchema,
+  type DiscardResult,
   type DraftRequest,
   type DocumentDestination,
   type DraftResult,
@@ -93,5 +95,16 @@ export async function forwardDocument(
     method: "POST",
     schema: forwardResultSchema,
     body: { to },
+  });
+}
+
+/** Discards a document nobody will use; it leaves the list (S3-18). */
+export async function discardDocument(
+  client: ApiClient,
+  id: string,
+): Promise<DiscardResult> {
+  return client.request(documentPath(id, "/discard"), {
+    method: "POST",
+    schema: discardResultSchema,
   });
 }

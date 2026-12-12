@@ -19,8 +19,12 @@ export const triageStatusSchema = z.strictObject({
     "forwarded",
     "illegible",
     "waiting",
+    "discarded",
   ]),
   label: z.string().min(1),
+  /** Only on a discarded document (S3-18): when, and who by name. */
+  discardedAt: z.iso.datetime().optional(),
+  discardedBy: z.string().nullable().optional(),
 });
 export type TriageStatus = z.output<typeof triageStatusSchema>;
 
@@ -181,6 +185,12 @@ export const forwardResultSchema = z.strictObject({
   status: triageStatusSchema,
 });
 export type ForwardResult = z.output<typeof forwardResultSchema>;
+
+export const discardResultSchema = z.strictObject({
+  id: z.string().min(1),
+  status: triageStatusSchema,
+});
+export type DiscardResult = z.output<typeof discardResultSchema>;
 
 /** A refusal of the API (RFC 9457): only the sentence written for the person. */
 export const problemSchema = z.object({ detail: z.string() });
