@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import {
@@ -21,6 +21,7 @@ import { DraftItemsTable } from "@/features/orders/components/draft-items-table"
 import { DraftSummary } from "@/features/orders/components/draft-summary";
 import { OrderMessage } from "@/features/orders/components/order-message";
 import { OrderView } from "@/features/orders/components/order-view";
+import { ProductCatalog } from "@/features/orders/components/product-catalog";
 import { SendOrderButton } from "@/features/orders/components/send-order-button";
 import { ProductResults } from "@/features/orders/components/product-results";
 import {
@@ -60,22 +61,45 @@ function ProductSearch({
   onAdd: (body: AddItemBody) => void;
 }) {
   const apiClient = useApiClient();
+  const catalogId = useId();
   const [text, setText] = useState("");
+  const [catalogOpen, setCatalogOpen] = useState(false);
   const q = useDebounced(text.trim(), SEARCH_PAUSE_MS);
-  const searchQuery = useProductSearchQuery(apiClient, q);
-  const searching = q.length >= MIN_PRODUCT_SEARCH_LENGTH;
+  // While the catalog is open, it takes the search (S3-19).
+  const searchQuery = useProductSearchQuery(apiClient, catalogOpen ? "" : q);
+  const searching = !catalogOpen && q.length >= MIN_PRODUCT_SEARCH_LENGTH;
 
   return (
     <div className="grid gap-3">
-      <TextField
-        label="Buscar produto"
-        type="search"
-        value={text}
-        onChange={setText}
-        placeholder="Buscar produto por código ou descrição"
-        autoComplete="off"
-        maxLength={100}
-      />
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-0 flex-1 basis-60">
+          <TextField
+            label="Buscar produto"
+            type="search"
+            value={text}
+            onChange={setText}
+            placeholder="Buscar produto por código ou descrição"
+            autoComplete="off"
+            maxLength={100}
+          />
+        </div>
+        <Button
+          aria-expanded={catalogOpen}
+          aria-controls={catalogOpen ? catalogId : undefined}
+          onClick={() => setCatalogOpen((open) => !open)}
+        >
+          {catalogOpen ? "Fechar catálogo" : "Ver catálogo"}
+        </Button>
+      </div>
+      {catalogOpen ? (
+        <ProductCatalog
+          id={catalogId}
+          client={apiClient}
+          q={q}
+          busy={busy}
+          onAdd={onAdd}
+        />
+      ) : null}
       {!searching ? null : searchQuery.isError ? (
         <p className="text-danger text-sm">Não foi possível buscar produtos.</p>
       ) : searchQuery.data ? (
