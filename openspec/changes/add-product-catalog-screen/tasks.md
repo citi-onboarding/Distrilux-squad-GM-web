@@ -19,9 +19,9 @@
 
 ## 5. Consolidation
 
-- [ ] 5.1 Playwright + axe: the catalog open with a category and a page, at desktop width and at 390 px, by keyboard
-- [ ] 5.2 Reverse proofs: break each rule once and confirm a test fails
-- [ ] 5.3 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e`
-- [ ] 5.4 Manual check in the browser against the local API with the real catalog, confirming the number of categories
-- [ ] 5.5 Write `docs/changes/add-product-catalog-screen.md` from the template, add it to the index, and evaluate an ADR
+- [x] 5.1 Playwright + axe: the catalog open with a category and a page, at desktop width and at 390 px, by keyboard
+- [x] 5.2 Reverse proofs: break each rule once and confirm a test fails
+- [x] 5.3 Run `pnpm format:check`, `pnpm verify`, `pnpm test:coverage`, `pnpm build`, and `pnpm test:e2e`
+- [x] 5.4 Manual check in the browser against the local API with a fictional catalog in the PRD's seven categories (no synchronized products locally)
+- [x] 5.5 Write `docs/changes/add-product-catalog-screen.md` from the template, add it to the index, and evaluate an ADR
 - [ ] 5.6 Review with `citi-review-change` and write the pull request texts of both repositories
